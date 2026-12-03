@@ -4,8 +4,8 @@ import cookieNoticeScript from './cookie-notice.inline.js?raw';
 
 const gi = await getGlobaleInnstillinger().catch(() => null);
 const tittel = gi?.cookieTittel || 'Velg hva vi kan lagre';
-const beskrivelseHtml = gi?.cookieTekst || '<p>Kryss av for den informasjonen du godtar at vi lagrer. Det du ikke krysser av for, lagrer vi ikke. <a href="/informasjonskapsler">Du kan endre valget ditt når som helst</a>.</p>';
-const sekundaerHtml = gi?.cookieSekundaerTekst || '<p>Vi lagrer alltid informasjon som er nødvendig for at nettsiden skal fungere og være sikker. <a href="/informasjonskapsler">Se oversikt over nødvendig informasjon.</a></p>';
+const beskrivelseHtml = gi?.cookieTekst || '<p>Kryss av for den informasjonen du godtar at vi lagrer. Det du ikke krysser av for, lagrer vi ikke. <a href="/informasjonskapslar">Du kan endre valget ditt når som helst</a>.</p>';
+const sekundaerHtml = gi?.cookieSekundaerTekst || '<p>Vi lagrer alltid informasjon som er nødvendig for at nettsiden skal fungere og være sikker. <a href="/informasjonskapslar">Se oversikt over nødvendig informasjon.</a></p>';
 ---
 
 <div
