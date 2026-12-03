@@ -30,8 +30,6 @@ export const RESERVERT: ReadonlySet<string> = new Set([
   'header-mobile-menu',
   'search-dialog-heading',
   'cookie-notice',
-  'cookie-notice-allow',
-  'cookie-notice-deny',
   'cookie-notice-title',
   'cookie-notice-analytics',
   'cookie-notice-third-party',

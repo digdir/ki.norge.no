@@ -126,8 +126,8 @@ test.describe('Cookie banner', () => {
     const notice = page.locator('#cookie-notice');
     await expect(notice).toBeVisible();
 
-    // Declining hides the banner
-    await page.locator('#cookie-notice-deny').click();
+    // Saving with nothing checked declines everything and hides the banner
+    await page.locator('#cookie-notice-save').click();
     await expect(notice).toBeHidden();
 
     // The footer button reopens the banner and moves focus there
@@ -138,7 +138,7 @@ test.describe('Cookie banner', () => {
 
   test('the choice is remembered after a page reload', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#cookie-notice-deny').click();
+    await page.locator('#cookie-notice-save').click();
 
     await page.reload();
     await expect(page.locator('#cookie-notice')).toBeHidden();
