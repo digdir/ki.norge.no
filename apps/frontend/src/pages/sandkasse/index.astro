@@ -54,7 +54,7 @@ const contentBlocks = allBlocks.filter(b => b.contentType !== 'artikkelByline');
       <p class="article-ingress ds-paragraph" data-size="lg">{sandkasse.ingress}</p>
     )}
 
-    <ArticleBlocksRenderer blocks={contentBlocks} />
+    <ArticleBlocksRenderer blocks={contentBlocks} innholdsfortegnelse={sandkasse.visInnholdsfortegnelse} />
   </ArticleLayout>
 </Layout>
 
