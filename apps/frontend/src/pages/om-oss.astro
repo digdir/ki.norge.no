@@ -61,7 +61,7 @@ const contentBlocks = allBlocks.filter(b => b.contentType !== 'artikkelByline');
     {omOss?.ingress && (
       <p class="article-ingress ds-paragraph" data-size="lg">{omOss.ingress}</p>
     )}
-    <ArticleBlocksRenderer blocks={contentBlocks} defaultDate={omOss?.publishedAt} />
+    <ArticleBlocksRenderer blocks={contentBlocks} defaultDate={omOss?.publishedAt} innholdsfortegnelse={omOss?.visInnholdsfortegnelse} />
   </ArticleLayout>
 
   {latestArticles.length > 0 && (

@@ -8,10 +8,8 @@
     thirdParty: 'cookie-notice-third-party'
   };
   var notice = document.getElementById('cookie-notice');
-  var allowBtn = document.getElementById('cookie-notice-allow');
-  var denyBtn = document.getElementById('cookie-notice-deny');
   var saveBtn = document.getElementById('cookie-notice-save');
-  if (!notice || !allowBtn || !denyBtn || !saveBtn) return;
+  if (!notice || !saveBtn) return;
 
   var boxes = {};
   for (var name in CATEGORIES) {
@@ -46,12 +44,6 @@
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
     } catch (e) {}
-  }
-
-  function allCategories(value) {
-    var consent = {};
-    for (var name in CATEGORIES) consent[name] = value;
-    return consent;
   }
 
   function fromCheckboxes() {
@@ -127,7 +119,7 @@
     whenReady(function () { applyEmbeds(consent); });
   }
 
-  // The embed whose "Administrer samtykke" opened the banner. Focus goes back
+  // The embed whose button opened the banner. Focus goes back
   // there after the choice, to the player if it was allowed, otherwise to the button.
   var openedFrom = null;
 
@@ -149,15 +141,13 @@
 
   // The listeners are always registered, so the banner can be reopened from
   // "Endre samtykke for informasjonskapsler" in the footer.
-  allowBtn.addEventListener('click', function () { applyConsent(allCategories('allow')); });
-  denyBtn.addEventListener('click', function () { applyConsent(allCategories('deny')); });
   saveBtn.addEventListener('click', function () { applyConsent(fromCheckboxes()); });
   function showWithStoredChoices(stored) {
     for (var name in CATEGORIES) boxes[name].checked = stored[name] === 'allow';
     notice.hidden = false;
   }
 
-  // "Administrer samtykke" on a blocked embed. Delegated, since the embeds are
+  // The button on a blocked embed. Delegated, since the embeds are
   // parsed after this script has run.
   document.addEventListener('click', function (event) {
     var button = event.target && event.target.closest && event.target.closest('[data-open-cookie-notice]');

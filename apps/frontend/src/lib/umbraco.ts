@@ -455,6 +455,7 @@ export interface OmOss {
   artikkelBilde?: UmbracoMedia;
   bildeAlt?: string;
   bakgrunn?: string;
+  visInnholdsfortegnelse?: boolean;
   innhold?: UmbracoBlock[];
   seoTittel?: string;
   seoBeskrivelse?: string;
@@ -474,6 +475,7 @@ export interface Sandkasse {
   artikkelBilde?: UmbracoMedia;
   bildeAlt?: string;
   bakgrunn?: string;
+  visInnholdsfortegnelse?: boolean;
   innhold?: UmbracoBlock[];
   seoTittel?: string;
   seoBeskrivelse?: string;
@@ -1299,6 +1301,7 @@ function mapItem<T>(item: UmbracoItem, contentType: string): T {
         artikkelBilde: mapMedia(props.artikkelBilde),
         bildeAlt: props.bildeAlt as string || '',
         bakgrunn: bakgrunnKey(props.bakgrunn) || 'accent',
+        visInnholdsfortegnelse: props.visInnholdsfortegnelse === true,
         innhold: mapArtikkelBlocks(props.innhold),
         seoTittel: props.seoTittel as string || undefined,
         seoBeskrivelse: props.seoBeskrivelse as string || undefined,
@@ -1314,6 +1317,7 @@ function mapItem<T>(item: UmbracoItem, contentType: string): T {
         artikkelBilde: mapMedia(props.artikkelBilde),
         bildeAlt: props.bildeAlt as string || '',
         bakgrunn: bakgrunnKey(props.bakgrunn) || 'accent',
+        visInnholdsfortegnelse: props.visInnholdsfortegnelse === true,
         innhold: mapArtikkelBlocks(props.innhold),
         seoTittel: props.seoTittel as string || undefined,
         seoBeskrivelse: props.seoBeskrivelse as string || undefined,

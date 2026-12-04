@@ -3,11 +3,9 @@ import { getGlobaleInnstillinger } from '../../lib/umbraco';
 import cookieNoticeScript from './cookie-notice.inline.js?raw';
 
 const gi = await getGlobaleInnstillinger().catch(() => null);
-const tittel = gi?.cookieTittel || 'Får vi samle informasjon om hvordan du bruker nettsiden?';
-const beskrivelseHtml = gi?.cookieTekst || '<p>Hvis du svarer ja, lagrer vi informasjon som vi bruker til statistikk og analyse for å forbedre nettsiden. <a href="/cookies">Du kan endre valget ditt når som helst</a>.</p>';
-const sekundaerHtml = gi?.cookieSekundaerTekst || '<p>Vi lagrer også informasjon fordi det er nødvendig for at nettsiden skal fungere. <a href="/cookies">Se oversikt over nødvendig informasjon.</a></p>';
-const jaLabel = gi?.cookieJaLabel || 'Godta';
-const neiLabel = gi?.cookieNeiLabel || 'Avslå';
+const tittel = gi?.cookieTittel || 'Velg hva vi kan lagre';
+const beskrivelseHtml = gi?.cookieTekst || '<p>Kryss av for den informasjonen du godtar at vi lagrer. Det du ikke krysser av for, lagrer vi ikke. <a href="/informasjonskapslar">Du kan endre valget ditt når som helst</a>.</p>';
+const sekundaerHtml = gi?.cookieSekundaerTekst || '<p>Vi lagrer alltid informasjon som er nødvendig for at nettsiden skal fungere og være sikker. <a href="/informasjonskapslar">Se oversikt over nødvendig informasjon.</a></p>';
 ---
 
 <div
@@ -23,26 +21,20 @@ const neiLabel = gi?.cookieNeiLabel || 'Avslå';
     <h2 id="cookie-notice-title" class="cookie-notice__title ds-heading" data-size="md">{tittel}</h2>
     <div class="cookie-notice__text" set:html={beskrivelseHtml}></div>
     <fieldset class="ds-fieldset cookie-notice__fieldset">
-      <legend>Du velger selv hva du vil godta.</legend>
       <ds-field class="ds-field">
         <input id="cookie-notice-analytics" class="ds-input" type="checkbox" />
         <label>Statistikk og analyse</label>
+        <div data-field="description">Vi bruker informasjon om hvordan du bruker nettsiden til å forbedre ki.norge.no. Vi samler ikke inn opplysninger om hvem du er.</div>
       </ds-field>
       <ds-field class="ds-field">
         <input id="cookie-notice-third-party" class="ds-input" type="checkbox" />
-        <label>Tredjepartstjenester</label>
-        <div data-field="description">Dette er fks. Vimeo og YouTube</div>
+        <label>Video og direktesendinger</label>
+        <div data-field="description">Vi bruker leverandører som Vimeo og YouTube for å vise videoer og direktesendinger. Disse leverandørene lagrer informasjon om deg når du ser på. Du må godta dette for å se videoer på ki.norge.no.</div>
       </ds-field>
     </fieldset>
     <div class="cookie-notice__actions">
       <button id="cookie-notice-save" type="button" class="ds-button">
         Lagre valgene mine
-      </button>
-      <button id="cookie-notice-allow" type="button" class="ds-button">
-        {jaLabel}
-      </button>
-      <button id="cookie-notice-deny" type="button" class="ds-button">
-        {neiLabel}
       </button>
     </div>
     <div class="cookie-notice__secondary" set:html={sekundaerHtml}></div>
@@ -110,6 +102,7 @@ const neiLabel = gi?.cookieNeiLabel || 'Avslå';
 
   .cookie-notice__fieldset {
     margin-block-end: var(--ds-size-4);
+    max-width: 710px;
   }
 
   .ds-button {

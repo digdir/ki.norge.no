@@ -10,7 +10,7 @@ function form(overstyr: Partial<TiltakForm> = {}): TiltakForm {
     ansvarligOrgnr: '991825827',
     navn: 'KI-assistent for klarspråk i vedtak',
     beskrivelse: 'Vi tester en KI-assistent som foreslår enklere formuleringer.',
-    fagomrade: 'Digitale teknologier',
+    fagomrade: ['Innbygger'],
     kontaktinfo: 'postmottak@digdir.no',
     fase: 'Gjennomføring',
     leveranse: 'Pilot',
@@ -44,6 +44,13 @@ describe('parseTiltakForm', () => {
     expect(result?.samarbeid).toEqual([{ id: 'rad-1', navn: 'KS', orgnr: '971032146' }]);
     expect(result?.leveranse).toBe('Annet');
     expect(result?.kiType).toEqual(['Generativ KI']);
+    // A single string, from a page cached before Tema became multiple choice.
+    expect(result?.fagomrade).toEqual(['Trafikk og transport']);
+  });
+
+  test('fagomrade keeps only known topics, in the order of the list', () => {
+    const result = parseTiltakForm({ fagomrade: ['Virksomhet', 'Romfart', 'Arbeid'] });
+    expect(result?.fagomrade).toEqual(['Arbeid', 'Virksomhet']);
   });
 
   test('line breaks in single-line fields are removed, so submitted text cannot forge the email headings', () => {
@@ -97,6 +104,27 @@ describe('parseTiltakForm', () => {
   });
 });
 
+describe('avslutning', () => {
+  test('is read only when fase is "Avsluttet"', () => {
+    expect(parseTiltakForm({ fase: 'Avsluttet', avslutning: 'Tiltaket skal ikke videreføres' })?.avslutning).toBe('Tiltaket skal ikke videreføres');
+    expect(parseTiltakForm({ fase: 'I drift', avslutning: 'Tiltaket skal ikke videreføres' })?.avslutning).toBe('');
+    expect(parseTiltakForm({ fase: 'Avsluttet', avslutning: 'Oppdiktet' })?.avslutning).toBe('');
+  });
+
+  test('goes into the email and the JSON block, and back into the model', () => {
+    const ended = form({ fase: 'Avsluttet', avslutning: 'Tiltaket skal ikke videreføres' });
+    expect(buildEmail(ended, () => 'id-1').text).toContain('Hvordan avsluttet: Tiltaket skal ikke videreføres');
+    const json = JSON.parse(tiltakJson(ended, 'id-1').trim().replace(/,$/, ''));
+    expect(json.avslutning).toBe('Tiltaket skal ikke videreføres');
+    expect(tilKiTiltak(json).avslutning).toBe('Tiltaket skal ikke videreføres');
+  });
+
+  test('is left out for other phases', () => {
+    expect(buildEmail(form(), () => 'id-1').text).not.toContain('Hvordan avsluttet');
+    expect(tiltakJson(form({ avslutning: 'Tiltaket skal ikke videreføres' }), 'id-1')).not.toContain('avslutning');
+  });
+});
+
 describe('buildEmail', () => {
   test('the subject contains the tiltak and the organisation', () => {
     expect(buildEmail(form()).subject).toBe(
@@ -109,7 +137,7 @@ describe('buildEmail', () => {
     expect(text).toContain('KI-assistent for klarspråk i vedtak');
     expect(text).toContain('Digitaliseringsdirektoratet');
     expect(text).toContain('991825827');
-    expect(text).toContain('Digitale teknologier');
+    expect(text).toContain('Innbygger');
     expect(text).toContain('postmottak@digdir.no');
     expect(text).toContain('Gjennomføring');
   });

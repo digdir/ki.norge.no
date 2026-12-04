@@ -23,10 +23,13 @@ export interface TiltakForm {
   samarbeid: PartnerOrg[];
   navn: string;
   beskrivelse: string;
-  fagomrade: string;
+  /** "Tema". One or more choices from FAGOMRADER. */
+  fagomrade: string[];
   kontaktinfo: string;
   /** "Hvilken fase er tiltaket i?" One choice from FASER. */
   fase: string;
+  /** "Hvordan ble tiltaket avsluttet?" One choice from AVSLUTNINGER. Required when fase is "Avsluttet". */
+  avslutning: string;
   /** "Hva skal tiltaket levere?" One choice from LEVERANSER. */
   leveranse: string;
   /** Free text, required when leveranse is "Annet". */
@@ -61,9 +64,10 @@ export function emptyForm(): TiltakForm {
     samarbeid: [],
     navn: '',
     beskrivelse: '',
-    fagomrade: '',
+    fagomrade: [],
     kontaktinfo: '',
     fase: '',
+    avslutning: '',
     leveranse: '',
     leveranseAnnet: '',
     kiType: [],

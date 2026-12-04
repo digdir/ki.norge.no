@@ -34,7 +34,8 @@
     & > h4,
     & > h5,
     & > h6 {
-      scroll-margin-top: calc(var(--header-height) + 1lh);
+      /* The header scrolls away with the page, so only leave room for the gap above the heading */
+      scroll-margin-top: var(--ds-size-8);
     }
 
     & > h2 {
