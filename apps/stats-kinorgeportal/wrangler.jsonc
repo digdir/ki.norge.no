@@ -45,7 +45,7 @@
 		{
 			"binding": "DB",
 			"database_name": "stats-kinorgeportal",
-			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_id": "6706e701-5151-43ee-8397-1712e2f376ec",
 			"migrations_dir": "migrations"
 		}
 	]
