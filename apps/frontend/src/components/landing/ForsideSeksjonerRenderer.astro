@@ -14,6 +14,7 @@ import KiTiltakEntryCard from '../shared/KiTiltakEntryCard.astro';
 import { getMediaUrl, getCardImage, MEDIA_WIDTH, type ForsideSeksjon, type Kalenderhendelse, type VeiledningGuide } from '../../lib/umbraco';
 import { velgAktuelt, velgLaerAvAndre, velgLenke, velgVeiledning } from '../../lib/forside-seksjoner';
 import { hendelseTilEventCard } from '../../lib/kalender';
+import { partLang } from '../../lib/lang';
 
 interface Props {
   seksjoner: ForsideSeksjon[];
@@ -58,6 +59,7 @@ const { seksjoner, latestArticles, eksempler = [], upcomingEvents = [], harTidli
               image={featured.image}
               imageAlt=""
               variant="featured"
+              erNynorsk={featured.erNynorsk}
             />
           )}
           {smaa.length > 0 && (
@@ -69,6 +71,7 @@ const { seksjoner, latestArticles, eksempler = [], upcomingEvents = [], harTidli
                   variant="image"
                   image={article.image}
                   date={article.publishedAt}
+                  erNynorsk={article.erNynorsk}
                 />
               ))}
             </CardGrid>
@@ -106,7 +109,7 @@ const { seksjoner, latestArticles, eksempler = [], upcomingEvents = [], harTidli
   if (block.contentType === 'forsideVeiledning') {
     const veiledning = velgVeiledning(block, veiledninger);
     if (!veiledning) return null;
-    const { tittel, ingress, href, image } = veiledning;
+    const { tittel, ingress, href, image, erNynorsk } = veiledning;
     return (
       <section class="veiledning-section" data-layout-block="edge">
         <div data-layout-block="content">
@@ -116,6 +119,7 @@ const { seksjoner, latestArticles, eksempler = [], upcomingEvents = [], harTidli
             image={image}
             imageAlt="Illustrasjon"
             label={block.label}
+            erNynorsk={erNynorsk}
           >
             {ingress && <p slot="body">{ingress}</p>}
           </TextWithImage>
@@ -144,14 +148,14 @@ const { seksjoner, latestArticles, eksempler = [], upcomingEvents = [], harTidli
     const lenker = (block.forstaLenkeIds ?? [])
       .map((id) => {
         const art = latestArticles.find((a: any) => a.id === id);
-        if (art) return { href: `/artikler/${art.slug}`, title: art.tittel };
+        if (art) return { href: `/artikler/${art.slug}`, title: art.tittel, erNynorsk: art.erNynorsk as boolean | undefined };
         const veil = veiledninger.find((v) => v.id === id);
-        if (veil) return { href: `/veiledning/${veil.slug}`, title: veil.tittel };
+        if (veil) return { href: `/veiledning/${veil.slug}`, title: veil.tittel, erNynorsk: veil.erNynorsk };
         const enkel = enkleVeiledninger.find((v: any) => v.id === id);
-        if (enkel) return { href: `/veiledning/${enkel.slug}`, title: enkel.tittel };
+        if (enkel) return { href: `/veiledning/${enkel.slug}`, title: enkel.tittel, erNynorsk: enkel.erNynorsk as boolean | undefined };
         return null;
       })
-      .filter((l): l is { href: string; title: string } => l !== null);
+      .filter((l): l is { href: string; title: string; erNynorsk: boolean | undefined } => l !== null);
     if (lenker.length === 0) return null;
     return (
       <section class="forsta-section" data-layout-block="content">
@@ -160,7 +164,7 @@ const { seksjoner, latestArticles, eksempler = [], upcomingEvents = [], harTidli
           {lenker.map((l) => (
             <li>
               <a class="forsta-lenke" href={l.href}>
-                <span>{l.title}</span>
+                <span lang={partLang(l.erNynorsk, Astro.locals.lang)}>{l.title}</span>
                 <span class="forsta-pil" aria-hidden="true"><AkselIcon name="ArrowRight" size={20} /></span>
               </a>
             </li>

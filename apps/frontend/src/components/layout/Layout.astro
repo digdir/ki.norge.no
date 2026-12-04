@@ -6,6 +6,7 @@ import Footer from './Footer.astro';
 import PreviewBanner from '../shared/PreviewBanner.astro';
 import CookieNotice from '../shared/CookieNotice.astro';
 import { toMediaUrl } from '../../lib/umbraco';
+import { DEFAULT_LANG } from '../../lib/lang';
 import '../../styles/layout.css';
 import '../../styles/search-dialog.css';
 import './header.css';
@@ -49,7 +50,7 @@ const ogImageUrl = resolvedOg
 ---
 
 <!doctype html>
-<html lang="no" data-ds-color-mode="light" data-color-scheme="light">
+<html lang={Astro.locals.lang ?? DEFAULT_LANG} data-ds-color-mode="light" data-color-scheme="light">
   <head>
     <meta charset="UTF-8" />
     <style>@layer ds, layout, site, article-layout;</style>

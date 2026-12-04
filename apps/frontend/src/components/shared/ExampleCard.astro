@@ -1,4 +1,5 @@
 ---
+import { partLang } from '../../lib/lang';
 import { ordlengde } from '../../lib/text';
 import AkselIcon from './AkselIcon.astro';
 
@@ -10,6 +11,8 @@ interface Props {
   virksomhet?: string;
   variant?: 'dark' | 'medium' | 'light';
   mobileVariant?: 'dark' | 'medium' | 'light';
+  /** Language of the linked page. Marks title and intro when it differs from the page's. */
+  erNynorsk?: boolean;
 }
 
 const {
@@ -20,7 +23,9 @@ const {
   virksomhet,
   variant = 'dark',
   mobileVariant,
+  erNynorsk,
 } = Astro.props;
+const lang = partLang(erNynorsk, Astro.locals.lang);
 
 const merkelapper = [...new Set([tag, ...tags].filter((t): t is string => !!t))];
 
@@ -30,7 +35,7 @@ const id = `example-card-${crypto.randomUUID().slice(0, 8)}`;
 ---
 
 <article class="example-card" data-variant={variant} data-variant-mobile={mobileVariant} data-clickdelegatefor={id}>
-  <h3 class="ds-heading example-card-title" data-size="md" style={ordlengde(title)}>
+  <h3 class="ds-heading example-card-title" lang={lang} data-size="md" style={ordlengde(title)}>
     <a id={id} href={href}>
       {title}<span class="example-card-arrow" aria-hidden="true"><AkselIcon name="ArrowRight" size={20} /></span>
     </a>

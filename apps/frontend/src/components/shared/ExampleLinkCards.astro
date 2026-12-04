@@ -7,6 +7,7 @@ interface CardItem {
   tag?: string;
   tags?: string[];
   virksomhet?: string;
+  erNynorsk?: boolean;
   // Optional editorial override; defaults to the dark/medium/light alternation.
   variant?: 'dark' | 'medium' | 'light';
 }
@@ -48,6 +49,7 @@ const MOBILE_PATTERNS: Record<number, Variant[]> = {
       tag={card.tag}
       tags={card.tags}
       virksomhet={card.virksomhet}
+      erNynorsk={card.erNynorsk}
       variant={card.variant ?? defaultVariant(i)}
       mobileVariant={card.variant ? undefined : MOBILE_PATTERNS[count]?.[i]}
     />

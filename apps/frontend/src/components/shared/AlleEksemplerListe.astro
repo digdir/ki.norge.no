@@ -2,6 +2,7 @@
 import { eksempelMerkelapper } from '../../lib/eksempel-merkelapper';
 import { sideNummer, sideUtvalg } from '../../lib/paginering';
 import type { Eksempel } from '../../lib/umbraco';
+import { partLang } from '../../lib/lang';
 
 interface Props {
   eksempler: Eksempel[];
@@ -37,7 +38,7 @@ const lenke = (side: number) => {
         return (
           <li class="alle-eksempler-rad" data-clickdelegatefor={lenkeId}>
             <div class="alle-eksempler-tekst">
-              <h3 class="ds-heading alle-eksempler-radtittel" data-size="xs">
+              <h3 class="ds-heading alle-eksempler-radtittel" data-size="xs" lang={partLang(e.erNynorsk, Astro.locals.lang)}>
                 <a id={lenkeId} href={`/eksempler/${e.slug}`}>{e.tittel}</a>
               </h3>
               {merkelapper.length > 0 && (

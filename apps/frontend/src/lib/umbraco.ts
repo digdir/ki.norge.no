@@ -177,6 +177,8 @@ export interface Artikkel {
   publisertDato?: string;
   id: string;
   documentId: string;
+  /** The editor's switch for pages written in nynorsk. */
+  erNynorsk?: boolean;
   tittel: string;
   slug: string;
   ingress?: string;
@@ -202,6 +204,8 @@ export interface Stegartikkel extends Artikkel {}
 export interface Kalenderhendelse {
   id: string;
   documentId: string;
+  /** The editor's switch for pages written in nynorsk. */
+  erNynorsk?: boolean;
   tittel: string;
   slug: string;
   /** Tag(s), comma separated (e.g. "Frokostseminar, Offentlig"). The CMS alias is still "type". */
@@ -330,6 +334,8 @@ export interface VeiledningGuide {
   publisertDato?: string;
   id: string;
   documentId: string;
+  /** The editor's switch for pages written in nynorsk. */
+  erNynorsk?: boolean;
   tittel: string;
   slug: string;
   ingress?: string;
@@ -348,6 +354,8 @@ export interface VeiledningGuide {
 export interface VeiledningSteg {
   id: string;
   documentId: string;
+  /** The editor's switch for pages written in nynorsk. */
+  erNynorsk?: boolean;
   tittel: string;
   slug: string;
   guideSlug: string;
@@ -414,6 +422,8 @@ export interface ForsideSeksjon {
 export interface Forside {
   id: string;
   documentId: string;
+  /** The editor's switch for pages written in nynorsk. */
+  erNynorsk?: boolean;
   seksjoner?: ForsideSeksjon[];
   seoTittel?: string;
   seoBeskrivelse?: string;
@@ -449,6 +459,8 @@ export interface OmOssSeksjonBlokk {
 export interface OmOss {
   id: string;
   documentId: string;
+  /** The editor's switch for pages written in nynorsk. */
+  erNynorsk?: boolean;
   tittel: string;
   slug: string;
   ingress: string;
@@ -469,6 +481,8 @@ export interface OmOss {
 export interface Sandkasse {
   id: string;
   documentId: string;
+  /** The editor's switch for pages written in nynorsk. */
+  erNynorsk?: boolean;
   tittel: string;
   slug: string;
   ingress: string;
@@ -833,7 +847,7 @@ async function fetchContentItemById(id: string, options: FetchOptions = {}): Pro
 export async function hentKortKandidat(
   id: string,
   options: FetchOptions = {},
-): Promise<{ id: string; tittel: string; href: string; ingress?: string; lenkekortBilde?: UmbracoMedia; artikkelBilde?: UmbracoMedia; publishedAt?: string } | null> {
+): Promise<{ id: string; tittel: string; href: string; ingress?: string; lenkekortBilde?: UmbracoMedia; artikkelBilde?: UmbracoMedia; publishedAt?: string; erNynorsk: boolean } | null> {
   const item = await fetchContentItemById(id, options);
   if (!item) return null;
   const href = await resolveContentUrl(item, CONTENT_ROUTES, options);
@@ -847,6 +861,7 @@ export async function hentKortKandidat(
     lenkekortBilde: mapMedia(p.lenkekortBilde),
     artikkelBilde: mapMedia(p.artikkelBilde),
     publishedAt: (item as any).createDate || undefined,
+    erNynorsk: p.erNynorsk === true,
   };
 }
 
@@ -1140,6 +1155,7 @@ function mapItem<T>(item: UmbracoItem, contentType: string): T {
     updatedAt: item.updateDate,
     publishedAt: item.createDate,
     locale: Object.keys(item.cultures || {})[0] || 'nb-NO',
+    erNynorsk: props.erNynorsk === true,
   };
 
   switch (contentType) {
@@ -1875,6 +1891,7 @@ function mapFeaturedHendelse(value: unknown): Kalenderhendelse | null {
     updatedAt: node.updateDate || '',
     publishedAt: node.createDate || '',
     locale: 'nb-NO',
+    erNynorsk: p.erNynorsk === true,
   };
 }
 

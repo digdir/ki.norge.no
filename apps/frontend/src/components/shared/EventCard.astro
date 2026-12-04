@@ -1,4 +1,5 @@
 ---
+import { partLang } from '../../lib/lang';
 import AkselIcon from './AkselIcon.astro';
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   time?: string;
   timeNote?: string;
   location?: string;
+  /** Language of the linked page. Marks title and intro when it differs from the page's. */
+  erNynorsk?: boolean;
 }
 
 const {
@@ -25,7 +28,9 @@ const {
   time,
   timeNote,
   location,
+  erNynorsk,
 } = Astro.props;
+const lang = partLang(erNynorsk, Astro.locals.lang);
 
 const id = href ? `event-card-${crypto.randomUUID().slice(0, 8)}` : undefined;
 const isLink = !!href;
@@ -44,11 +49,11 @@ const isLink = !!href;
         </ul>
       )}
       {title && (
-        <h3 class="ds-heading event-card-title" data-size="sm">
+        <h3 class="ds-heading event-card-title" lang={lang} data-size="sm">
           {isLink ? <a id={id} href={href}>{title}</a> : title}
         </h3>
       )}
-      {description && <p class="event-card-desc">{description}</p>}
+      {description && <p class="event-card-desc" lang={lang}>{description}</p>}
     </div>
     {(time || location) && (
       <ul class="event-card-details">

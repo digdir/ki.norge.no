@@ -8,11 +8,13 @@ import { getArtikkel, getArtikler, getPlainText, getMediaUrl, velgKortbilde, MED
 import { articleSchema, breadcrumbSchema } from '../../lib/seo';
 import { ordlengde } from '../../lib/text';
 import { flereNyeste } from '../../lib/flere-innhold';
+import { pageLang } from '../../lib/lang';
 
 const { slug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
 const article = await getArtikkel(slug!, { preview: isPreview });
 if (!article) return Astro.redirect('/artikler');
+Astro.locals.lang = pageLang(article.erNynorsk);
 
 const seoTitle = article.seoTittel || article.tittel;
 const seoDesc = article.seoBeskrivelse || article.ingress || getPlainText(article.innhold, 200);
@@ -86,6 +88,7 @@ const contentBlocks = allBlocks.filter(b => b.contentType !== 'artikkelByline');
             lead={getPlainText(a.innhold, 80)}
             image={velgKortbilde(a)}
             variant="image"
+            erNynorsk={a.erNynorsk}
           />
         ))}
       </div>

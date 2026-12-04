@@ -1,10 +1,13 @@
 ---
+import { partLang } from '../../lib/lang';
 import AkselIcon from './AkselIcon.astro';
 import { splitLastWord } from '../../lib/text';
 
 interface LinkItem {
   title: string;
   href: string;
+  /** Language of the linked page. Marks the title when it differs from the page's. */
+  erNynorsk?: boolean;
 }
 
 interface Props {
@@ -24,7 +27,7 @@ const { links, heading } = Astro.props;
       const titleParts = splitLastWord(link.title);
       return (
         <li class="link-list-item" data-clickdelegatefor={id}>
-          <a id={id} href={link.href}>
+          <a id={id} href={link.href} lang={partLang(link.erNynorsk, Astro.locals.lang)}>
             {titleParts.head}<span class="u-nowrap">{titleParts.last}<span class="link-list-arrow" aria-hidden="true"><AkselIcon name="ArrowRight" size={16} /></span></span>
           </a>
         </li>

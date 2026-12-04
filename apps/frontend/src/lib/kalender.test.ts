@@ -74,6 +74,10 @@ describe('hendelseTilEventCard', () => {
     expect(d.tags).toEqual(['Frokostseminar', 'Offentlig']);
   });
 
+  test('passes on the nynorsk switch', () => {
+    expect(hendelseTilEventCard({ ...(base as object), erNynorsk: true } as never).erNynorsk).toBe(true);
+  });
+
   test('clickable:false drops href (past event)', () => {
     expect(hendelseTilEventCard(base, { clickable: false }).href).toBeUndefined();
   });

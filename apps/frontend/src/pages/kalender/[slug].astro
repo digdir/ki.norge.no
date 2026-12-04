@@ -10,6 +10,7 @@ import { breadcrumbSchema } from '../../lib/seo';
 import { ordlengde } from '../../lib/text';
 import { eventHasEnded } from '../../lib/event-time';
 import { videoEmbedUrl, vimeoEmbedUrl, interaksjonEmbedUrl } from '../../lib/video-embed';
+import { pageLang } from '../../lib/lang';
 
 const { slug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
@@ -27,6 +28,7 @@ try {
 }
 
 if (!hendelse) return Astro.redirect('/kalender');
+Astro.locals.lang = pageLang(hendelse.erNynorsk);
 
 const seoTitle = hendelse.tittel;
 const seoDesc = hendelse.ingress || '';
@@ -143,6 +145,7 @@ const vimeoAllow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
             date={a.publishedAt}
             variant="image"
             image={velgKortbilde(a)}
+            erNynorsk={a.erNynorsk}
           />
         ))}
       </div>

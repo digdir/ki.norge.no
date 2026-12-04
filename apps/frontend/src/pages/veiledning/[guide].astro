@@ -14,6 +14,7 @@ import {
 } from '../../lib/umbraco';
 import { articleSchema, breadcrumbSchema } from '../../lib/seo';
 import { ordlengde } from '../../lib/text';
+import { pageLang } from '../../lib/lang';
 
 const { guide: slug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
@@ -21,6 +22,7 @@ const isPreview = Astro.locals.isPreview;
 const enkel = await getEnkelVeiledning(slug!, { preview: isPreview });
 const guideData = enkel ? null : await getVeiledningGuide(slug!, { preview: isPreview });
 if (!enkel && !guideData) return Astro.redirect('/veiledning');
+Astro.locals.lang = pageLang((enkel ?? guideData)?.erNynorsk);
 
 let enkelCtx: {
   seoTitle: string;
