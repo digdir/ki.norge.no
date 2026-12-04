@@ -294,6 +294,34 @@ importers:
         specifier: ^5.0.3
         version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.1)(yaml@2.9.1))
 
+  apps/stats-kinorgeportal:
+    dependencies:
+      '@digdir/designsystemet-css':
+        specifier: ^1.24.1
+        version: 1.24.1
+      '@digdir/designsystemet-web':
+        specifier: ^1.24.1
+        version: 1.24.1
+      jose:
+        specifier: ^6.2.18
+        version: 6.2.19
+    devDependencies:
+      '@cloudflare/vitest-pool-workers':
+        specifier: ^0.23.0
+        version: 0.23.0(@types/node@24.19.2)(@vitest/runner@4.1.12)(@vitest/snapshot@4.1.12)(vitest@4.1.12(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.1)(yaml@2.9.1)))
+      '@types/node':
+        specifier: ^24.19.1
+        version: 24.19.2
+      typescript:
+        specifier: ^7.0.0
+        version: 7.0.2
+      vitest:
+        specifier: ~4.1.12
+        version: 4.1.12(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.1)(yaml@2.9.1))
+      wrangler:
+        specifier: ^4.90.0
+        version: 4.166.0(@types/node@24.19.2)(vitest@4.1.12(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.1)(yaml@2.9.1)))
+
 packages:
 
   '@astrojs/cloudflare@14.4.9':
@@ -2422,6 +2450,9 @@ packages:
 
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
+
+  jose@6.2.19:
+    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
 
   json5@2.2.3:
     resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
@@ -4578,7 +4609,7 @@ snapshots:
 
   '@types/node-fetch@2.6.13':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 24.19.2
       form-data: 4.0.6
 
   '@types/node@18.19.130':
@@ -5396,6 +5427,8 @@ snapshots:
       which-typed-array: 1.1.22
 
   isexe@2.0.0: {}
+
+  jose@6.2.19: {}
 
   json5@2.2.3: {}
 

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="nb">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="text-scale" content="scale" />
+		<meta name="robots" content="noindex" />
+		<title>Trafikkilder – Besøksstatistikk for ki.norge.no</title>
+		<link rel="stylesheet" href="/fonts/fonts.css" />
+		<link rel="stylesheet" href="/designsystemet/designsystemet.css" />
+		<link rel="stylesheet" href="/designsystemet/theme.css" />
+		<link rel="stylesheet" href="/app.css" />
+		<script src="/designsystemet/designsystemet.js" defer></script>
+		<script type="module" src="/trafikkilder.js"></script>
+	</head>
+	<body data-color-scheme="light" data-size="sm">
+		<a class="ds-skip-link" href="#main">Hopp til hovedinnholdet</a>
+		<header class="site-header">
+			<div class="site-header__inner">
+				<p class="site-name">Besøksstatistikk <span>for ki.norge.no</span></p>
+				<nav class="menu" aria-label="Statistikken">
+					<a href="/">Sider</a>
+					<a href="/trafikkilder" aria-current="page">Trafikkilder</a>
+					<a href="/om-tallene">Om tallene</a>
+				</nav>
+			</div>
+		</header>
+
+		<main id="main" tabindex="-1">
+			<div class="page-title">
+				<h1 class="ds-heading" data-size="lg">Trafikkilder</h1>
+				<p class="ds-paragraph" id="coverage">Henter data …</p>
+			</div>
+
+			<form class="ds-card filters" data-color="neutral" id="filters" aria-label="Utvalg">
+				<ds-field class="ds-field">
+					<label class="ds-label">Periode</label>
+					<select class="ds-input" id="preset">
+						<option value="7">Siste 7 dager</option>
+						<option value="30" selected>Siste 30 dager</option>
+						<option value="90">Siste 90 dager</option>
+						<option value="365">Siste 12 måneder</option>
+						<option value="ytd">Hittil i år</option>
+						<option value="all">Alt vi har</option>
+						<option value="custom">Velg datoer …</option>
+					</select>
+				</ds-field>
+				<ds-field class="ds-field" id="from-field" hidden>
+					<label class="ds-label">Fra</label>
+					<input class="ds-input" type="date" id="from" />
+				</ds-field>
+				<ds-field class="ds-field" id="to-field" hidden>
+					<label class="ds-label">Til</label>
+					<input class="ds-input" type="date" id="to" />
+				</ds-field>
+				<ds-field class="ds-field">
+					<label class="ds-label">Kategori</label>
+					<select class="ds-input" id="category">
+						<option value="">Alle kategorier</option>
+					</select>
+				</ds-field>
+				<ds-field class="ds-field bots" data-color="accent">
+					<input class="ds-input" type="checkbox" role="switch" id="bots" />
+					<label class="ds-label" data-weight="regular">Tell med roboter</label>
+				</ds-field>
+			</form>
+
+			<div class="ds-alert" data-color="danger" id="error" role="alert" hidden></div>
+
+			<section class="ds-card panel" data-color="neutral" id="categories-card" aria-labelledby="categories-heading">
+				<div class="panel-head">
+					<h2 class="ds-heading" data-size="xs" id="categories-heading">Hvor sidevisningene kom fra</h2>
+				</div>
+				<p class="ds-paragraph lead">
+					Nettstedet lenken var på, for sidevisninger som kom utenfra. Søk og KI-assistenter er det som er mest interessant
+					over tid. Velg en kategori for å se bare den.
+				</p>
+				<p class="ds-paragraph" id="referrers-internal" hidden></p>
+				<div id="referrer-bar"></div>
+			</section>
+
+			<section class="ds-card panel" data-color="neutral" id="trend-card" aria-labelledby="trend-heading">
+				<div class="panel-head">
+					<h2 class="ds-heading" data-size="xs" id="trend-heading">Utvikling over tid</h2>
+					<a class="ds-link download" id="trend-csv" href="#">Last ned CSV</a>
+				</div>
+				<div class="filter-group measure">
+					<span class="ds-label" id="measure-label">Vis</span>
+					<fieldset class="ds-toggle-group" data-color="accent" focusgroup="radiogroup" aria-labelledby="measure-label">
+						<label class="ds-button" data-variant="tertiary"><input type="radio" name="measure" value="andel" checked />Andel</label>
+						<label class="ds-button" data-variant="tertiary"><input type="radio" name="measure" value="antall" />Antall</label>
+					</fieldset>
+				</div>
+				<p class="ds-paragraph" id="trend-summary"></p>
+				<p class="ds-paragraph lead">
+					Se etter utviklingen over flere uker, ikke forskjellen fra én dag eller uke til den neste: små tall er usikre.
+					KI-assistenter er trolig undertalt, fordi mange av appene deres ikke sender med hvor brukeren kom fra.
+				</p>
+				<div class="chart" id="trend-chart"></div>
+				<p class="ds-paragraph note" data-size="sm" id="trend-approx-note" hidden>
+					<span class="approx-key" aria-hidden="true"></span>
+					<span>
+						Grå bakgrunn: anslag. Cloudflare hadde tynnet ut dataene for disse dagene før de ble hentet, så små tall er
+						grove.
+					</span>
+				</p>
+				<div class="table-toggle">
+					<details class="ds-details">
+						<summary>Vis som tabell</summary>
+						<div class="table-wrap"><table class="ds-table" data-zebra="true" id="trend-table"></table></div>
+					</details>
+				</div>
+			</section>
+
+			<section class="ds-card panel" data-color="neutral" id="hosts-card" aria-labelledby="hosts-heading">
+				<div class="panel-head">
+					<h2 class="ds-heading" data-size="xs" id="hosts-heading">Nettsteder</h2>
+					<a class="ds-link download" id="referrers-csv" href="#">Last ned CSV</a>
+				</div>
+				<p class="ds-paragraph" id="hosts-summary"></p>
+				<div class="table-wrap"><table id="referrers-table" class="ds-table numbers" data-hover="true"></table></div>
+				<button type="button" class="ds-button more" data-variant="secondary" id="hosts-more" hidden>Vis alle</button>
+			</section>
+		</main>
+		<div class="chart-tooltip" id="tooltip" role="status" hidden></div>
+	</body>
+</html>

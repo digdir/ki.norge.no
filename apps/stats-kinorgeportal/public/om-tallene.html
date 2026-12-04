@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="nb">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="text-scale" content="scale" />
+		<meta name="robots" content="noindex" />
+		<title>Om tallene – Besøksstatistikk for ki.norge.no</title>
+		<link rel="stylesheet" href="/fonts/fonts.css" />
+		<link rel="stylesheet" href="/designsystemet/designsystemet.css" />
+		<link rel="stylesheet" href="/designsystemet/theme.css" />
+		<link rel="stylesheet" href="/app.css" />
+		<script src="/designsystemet/designsystemet.js" defer></script>
+		<script type="module" src="/common.js"></script>
+	</head>
+	<body data-color-scheme="light" data-size="sm">
+		<a class="ds-skip-link" href="#main">Hopp til hovedinnholdet</a>
+		<header class="site-header">
+			<div class="site-header__inner">
+				<p class="site-name">Besøksstatistikk <span>for ki.norge.no</span></p>
+				<nav class="menu" aria-label="Statistikken">
+					<a href="/">Sider</a>
+					<a href="/trafikkilder">Trafikkilder</a>
+					<a href="/om-tallene" aria-current="page">Om tallene</a>
+				</nav>
+			</div>
+		</header>
+
+		<main id="main" tabindex="-1">
+			<div class="page-title">
+				<h1 class="ds-heading" data-size="lg">Om tallene</h1>
+				<p class="ds-paragraph">Hva tallene i statistikken betyr, og hvor sikre de er.</p>
+			</div>
+
+			<div class="ds-card about" data-color="neutral">
+				<section>
+					<h2 class="ds-heading" data-size="2xs">Sidevisning</h2>
+					<p class="ds-paragraph">
+						Hver gang en side på ki.norge.no åpnes i en nettleser. Klikker noen seg gjennom fem sider, blir det fem
+						sidevisninger. Lastes en side på nytt, telles den igjen. Bilder, skript og filer telles ikke.
+					</p>
+				</section>
+				<section>
+					<h2 class="ds-heading" data-size="2xs">Besøk</h2>
+					<p class="ds-paragraph">
+						Hver gang noen kommer inn på ki.norge.no utenfra, fra et søk, en lenke på et annet nettsted, et bokmerke eller
+						ved å skrive adressen. Klikker de seg videre på ki.norge.no, blir det ikke flere besøk. Sidevisninger delt på
+						besøk er derfor omtrent hvor mange sider folk ser hver gang de er innom. For en enkelt side er besøk hvor mange
+						som kom inn på nettstedet akkurat der.
+					</p>
+				</section>
+				<section>
+					<h2 class="ds-heading" data-size="2xs">Ikke personer</h2>
+					<p class="ds-paragraph">
+						Ingen av tallene er antall personer. Én person som er innom tre ganger, gir tre besøk. Å telle personer krever
+						informasjonskapsler eller annen sporing, og det gjør vi ikke her.
+					</p>
+				</section>
+				<section>
+					<h2 class="ds-heading" data-size="2xs">Roboter</h2>
+					<p class="ds-paragraph">
+						Roboter er trukket fra, med mindre du slår på «Tell med roboter». Det gjelder roboter Cloudflare kjenner igjen,
+						som søkemotorer, og programmer som sier fra at de er roboter, som vår egen overvåking av at nettstedet er oppe.
+						Roboter som utgir seg for å være vanlige nettlesere, kan ikke skilles ut og er med i tallene.
+					</p>
+				</section>
+				<section>
+					<h2 class="ds-heading" data-size="2xs">Adresser og seksjoner</h2>
+					<p class="ds-paragraph">
+						Sidene står under adressen de ble åpnet på, med / til slutt, slik at /artikler/navn og /artikler/navn/ telles
+						som én side. Seksjonene følger adressene: /artikler/ er alle artiklene lagt sammen, med oversikten over dem som
+						seksjonens egen side. En side som har byttet adresse, står under begge adressene, hver for den tiden den hadde
+						dem. Adresser som ikke finnes, telles ikke, fordi de ikke gir en side.
+					</p>
+				</section>
+				<section>
+					<h2 class="ds-heading" data-size="2xs">Trafikkilde</h2>
+					<p class="ds-paragraph">
+						Nettstedet lenken var på da noen kom inn på ki.norge.no, for eksempel et søk på Google. «Direkte eller
+						ukjent» er når nettleseren ikke sier hvor de kom fra: et bokmerke, en adresse som er skrevet inn, en lenke i en
+						app eller en e-post, og en del nettsteder som holder det skjult. Lenker fra én side på ki.norge.no til en
+						annen er ingen vei inn, så de er talt for seg og ikke med i fordelingen. «Offentlig sektor» er nettsteder som
+						regjeringen.no, digdir.no, nav.no og kommunenes og fylkeskommunenes nettsteder. «Sosiale medier» er blant annet
+						LinkedIn, Facebook og X. Mange apper, også fra KI-assistenter,
+						sender ikke med hvor brukeren kom fra, så de havner under «Direkte eller ukjent». KI-assistentene er derfor
+						trolig flere enn tallene viser.
+					</p>
+				</section>
+				<section>
+					<h2 class="ds-heading" data-size="2xs">Et døgn</h2>
+					<p class="ds-paragraph">
+						Går fra midnatt til midnatt UTC, det vil si fra kl. 01 til 01 norsk tid om vinteren, og fra kl. 02 til 02 om
+						sommeren.
+					</p>
+				</section>
+				<section>
+					<h2 class="ds-heading" data-size="2xs">Usikkerhet</h2>
+					<p class="ds-paragraph">
+						Cloudflare tar vare på et utvalg av trafikken og regner seg opp til totalen. Store tall er derfor ganske
+						presise, mens tall på noen få hundre kan bomme en del. Dager med grå bakgrunn i grafen er enda grovere anslått.
+					</p>
+				</section>
+			</div>
+		</main>
+	</body>
+</html>
