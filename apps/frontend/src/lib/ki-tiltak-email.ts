@@ -1,4 +1,4 @@
-import { ANNET, FAGOMRADER, KI_TYPER, LEVERANSER } from './ki-tiltak';
+import { ANNET, AVSLUTNINGER, AVSLUTTET, FAGOMRADER, KI_TYPER, LEVERANSER } from './ki-tiltak';
 import {
   emptyForm,
   type PartnerOrg,
@@ -115,6 +115,8 @@ export function parseTiltakForm(body: unknown): TiltakForm | null {
     fagomrade: readStringArray(body, 'fagomrade', FAGOMRADER),
     kontaktinfo: readLine(body, 'kontaktinfo'),
     fase: readLine(body, 'fase'),
+    // Dropped unless fase is "Avsluttet", so a stale answer is never sent along.
+    avslutning: readLine(body, 'fase') === AVSLUTTET ? readChoice(body, 'avslutning', AVSLUTNINGER) : '',
     leveranse: readChoice(body, 'leveranse', LEVERANSER),
     leveranseAnnet: readLine(body, 'leveranseAnnet'),
     kiType: readStringArray(body, 'kiType', KI_TYPER),
@@ -179,6 +181,7 @@ export function tiltakJson(form: TiltakForm, id: string): string {
     beskrivelse: form.beskrivelse.trim(),
   };
   if (form.fase.trim()) post.fase = form.fase.trim();
+  if (form.fase === AVSLUTTET && form.avslutning) post.avslutning = form.avslutning;
   // The model has leveranse as a list, since older tiltak can have several.
   if (form.leveranse) post.leveranse = [form.leveranse];
   if (form.leveranse === ANNET && form.leveranseAnnet.trim()) post.leveranseAnnet = form.leveranseAnnet.trim();
@@ -206,6 +209,7 @@ export function buildEmail(form: TiltakForm, nyId: () => string = () => crypto.r
     line('Navn', navn),
     line('Tema', form.fagomrade.join(', ')),
     line('Fase', form.fase),
+    ...(form.fase === AVSLUTTET ? [line('Hvordan avsluttet', form.avslutning)] : []),
     line('Skal levere', valgt(form.leveranse ? [form.leveranse] : [], form.leveranseAnnet)),
     line('Type KI', valgt(form.kiType, form.kiTypeAnnet)),
     '',

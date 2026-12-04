@@ -1,4 +1,4 @@
-import { ANNET, FAGOMRADER, FASER, LEVERANSER } from '../../lib/ki-tiltak';
+import { ANNET, AVSLUTNINGER, AVSLUTTET, FAGOMRADER, FASER, LEVERANSER } from '../../lib/ki-tiltak';
 import { hasValidCheckDigit, hasOrgnrFormat } from './organisationNumber';
 import { DESCRIPTION_MAX, type TiltakForm } from './tiltakForm';
 
@@ -14,6 +14,7 @@ export type FieldKey =
   | 'fagomrade'
   | 'kontaktinfo'
   | 'fase'
+  | 'avslutning'
   | 'leveranse'
   | 'leveranseAnnet'
   | 'kiTypeAnnet'
@@ -42,6 +43,7 @@ export const ERROR_MESSAGE = {
   kontaktinfoEmpty: 'Legg til kontaktinfo',
   kontaktinfoFormat: 'Sjekk e-postadressen, den må inneholde @',
   fase: 'Velg fase for tiltaket',
+  avslutning: 'Velg hvordan tiltaket ble avsluttet',
   leveranse: 'Velg hva tiltaket skal levere',
   leveranseAnnet: 'Skriv hva du mener med «Annet»',
   forLangt: 'Teksten er for lang',
@@ -138,6 +140,9 @@ export function validateTiltakForm(form: TiltakForm): ValidationError[] {
   }
 
   if (!inList(form.fase, FASER)) add('fase', ERROR_MESSAGE.fase);
+  else if (form.fase === AVSLUTTET && !inList(form.avslutning, AVSLUTNINGER)) {
+    add('avslutning', ERROR_MESSAGE.avslutning);
+  }
 
   if (!inList(form.leveranse, LEVERANSER)) {
     add('leveranse', ERROR_MESSAGE.leveranse);

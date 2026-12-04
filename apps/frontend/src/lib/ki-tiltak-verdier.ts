@@ -25,6 +25,16 @@ export const FAGOMRADER = [
 /** "Hvilken fase er tiltaket i?" Single choice. */
 export const FASER = ['Innsikt og planlegging', 'Gjennomføring', 'I drift', 'Avsluttet'] as const;
 
+/** The fase that asks the follow-up question "Hvordan ble tiltaket avsluttet?". */
+export const AVSLUTTET = 'Avsluttet';
+
+/** "Hvordan ble tiltaket avsluttet?" Single choice, only asked when fase is AVSLUTTET. */
+export const AVSLUTNINGER = [
+  'Vi har ikke avklart om det skal videreføres',
+  'Tiltaket skal ikke videreføres',
+  'Tiltaket er fullført som planlagt, det skulle kun gi kunnskap eller beslutningsgrunnlag',
+] as const;
+
 /** "Hva skal tiltaket levere?" Multiple choice. */
 export const LEVERANSER = ['PoC', 'MVP', 'Pilot', 'Løsning i produksjon', 'Annet'] as const;
 

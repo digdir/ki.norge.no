@@ -142,6 +142,11 @@ export default function KiTiltakDetail({ tiltak, onClose }: Props) {
 
           <Tekstfelt tittel="Fase" verdier={tiltak.fase ? [tiltak.fase] : []} />
 
+          <Tekstfelt
+            tittel="Hvordan ble tiltaket avsluttet?"
+            verdier={tiltak.avslutning ? [tiltak.avslutning] : []}
+          />
+
           {tiltak.kontaktinfo && tiltak.kontaktinfo.trim().length > 0 && (
             <section className="tiltak-detalj-felt">
               <h3 className="tiltak-detalj-merkelapp">Kontaktinformasjon</h3>

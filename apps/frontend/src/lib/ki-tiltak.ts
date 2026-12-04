@@ -1,6 +1,6 @@
 import data from '../data/ki-tiltak.json';
 import virksomhetsnavn from '../data/ki-tiltak-virksomhetsnavn.json';
-import { FAGOMRADER, FASER, KI_TYPER, LEVERANSER } from './ki-tiltak-verdier';
+import { AVSLUTNINGER, AVSLUTTET, FAGOMRADER, FASER, KI_TYPER, LEVERANSER } from './ki-tiltak-verdier';
 
 /**
  * `fase` comes from the form's "Hvilken fase er tiltaket i?" and only exists on
@@ -26,6 +26,8 @@ export interface KiTiltak {
   beskrivelse: string;
   /** From the form. Shown as "Fase". The older entries don't have it. */
   fase?: KiTiltakFase;
+  /** "Hvordan ble tiltaket avsluttet?". Only kept when fase is "Avsluttet". */
+  avslutning?: string;
   /**
    * Metadata from the submission form. All are optional, and only apply to tiltak
    * that were submitted or updated via the form on /ki-tiltak. The older
@@ -47,7 +49,7 @@ export interface KiTiltak {
   registered?: string;
 }
 
-export { FAGOMRADER, FASER, LEVERANSER, KI_TYPER, ANNET } from './ki-tiltak-verdier';
+export { AVSLUTNINGER, AVSLUTTET, FAGOMRADER, FASER, LEVERANSER, KI_TYPER, ANNET } from './ki-tiltak-verdier';
 
 const PLASSHOLDERE = new Set(['na', 'n/a', '-', '–', 'null', 'ikke oppgitt']);
 
@@ -74,6 +76,7 @@ export interface RawTiltak {
   fagomrade?: Tekst | Tekst[];
   beskrivelse?: Tekst;
   fase?: Tekst;
+  avslutning?: Tekst;
   kiType?: Tekst | Tekst[];
   kiTypeAnnet?: Tekst;
   leveranse?: Tekst | Tekst[];
@@ -95,6 +98,18 @@ function toFase(value: Tekst, navn: string): KiTiltakFase | undefined {
   if (fase === undefined) return undefined;
   const matches = FASER.find((f) => f === fase);
   if (matches === undefined) throw new Error(`Unknown fase on ${navn} in ki-tiltak.json: "${fase}"`);
+  return matches;
+}
+
+/**
+ * Strict like toFase: an unknown value throws, so a typo stops the build. The
+ * answer only makes sense for an ended tiltak, so it is dropped for any other fase.
+ */
+function toAvslutning(value: Tekst, fase: Tekst, navn: string): string | undefined {
+  const avslutning = tekst(value);
+  if (avslutning === undefined || tekst(fase) !== AVSLUTTET) return undefined;
+  const matches = AVSLUTNINGER.find((a) => a === avslutning);
+  if (matches === undefined) throw new Error(`Unknown avslutning on ${navn} in ki-tiltak.json: "${avslutning}"`);
   return matches;
 }
 
@@ -184,6 +199,7 @@ export function tilKiTiltak(raw: RawTiltak, navnekilde: Navnekilde = VIRKSOMHETS
     fagomrade: liste(raw.fagomrade) ?? [],
     beskrivelse: tekst(raw.beskrivelse) ?? '',
     fase: toFase(raw.fase, raw.navn),
+    avslutning: toAvslutning(raw.avslutning, raw.fase, raw.navn),
     leveranse: liste(raw.leveranse),
     leveranseAnnet: tekst(raw.leveranseAnnet),
     kiType: liste(raw.kiType),

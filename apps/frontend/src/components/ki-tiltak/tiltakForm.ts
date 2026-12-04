@@ -28,6 +28,8 @@ export interface TiltakForm {
   kontaktinfo: string;
   /** "Hvilken fase er tiltaket i?" One choice from FASER. */
   fase: string;
+  /** "Hvordan ble tiltaket avsluttet?" One choice from AVSLUTNINGER. Required when fase is "Avsluttet". */
+  avslutning: string;
   /** "Hva skal tiltaket levere?" One choice from LEVERANSER. */
   leveranse: string;
   /** Free text, required when leveranse is "Annet". */
@@ -65,6 +67,7 @@ export function emptyForm(): TiltakForm {
     fagomrade: [],
     kontaktinfo: '',
     fase: '',
+    avslutning: '',
     leveranse: '',
     leveranseAnnet: '',
     kiType: [],

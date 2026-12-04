@@ -174,6 +174,18 @@ describe('validateTiltakForm', () => {
       expect(message(validForm({ fagomrade: ['Arbeid', 'Familie og barn'] }), 'fagomrade')).toBeUndefined();
     });
 
+    test('"Avsluttet" requires an answer to how it ended', () => {
+      expect(message(validForm({ fase: 'Avsluttet' }), 'avslutning')).toBe(ERROR_MESSAGE.avslutning);
+      expect(message(validForm({ fase: 'Avsluttet', avslutning: 'Oppdiktet' }), 'avslutning')).toBe(
+        ERROR_MESSAGE.avslutning,
+      );
+      expect(validateTiltakForm(validForm({ fase: 'Avsluttet', avslutning: 'Tiltaket skal ikke videreføres' }))).toEqual([]);
+    });
+
+    test('other phases do not ask how it ended', () => {
+      expect(message(validForm({ fase: 'I drift' }), 'avslutning')).toBeUndefined();
+    });
+
     test('unknown phase is treated as not selected', () => {
       expect(message(validForm({ fase: 'Pågående' }), 'fase')).toBe(ERROR_MESSAGE.fase);
     });

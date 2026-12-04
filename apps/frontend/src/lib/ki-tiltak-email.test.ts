@@ -104,6 +104,27 @@ describe('parseTiltakForm', () => {
   });
 });
 
+describe('avslutning', () => {
+  test('is read only when fase is "Avsluttet"', () => {
+    expect(parseTiltakForm({ fase: 'Avsluttet', avslutning: 'Tiltaket skal ikke videreføres' })?.avslutning).toBe('Tiltaket skal ikke videreføres');
+    expect(parseTiltakForm({ fase: 'I drift', avslutning: 'Tiltaket skal ikke videreføres' })?.avslutning).toBe('');
+    expect(parseTiltakForm({ fase: 'Avsluttet', avslutning: 'Oppdiktet' })?.avslutning).toBe('');
+  });
+
+  test('goes into the email and the JSON block, and back into the model', () => {
+    const ended = form({ fase: 'Avsluttet', avslutning: 'Tiltaket skal ikke videreføres' });
+    expect(buildEmail(ended, () => 'id-1').text).toContain('Hvordan avsluttet: Tiltaket skal ikke videreføres');
+    const json = JSON.parse(tiltakJson(ended, 'id-1').trim().replace(/,$/, ''));
+    expect(json.avslutning).toBe('Tiltaket skal ikke videreføres');
+    expect(tilKiTiltak(json).avslutning).toBe('Tiltaket skal ikke videreføres');
+  });
+
+  test('is left out for other phases', () => {
+    expect(buildEmail(form(), () => 'id-1').text).not.toContain('Hvordan avsluttet');
+    expect(tiltakJson(form({ avslutning: 'Tiltaket skal ikke videreføres' }), 'id-1')).not.toContain('avslutning');
+  });
+});
+
 describe('buildEmail', () => {
   test('the subject contains the tiltak and the organisation', () => {
     expect(buildEmail(form()).subject).toBe(
