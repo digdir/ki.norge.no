@@ -75,6 +75,20 @@ function uniqueQueryFor(field: SearchField): { tiltak: KiTiltak; query: string }
   return null;
 }
 
+/**
+ * Topics from the old register that are still in ki-tiltak.json
+ */
+const TIDLIGERE_FAGOMRADER = [
+  'Digitale teknologier',
+  'Forskning',
+  'Informasjonssikkerhet',
+  'KI',
+  'Kostnadseffektivisering',
+  'Personvern',
+  'Samfunnstrygghet og beredskap',
+  'Økonomi, finans og forsikring',
+];
+
 describe('ki-tiltak dataset', () => {
   test('is not empty or truncated', () => {
     // Not an exact count. The editors add and remove tiltak, and a
@@ -100,7 +114,7 @@ describe('ki-tiltak dataset', () => {
     for (const tiltak of kiTiltak) {
       expect(tiltak.fagomrade.length, `no fagområde on ${tiltak.navn}`).toBeGreaterThan(0);
       for (const tema of tiltak.fagomrade) {
-        expect(FAGOMRADER, `unknown fagområde on ${tiltak.navn}`).toContain(tema);
+        expect([...FAGOMRADER, ...TIDLIGERE_FAGOMRADER], `unknown fagområde on ${tiltak.navn}`).toContain(tema);
       }
     }
   });
