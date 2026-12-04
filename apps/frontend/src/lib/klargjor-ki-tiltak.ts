@@ -227,7 +227,9 @@ export function klargjor(
     ukjenteId,
     ukjente: tiltak.flatMap((t) => ukjenteVerdier(t).map((u) => ({ navn: t.navn, ...u }))),
     utenNavn: orgnrUtenNavn(tiltak, navnetabell),
-    utenFagomrade: tiltak.filter((t) => typeof t.fagomrade !== 'string' || t.fagomrade.trim() === '').map((t) => t.navn),
+    utenFagomrade: tiltak
+      .filter((t) => !somListe(t.fagomrade).some((v) => typeof v === 'string' && v.trim() !== ''))
+      .map((t) => t.navn),
   };
 }
 

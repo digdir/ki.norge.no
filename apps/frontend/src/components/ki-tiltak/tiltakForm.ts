@@ -23,7 +23,8 @@ export interface TiltakForm {
   samarbeid: PartnerOrg[];
   navn: string;
   beskrivelse: string;
-  fagomrade: string;
+  /** "Tema". One or more choices from FAGOMRADER. */
+  fagomrade: string[];
   kontaktinfo: string;
   /** "Hvilken fase er tiltaket i?" One choice from FASER. */
   fase: string;
@@ -61,7 +62,7 @@ export function emptyForm(): TiltakForm {
     samarbeid: [],
     navn: '',
     beskrivelse: '',
-    fagomrade: '',
+    fagomrade: [],
     kontaktinfo: '',
     fase: '',
     leveranse: '',

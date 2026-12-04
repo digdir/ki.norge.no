@@ -209,18 +209,25 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   overflow: hidden;
 }
 
-/* The footer is pushed down so the rule sits at the same height however short the body text is.
-   Checked in the prototype: the subject area text in the footer (.card-fag) really is the
-   muted shade, not the primary color. Only the rule above is a wash. */
 .tiltak-kort-fot {
   margin-top: auto;
-  padding-top: var(--ds-size-4);
-  border-top: var(--ds-border-width-default) solid var(--tiltak-kant-vask);
-  /* The prototype's .card-fag is 14px. It was --ds-body-sm-font-size, but that token
-     resolves to 16px in this theme, not 14px as the name may suggest.
-     --ds-body-xs-font-size (font-size-2) is 14px. */
+  margin: 0;
+  padding: 0;
+  padding-block-start: var(--ds-size-4);
+  border-block-start: var(--ds-border-width-default) solid var(--tiltak-kant-vask);
+  padding-inline-start: 0;
+  margin-inline-start: 0;
+  margin-block-start: auto;
   font-size: var(--ds-body-xs-font-size);
   color: var(--tiltak-tekst-dempet);
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-2);
+
+  & .ds-tag {
+    --dsc-tag-border-radius: var(--ds-border-radius-full);
+  }
 }
 
 .tiltak-kort mark {

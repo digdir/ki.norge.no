@@ -18,8 +18,11 @@ export interface KiTiltak {
   virksomheter: string[];
   /** Same order as virksomheter. */
   orgnr: string[];
-  /** Always exactly one fagområde per tiltak */
-  fagomrade: string;
+  /**
+   * Shown as "Tema". One or more. ki-tiltak.json may hold a single string
+   * (the older entries) or a list, and both become a list here.
+   */
+  fagomrade: string[];
   beskrivelse: string;
   /** From the form. Shown as "Fase". The older entries don't have it. */
   fase?: KiTiltakFase;
@@ -68,7 +71,7 @@ export interface RawTiltak {
   navn: string;
   virksomhet?: Tekst | Tekst[];
   orgnr?: Tekst | Tekst[];
-  fagomrade?: Tekst;
+  fagomrade?: Tekst | Tekst[];
   beskrivelse?: Tekst;
   fase?: Tekst;
   kiType?: Tekst | Tekst[];
@@ -178,7 +181,7 @@ export function tilKiTiltak(raw: RawTiltak, navnekilde: Navnekilde = VIRKSOMHETS
     navn: raw.navn,
     virksomheter: par.map((v) => v.navn),
     orgnr: par.map((v) => v.orgnr),
-    fagomrade: tekst(raw.fagomrade) ?? '',
+    fagomrade: liste(raw.fagomrade) ?? [],
     beskrivelse: tekst(raw.beskrivelse) ?? '',
     fase: toFase(raw.fase, raw.navn),
     leveranse: liste(raw.leveranse),
@@ -253,14 +256,14 @@ export function utenKategorier(filter: KiTiltakFilter): KiTiltakFilter {
 const ellerIkkeDefinert = (verdier?: string[]) => (verdier && verdier.length > 0 ? verdier : [IKKE_DEFINERT]);
 
 /**
- * The values a tiltak has in a category. kiType and leveranse are lists, the others
- * a single choice. If the tiltak lacks fase, kiType or leveranse, the value is "Ikke definert".
+ * The values a tiltak has in a category. fagomrade, kiType and leveranse are lists,
+ * fase a single choice. If the tiltak lacks fase, kiType or leveranse, the value is "Ikke definert".
  */
 export function verdierI(tiltak: KiTiltak, gruppe: FilterGruppe): string[] {
   if (gruppe === 'kiType') return ellerIkkeDefinert(tiltak.kiType);
   if (gruppe === 'leveranse') return ellerIkkeDefinert(tiltak.leveranse);
   if (gruppe === 'fase') return tiltak.fase ? [tiltak.fase] : [IKKE_DEFINERT];
-  return [tiltak.fagomrade];
+  return tiltak.fagomrade;
 }
 
 /**
@@ -291,7 +294,7 @@ function sokbarTekst(tiltak: KiTiltak): string {
     tiltak.navn,
     ...tiltak.virksomheter,
     tiltak.beskrivelse,
-    tiltak.fagomrade,
+    ...tiltak.fagomrade,
     tiltak.fase ?? '',
     ...(tiltak.kiType ?? []),
     tiltak.kiTypeAnnet ?? '',

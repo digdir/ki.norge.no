@@ -16,7 +16,7 @@ function validForm(): TiltakForm {
     ansvarligOrgnr: '991825827',
     navn: 'KI lab',
     beskrivelse: 'Utforsker KI-løsninger for offentlige tjenester.',
-    fagomrade: 'Digitale teknologier',
+    fagomrade: ['Innbygger'],
     kontaktinfo: 'postmottak@digdir.no',
     fase: 'Gjennomføring',
     leveranse: 'Pilot',

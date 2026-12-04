@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Checkbox,
+  EXPERIMENTAL_Suggestion as Suggestion,
   ErrorSummary,
   Field,
   Fieldset,
@@ -10,7 +11,6 @@ import {
   Label,
   Paragraph,
   Radio,
-  Select,
   Tag,
   Textfield,
   ValidationMessage,
@@ -356,20 +356,34 @@ export default function RegisterTiltakForm({ turnstileSiteKey }: Props) {
             onChange={(event) => update('beskrivelse')(event.target.value)}
           />
           <Field>
-            <Label htmlFor={fieldId('fagomrade')}>{labelWithBadge('Tema', true)}</Label>
-            <Select
-              id={fieldId('fagomrade')}
-              value={form.fagomrade}
-              aria-invalid={message('fagomrade') !== undefined || undefined}
-              onChange={(event) => update('fagomrade')(event.target.value)}
+            <Label>{labelWithBadge('Tema', true)}</Label>
+            <Field.Description>Velg ett eller flere tema.</Field.Description>
+            <Suggestion
+              multiple
+              selected={form.fagomrade}
+              onSelectedChange={(items) => {
+                const valgte = items.map((item) => item.value);
+                setForm((previous) => ({
+                  ...previous,
+                  fagomrade: FAGOMRADER.filter((tema) => valgte.includes(tema)),
+                }));
+              }}
+              data-autoplacement="false"
             >
-              <Select.Option value="">Velg tema</Select.Option>
-              {FAGOMRADER.map((fagomrade) => (
-                <Select.Option key={fagomrade} value={fagomrade}>
-                  {fagomrade}
-                </Select.Option>
-              ))}
-            </Select>
+              <Suggestion.Input
+                id={fieldId('fagomrade')}
+                aria-invalid={message('fagomrade') !== undefined || undefined}
+              />
+              <Suggestion.Clear />
+              <Suggestion.List data-autoplacement="false" data-placement="bottom">
+                <Suggestion.Empty>Fant ingen tema</Suggestion.Empty>
+                {FAGOMRADER.map((fagomrade) => (
+                  <Suggestion.Option key={fagomrade} label={fagomrade} value={fagomrade}>
+                    {fagomrade}
+                  </Suggestion.Option>
+                ))}
+              </Suggestion.List>
+            </Suggestion>
             {message('fagomrade') !== undefined && (
               <ValidationMessage>{message('fagomrade')}</ValidationMessage>
             )}

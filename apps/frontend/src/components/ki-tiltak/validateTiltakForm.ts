@@ -133,7 +133,9 @@ export function validateTiltakForm(form: TiltakForm): ValidationError[] {
   if (form.beskrivelse.trim().length === 0) add('beskrivelse', ERROR_MESSAGE.beskrivelse);
   else add('beskrivelse', tooLong(form.beskrivelse, MAX_LENGTH.beskrivelse));
 
-  if (!inList(form.fagomrade, FAGOMRADER)) add('fagomrade', ERROR_MESSAGE.fagomrade);
+  if (form.fagomrade.length === 0 || !form.fagomrade.every((tema) => inList(tema, FAGOMRADER))) {
+    add('fagomrade', ERROR_MESSAGE.fagomrade);
+  }
 
   if (!inList(form.fase, FASER)) add('fase', ERROR_MESSAGE.fase);
 

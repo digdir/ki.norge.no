@@ -1,4 +1,4 @@
-import { ANNET, KI_TYPER, LEVERANSER } from './ki-tiltak';
+import { ANNET, FAGOMRADER, KI_TYPER, LEVERANSER } from './ki-tiltak';
 import {
   emptyForm,
   type PartnerOrg,
@@ -34,13 +34,17 @@ function readString(kilde: Record<string, unknown>, navn: string): string {
  *
  * The result follows the order of the option list, not of the submission, so
  * that the email always lists the choices the same way.
+ *
+ * A single string is read as a list of one. fagomrade used to be a single
+ * choice, and a page sitting in the browser's cache may still send it that way.
  */
 function readStringArray(
   kilde: Record<string, unknown>,
   navn: string,
   tillatte: readonly string[],
 ): string[] {
-  const value = kilde[navn];
+  const raw = kilde[navn];
+  const value = typeof raw === 'string' ? [raw] : raw;
   if (!Array.isArray(value)) return [];
   return tillatte.filter((option) => value.includes(option));
 }
@@ -108,7 +112,7 @@ export function parseTiltakForm(body: unknown): TiltakForm | null {
     samarbeid: parsePartners(body.samarbeid),
     navn: readLine(body, 'navn'),
     beskrivelse: readString(body, 'beskrivelse'),
-    fagomrade: readLine(body, 'fagomrade'),
+    fagomrade: readStringArray(body, 'fagomrade', FAGOMRADER),
     kontaktinfo: readLine(body, 'kontaktinfo'),
     fase: readLine(body, 'fase'),
     leveranse: readChoice(body, 'leveranse', LEVERANSER),
@@ -171,7 +175,7 @@ export function tiltakJson(form: TiltakForm, id: string): string {
     id,
     navn: form.navn.trim(),
     ...virksomheter(form),
-    fagomrade: form.fagomrade.trim(),
+    fagomrade: form.fagomrade,
     beskrivelse: form.beskrivelse.trim(),
   };
   if (form.fase.trim()) post.fase = form.fase.trim();
@@ -200,7 +204,7 @@ export function buildEmail(form: TiltakForm, nyId: () => string = () => crypto.r
     '',
     'TILTAKET',
     line('Navn', navn),
-    line('Tema', form.fagomrade),
+    line('Tema', form.fagomrade.join(', ')),
     line('Fase', form.fase),
     line('Skal levere', valgt(form.leveranse ? [form.leveranse] : [], form.leveranseAnnet)),
     line('Type KI', valgt(form.kiType, form.kiTypeAnnet)),
