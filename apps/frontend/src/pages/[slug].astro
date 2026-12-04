@@ -28,7 +28,7 @@ const breadcrumbJsonLd = breadcrumbSchema([
     {page.ingress && <p class="article-ingress ds-heading" data-size="md">{page.ingress}</p>}
   </div>
   <div class="article-page u-rich-text" data-layout-block="content">
-    <ArticleBlocksRenderer blocks={page.innhold} defaultDate={page.publishedAt} />
+    <ArticleBlocksRenderer blocks={page.innhold} defaultDate={page.publishedAt} innholdsfortegnelse={page.visInnholdsfortegnelse} />
   </div>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c')} />
