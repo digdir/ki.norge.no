@@ -2006,13 +2006,21 @@ public class ContentTypeComponent : IAsyncComponent
     }
 
     /// <summary>
-    /// The editor's switch for the table of contents ("På denne siden") on the article page. Off by
-    /// default, so existing articles look the same until an editor turns it on.
+    /// The editor's switch for the table of contents ("På denne siden") on articles, guides and the pages
+    /// under "Andre sider". Off by default, so existing pages look the same until an editor turns it on.
+    /// Examples must not have one (design), so the field is removed there.
     /// </summary>
     private void EnsureInnholdsfortegnelse()
     {
         const string desc = "Viser «På denne siden» med oversikt og lenker til overskrift 2 (H2) rett etter ingressen. Lages automatisk og vises bare når artikkelen har minst to slike overskrifter.";
-        foreach (var alias in new[] { "artikkel", "eksempel", "enkelVeiledning" })
+        var eksempel = _contentTypeService.Get("eksempel");
+        if (eksempel != null && eksempel.PropertyTypes.Any(p => p.Alias == "visInnholdsfortegnelse"))
+        {
+            eksempel.RemovePropertyType("visInnholdsfortegnelse");
+            SaveContentType(eksempel);
+            Console.WriteLine("ContentTypeComposer: Removed visInnholdsfortegnelse from 'eksempel'");
+        }
+        foreach (var alias in new[] { "artikkel", "enkelVeiledning", "side", "omOss", "sandkasse" })
         {
             var ct = _contentTypeService.Get(alias);
             if (ct == null || ct.PropertyTypes.Any(p => p.Alias == "visInnholdsfortegnelse")) continue;
