@@ -32,13 +32,34 @@
     "navn": "Aktivitetsdata for vurdering og tilpasning",
     "virksomhet": "KS-KOMMUNESEKTORENS ORGANISASJON",
     "orgnr": "971032146",
-    "fagomrade": "Forskning",
+    "fagomrade": [
+      "Forskning",
+      "Opplæring og utdanning"
+    ],
     "beskrivelse": "Aktivitetsdata for vurdering og tilpasning (AVT) er et FoU-prosjekt fra 2017 som KS eier. Prosjektet utforsket bruk av aktivitetsdata til læringsanalyse. Det ble valgt inn i Datatilsynets sandkasse for ansvarlig KI i 2021, og har fått stor oppmerksomhet for sine mål og delte erfaringer. AVT-prosjektet er avsluttet i sin tidligere form. Det er nå erstattet av \"Bruk-piloten\", som utforsker bruksbaserte betalingsmodeller.",
     "fase": null,
     "leveranse": [],
     "kiType": [],
     "kontaktinfo": null,
     "opprettet": "2026-10-02T09:01:55.207000",
+    "utfall": null
+  },
+  {
+    "id": "ef3b1afb-70d6-4425-9ace-b185ae63b7a0",
+    "navn": "Anskaffelsesassistent",
+    "virksomhet": "STAVANGER KOMMUNE ",
+    "orgnr": "964965226",
+    "fagomrade": "Virksomhet",
+    "beskrivelse": "Det kan være både tidkrevende og ressurskrevende å utarbeide kravspesifikasjoner i offentlige anskaffelser. Stavanger kommune utvikler derfor en KI-assistent som skal støtte ansatte i dette arbeidet. Med utgangspunkt i en beskrivelse av behovet kan løsningen finne relevante tidligere anskaffelser og bruke eksisterende kravspesifikasjoner som grunnlag for nye utkast. Dette legger til rette for bedre gjenbruk av erfaringer og kunnskap, samtidig som ansatte får et mer strukturert utgangspunkt for å utarbeide og kvalitetssikre kravspesifikasjoner. \r\n",
+    "fase": "I drift",
+    "leveranse": [],
+    "kiType": [
+      "Generativ KI",
+      "Agentisk KI",
+      "Språkteknologi"
+    ],
+    "kontaktinfo": "andrii.putko@stavanger.kommune.no",
+    "opprettet": "2026-11-24T13:04:45.227000",
     "utfall": null
   },
   {
@@ -133,7 +154,7 @@
     "fagomrade": [
       "Digitale teknologier",
       "Innbygger",
-      "KI",
+      "Kunstig intelligens",
       "Sosial og økonomisk trygghet"
     ],
     "beskrivelse": "Beboere på asylmottak har i dag begrensede muligheter til å følge opp egne søknader og mottaksrelatert informasjon digitalt. Mange må få hjelp fra mottaket, noe som er tidkrevende og gir økt belastning på ansatte. Feil og mangler i søknader fører også til forsinkelser.\r\n\r\nMed MittMottak kan beboere registrere og følge egne søknader, få informasjon om rettigheter, plikter og aktiviteter, og se status for utbetalinger. Løsningen skal integreres tett med eksisterende løsninger i UDI og tilpasses beboernes bosituasjon og behov. Når beboerne får tilgang til egne opplysninger digitalt, reduseres behovet for manuell oppfølging. Dette gir bedre kvalitet i innsendingene, mer strukturert og korrekt informasjon, og bidrar til mer effektiv saksflyt i utlendingsforvaltningen.",
@@ -153,9 +174,9 @@
     "virksomhet": "STATISTISK SENTRALBYRÅ",
     "orgnr": "971526920",
     "fagomrade": [
-      "Demokrati og styresett",
       "Digitale teknologier",
-      "KI"
+      "Demokrati og styresett",
+      "Kunstig intelligens"
     ],
     "beskrivelse": "I dag er offentlig statistikk og styringsinformasjon spredt og krevende å bruke. Mange opplever at det er vanskelig å finne relevante tall, forstå dem i kontekst og ta dem i bruk, noe som svekker muligheten til å utnytte informasjonen i praksis. Samtidig øker risikoen for feil- og desinformasjon, og KI har fortsatt utfordringer med tall og tabelltunge innholdstyper, noe som kan føre til hallusinasjoner. Dette svekker grunnlaget for informerte valg, beslutninger og offentlig debatt.",
     "fase": null,
@@ -484,6 +505,27 @@
     "utfall": null
   },
   {
+    "id": "568c2ca2-b434-4e73-be0a-1509dec979da",
+    "navn": "Chatbot nav.no",
+    "virksomhet": "ARBEIDS- OG VELFERDSETATEN",
+    "orgnr": "889640782",
+    "fagomrade": [
+      "Arbeid",
+      "Innbygger"
+    ],
+    "beskrivelse": "NavBot er en chatbot på nav.no som svarer brukere og arbeidsgivere på generelle spørsmål. Ved behov kan samtalen overføres til en veileder i Nav Kontaktsenter. Teknologien kombinerer regler og maskinlæring. Per nå er alle svar forhåndsdefinert av Navs chatbot-trenere, men teamet tester ut funksjonalitet basert på generativ KI.",
+    "fase": "I drift",
+    "leveranse": [
+      "Løsning i produksjon"
+    ],
+    "kiType": [
+      "Generativ KI"
+    ],
+    "kontaktinfo": null,
+    "opprettet": "2026-12-04T13:05:58.943000",
+    "utfall": null
+  },
+  {
     "id": "f8e42ce2-2e18-40c9-a56e-bd99d5d35699",
     "navn": "Chatboten Rosa",
     "virksomhet": "HELSE BERGEN HF",
@@ -596,11 +638,11 @@
     "orgnr": "970955623",
     "fagomrade": [
       "Digitale teknologier",
-      "Forskning",
       "Helse og omsorg",
-      "KI",
+      "Forskning",
+      "Kunstig intelligens",
       "Natur, klima og miljø",
-      "Samfunnstrygghet og beredskap"
+      "Samfunnssikkerhet og beredskap"
     ],
     "beskrivelse": "Prosjektet vil integrere innsamling, bearbeiding, lagring, analyse og formidling av data. Dette vi føre til at data kan flyte effektivt gjennom hele verdikjeden i en sømløs og automatisert prosess. Dette vil ikke bare forbedre effektiviteten, kvaliteten, og tilgjengeligheten, men også styrke evnen til å handle proaktivt og målrettet i møte med helsetrusler.\r\n\r\nLøsningen vil legge til rette for bedre beslutningsgrunnlag, økt transparens og mer effektiv ressursbruk. Etablering av skyplattformen gjør instituttet enda bedre i stand til å oppfylle samfunnsoppdraget.",
     "fase": null,
@@ -647,8 +689,8 @@
     "orgnr": "874761222",
     "fagomrade": [
       "Arbeid",
-      "Forskning",
       "Helse og omsorg",
+      "Forskning",
       "Virksomhet"
     ],
     "beskrivelse": "Eksponeringsdata er data om potensielt helseskadelige stoffer man kan eksponeres for i arbeidslivet.\r\n\r\nProsjektet skal vil sikre enkel tilgang, da den vil være gratis, universelt utformet og tilgjengelig for alle virksomheter. Dette vil spesielt gagne de små- og mellomstore virksomhetene som sliter med en god digital løsning.\r\n\r\nMålet er en tjeneste som dekker virksomhetenes behov, samtidig som det krever minimalt med ressurser for hver enkelt virksomhet. Dette prosjektet vil derfor effektivisere innlegging av data for virksomhetene, gjøre data lettere tilgjengelig for virksomhetene samt øke datafangsten til databasen. Dette vil igjen forbedre kvaliteten av innholdet i databasen og gi et bredere og bedre datagrunnlag for beslutningstakere.",
@@ -707,9 +749,9 @@
     "virksomhet": "KONKURRANSETILSYNET",
     "orgnr": "974761246",
     "fagomrade": [
-      "KI",
-      "Virksomhet",
-      "Økonomi, finans og forsikring"
+      "Kunstig intelligens",
+      "Økonomi, finans og forsikring",
+      "Virksomhet"
     ],
     "beskrivelse": "Konkurransetilsynet vil ta i bruk en anskaffet maskinlæringsplattform (Microsoft) for å analysere data fra mange kilder automatisk ved hjelp av maskinlæring og kunstig intelligens, og transformere arbeidsprosessene i fusjonskontroll, markedsovervåking og etterforskning. Prosjektet skal levere datavarehus med automatisk import og klassifisering av data, sikker webportal for innsamling av strukturerte data, KI-støttet klassifisering og sladding av sensitiv informasjon, tale til tekst, verktøy for fusjonsevaluering og overvåking av fusjonssaker, dokumentoppsummering med generative språkmodeller, plattform for anbudsovervåking som varsler om mistenkelig adferd, og integrasjon av data gjennom samarbeid med andre statlige etater. Arbeidet organiseres i tverrfaglige produktteam.",
     "fase": null,
@@ -748,10 +790,12 @@
     "virksomhet": "UTLENDINGSDIREKTORATET",
     "orgnr": "974760746",
     "fagomrade": [
-      "Kostnadseffektivisering",
       "Digitale teknologier",
       "Informasjonssikkerhet",
-      "KI"
+      "Kostnadseffektivisering",
+      "Innbygger",
+      "Kunstig intelligens",
+      "Virksomhet"
     ],
     "beskrivelse": "UDI skal digitalisere papirarkivet med utlendingssaker fra perioden 1988–2010 ved hjelp av kunstig intelligens. I første omgang digitaliseres alle statsborgerskapssaker (STB), ca. 190 000 papirmapper eller 30 millioner sider, over tre år. Et KI-produkt skal ta over manuelt sorterings- og kategoriseringsarbeid og etterbehandling, og kategorisere alle eksisterende og innkommende dokumenter. Et tidligere Proof of Concept viste at KI kan gjenkjenne dokumenter fra ulike land, automatisere kategorisering av sakstyper og redusere behovet for manuell sortering med opptil 60 %. Verktøyet skal kunne gjenbrukes til kategorisering av dokumenter som sendes inn fortløpende og til digitalisering av resten av papirarkivet.",
     "fase": null,
@@ -771,8 +815,8 @@
     "orgnr": "892211442",
     "fagomrade": [
       "Demokrati og styresett",
-      "KI",
-      "Kultur, idrett og fritid"
+      "Kultur, idrett og fritid",
+      "Kunstig intelligens"
     ],
     "beskrivelse": "I en tid med digital omveltning og høye forventninger jobber NFI med utdaterte prosesser og systemer. Over tid har dessuten høyt sakstrykk og økende kompleksitet i søknadene gitt kapasitetsutfordringer i NFI, knyttet til både saksbehandlingen og stabs- og støttetjenester.\r\n\r\nEn større satsning på digitalisering i hele virksomheten vil legge til rette for å både frigjøre kapasitet i organisasjonen, og øke kvaliteten på arbeidet innen styrings-, støtte- og kjerneoppgaver. Det er behov for å automatisere operasjoner som i dag gjennomføres manuelt, men også tiltak for å implementere bruk av KI i kjerne- og støtteoppgaver. Raskere saksbehandling er også et godt virkemiddel for å styrke konkurransekraften til den offentlig finansierte kulturproduksjonen. ?Gjennom digitalisering og effektivisering vil NFI styrke borgernes ytringsmuligheter? innenfor film- serie- og spillfeltet.",
     "fase": null,
@@ -892,7 +936,7 @@
     "orgnr": "981965132",
     "fagomrade": [
       "Digitale teknologier",
-      "KI",
+      "Kunstig intelligens",
       "Opplæring og utdanning"
     ],
     "beskrivelse": "En samkjøring av saksbehandlingen i dette prosjektet vil spare saksbehandlere tid. Tid som i dag blir benyttet til å arbeide i de ulike systemene. Det vil sikre god informasjonsflyt internt mellom saksbehandlere og ledelse, samt informasjonsflyt mellom Norec og eksterne søkere. Søknadsprosessen vil være enklere og mer oversiktlig for søkere ved at de vil kunne sende inn søknader via en søknadsportal.",
@@ -949,8 +993,8 @@
     "virksomhet": "KOMMUNAL- OG DISTRIKTSDEPARTEMENTET",
     "orgnr": "972417858",
     "fagomrade": [
-      "Virksomhet",
-      "Økonomi, finans og forsikring"
+      "Økonomi, finans og forsikring",
+      "Virksomhet"
     ],
     "beskrivelse": "Kommunal- og distriktsdepartementet skal, i nært samarbeid med KS lage en tilskuddsportal for søknad, utbetaling og rapportering om tilskudd, samt fagsystem for tilskuddsforvaltning med integrasjoner mot andre fellesløsninger (FIKS og Altinn) og mulig tilrettelegging for KI. Løsningen vil gjenbruke komponenter i det offentlige økosystemet.\r\n\r\nLøsningen vil ha nytte i form av mer effektiv tilskuddsforvaltning i det offentlige, samt mindre tid brukt på søknadsprosesser for næringslivet, frivilligheten og innbyggerne.",
     "fase": null,
@@ -968,11 +1012,11 @@
     "virksomhet": "DIGITALISERINGSDIREKTORATET",
     "orgnr": "991825827",
     "fagomrade": [
-      "Kostnadseffektivisering",
       "Digitale teknologier",
+      "Kostnadseffektivisering",
       "Familie og barn",
       "Innbygger",
-      "KI",
+      "Kunstig intelligens",
       "Opplæring og utdanning"
     ],
     "beskrivelse": "Data knyttet til oppvekst og skole er ofte fragmentert og fordelt på mange forskjellige fagsystemer eller andre verktøy. Kommuner har i praksis begrenset mulighet til å få tak i, dele og bruke alle data de trenger - enten til tjenester, styring eller rapportering. Prosjektet bygger videre på tidligere arbeid og etablerte samarbeid om digitalisering, særlig innen arkitektur og fellesløsninger for datadeling og tjenesteutvikling. Dette prosjektet avgrenses til utvalgte tjenester og brukstilfeller innen området barn og unge – fra barnehage til høyere utdanning\r\n\r\nProsjektet er et samarbeid mellom KS, Novari, Statforvalterens fellestjenester, Direktoratet for høyere utdanning og kompetanse, Sikt - kunnskapssektorens tjenesteleverandør, Utdanningsdirektoratet, Statistisk sentralbyrå og Digitaliseringsdirektoratet.",
@@ -988,7 +1032,10 @@
     "navn": "Fellesløft for KI-standarder",
     "virksomhet": "HAVINDUSTRITILSYNET",
     "orgnr": "986174613",
-    "fagomrade": "Digitale teknologier",
+    "fagomrade": [
+      "Digitale teknologier",
+      "Virksomhet"
+    ],
     "beskrivelse": "Det pågår et omfattende arbeid med å standardisere kunstig intelligens, både nasjonalt og internasjonalt. Havindustritilsynet deltar aktivt i dette standardiseringsarbeidet. Havindustritilsynet har sendt ut et brev til næringen hvor det var samlet sentral informasjon om oppfølging av KI og sikkerhet. Dette fordi Havindustritilsynet ønsker å bidra med faglig veiledning og informasjon om oppfølging av kunstig intelligens",
     "fase": null,
     "leveranse": [],
@@ -1002,7 +1049,11 @@
     "navn": "Fellesløsning generativ KI",
     "virksomhet": "DIGITALISERINGSDIREKTORATET",
     "orgnr": "991825827",
-    "fagomrade": "Digitale teknologier",
+    "fagomrade": [
+      "Digitale teknologier",
+      "Infrastruktur",
+      "Virksomhet"
+    ],
     "beskrivelse": "Fellesløsningen for generativ KI skal gi offentlig sektor et felles fundament for å ta i bruk KI raskt, trygt og ansvarlig. Målgruppen er statlige og kommunale virksomheter som vil forbedre tjenester, arbeidsprosesser og samhandling ved hjelp av KI. Digitaliseringsdirektoratet etablerer en felles plattform som gir tilgang til språkmodeller, data og gjenbrukbare KI-komponenter, med innebygd sikkerhet, styring, logging og kostnadskontroll. Målet er å senke terskelen for innovasjon, redusere dobbeltarbeid og gi hele offentlig sektor større handlingsrom til å utvikle bedre og mer sammenhengende tjenester for innbyggere og næringsliv.",
     "fase": "Innsikt og planlegging",
     "leveranse": [
@@ -1021,7 +1072,10 @@
     "navn": "Finanstilsynet GPT",
     "virksomhet": "FINANSTILSYNET",
     "orgnr": "840747972",
-    "fagomrade": "Økonomi, finans og forsikring",
+    "fagomrade": [
+      "Økonomi, finans og forsikring",
+      "Virksomhet"
+    ],
     "beskrivelse": "Oppsett og utvikling av Finanstilsynets egen GPT-løsning i Azure. Løsningen brukes i administrative oppgaver og i tilsynsarbeidet, særlig for å jobbe med ustrukturerte data og dokumenter. Målet er å gi bedre beslutningsstøtte",
     "fase": null,
     "leveranse": [],
@@ -1143,6 +1197,23 @@
     "utfall": null
   },
   {
+    "id": "c120bc3f-7697-4a48-a372-b10c3b17eba2",
+    "navn": "HR-agenten",
+    "virksomhet": "STAVANGER KOMMUNE ",
+    "orgnr": "964965226",
+    "fagomrade": "Arbeid",
+    "beskrivelse": "Ansatte og ledere i Stavanger kommune har tilgang til en intern KI-assistent som hjelper dem med å finne svar på HR-relaterte spørsmål. Agenten benytter kommunens egne rutiner, retningslinjer og personalinformasjon som kunnskapsgrunnlag. I stedet for å lete gjennom ulike dokumenter og intranettsider kan brukerne stille spørsmål direkte og få relevante svar med utgangspunkt i gjeldende informasjon. Dette forenkler tilgangen til HR-informasjon, sparer tid i arbeidshverdagen og bidrar til mer enhetlig informasjon på tvers av organisasjonen. \r\n",
+    "fase": "I drift",
+    "leveranse": [],
+    "kiType": [
+      "Generativ KI",
+      "Språkteknologi"
+    ],
+    "kontaktinfo": "andrii.putko@stavanger.kommune.no",
+    "opprettet": "2026-11-24T13:13:43.977000",
+    "utfall": null
+  },
+  {
     "id": "a51fcd81-ea8f-4d31-ba92-d6a5edc05a51",
     "navn": "HR-Henry",
     "virksomhet": [
@@ -1195,6 +1266,29 @@
     "kiType": [],
     "kontaktinfo": "Lene.Mosberg@helse-sorost.no",
     "opprettet": "2026-10-02T09:02:43.047000",
+    "utfall": null
+  },
+  {
+    "id": "893a2268-f63e-4080-8768-f92277277baa",
+    "navn": "Innbyggeragenten",
+    "virksomhet": [
+      "STAVANGER KOMMUNE ",
+      "STAVANGER KOMMUNE "
+    ],
+    "orgnr": [
+      "964965226",
+      "964965226"
+    ],
+    "fagomrade": "Innbygger",
+    "beskrivelse": "Stavanger kommune har utviklet en KI-basert innbyggerassistent som gjør kommunal informasjon lettere tilgjengelig. Gjennom en samtale på kommunens nettsider kan innbyggerne stille spørsmål og få informasjon om kommunale tjenester. Assistenten kan også hente oppdatert informasjon fra eksterne systemer, blant annet om renovasjon og tømmedatoer. Løsningen gir innbyggerne rask tilgang til relevant informasjon, samtidig som Innbyggerservice får bedre kapasitet til å håndtere mer komplekse henvendelser og hjelpe dem som trenger personlig veiledning",
+    "fase": "I drift",
+    "leveranse": [],
+    "kiType": [
+      "Generativ KI",
+      "Språkteknologi"
+    ],
+    "kontaktinfo": "andrii.putko@stavanger.kommune.no",
+    "opprettet": "2026-11-24T13:22:43.327000",
     "utfall": null
   },
   {
@@ -1285,7 +1379,10 @@
     "navn": "KI for automatisering i postmottak",
     "virksomhet": "NORGES VASSDRAGS- OG ENERGIDIREKTORAT (NVE)",
     "orgnr": "970205039",
-    "fagomrade": "Digitale teknologier",
+    "fagomrade": [
+      "Digitale teknologier",
+      "Virksomhet"
+    ],
     "beskrivelse": "Anskaffelse. Avtale signeres før årsskiftet.",
     "fase": null,
     "leveranse": [],
@@ -1299,7 +1396,10 @@
     "navn": "KI i anskaffelser",
     "virksomhet": "DEPARTEMENTENES SIKKERHETS- OG SERVICEORGANISASJON (DSS)",
     "orgnr": "974761424",
-    "fagomrade": "Økonomi, finans og forsikring",
+    "fagomrade": [
+      "Økonomi, finans og forsikring",
+      "Virksomhet"
+    ],
     "beskrivelse": "Prosjektet har utviklet en prototype (minimum viable product) av et verktøy . Verktøyet er delvis testet, men det er behov for å teste mer.",
     "fase": null,
     "leveranse": [],
@@ -1313,7 +1413,10 @@
     "navn": "KI i Nasjonal arkitektur",
     "virksomhet": "DIGITALISERINGSDIREKTORATET",
     "orgnr": "991825827",
-    "fagomrade": "Digitale teknologier",
+    "fagomrade": [
+      "Digitale teknologier",
+      "Virksomhet"
+    ],
     "beskrivelse": "Tiltaket bruker KI til å gjøre Nasjonal arkitektur til et praktisk verktøy for alle som digitaliserer i offentlig sektor. Kapabiliteter for arkitektur, fellesressurser, fellesløsninger og datasett fra data.norge.no benyttes som kunnskapskilder. Brukere kan beskrive behovet sitt med egne ord og få konkret hjelp: hvilke arkitekturvalg som er relevante, hvilke fellesløsninger, standarder og data som kan gjenbrukes, og hva som eventuelt mangler. Beslutningstakere får innsikt til å prioritere riktig og unngå kostbare duplikater. Tjenesteutviklere og arkitekter får en verktøykasse og et felles vokabular som gjør det raskere å bygge sammenhengende tjenester. KI gir beslutningsstøtte, ikke beslutninger. KI finner relevante ressurser og data, analyserer gap og tilpasser svar til behovet.",
     "fase": "Gjennomføring",
     "leveranse": [
@@ -1355,6 +1458,48 @@
     "utfall": null
   },
   {
+    "id": "1146f742-26b3-4bb1-9893-d39a83add62e",
+    "navn": "KI kategoriserer hjelpemiddel",
+    "virksomhet": "ARBEIDS- OG VELFERDSETATEN",
+    "orgnr": "889640782",
+    "fagomrade": [
+      "Helse og omsorg",
+      "Innbygger"
+    ],
+    "beskrivelse": "Nav har mange ulike hjelpemidler med tilhørende reservedeler og ekstrautstyr. I dag har vi ikke en god kobling mellom disse som gjør det lett for brukere å bestille riktig reservedel eller tilbehør til sitt hjelpemiddel. Nå bruker vi KI til å finne disse koblingene i stedet for å gjøre det manuelt. \r\n\r\nFormålet er å få mer sammenhengende tjenester for brukerne; enklere arbeidsrutiner og bedre bruk og deling av data.\r\n",
+    "fase": "I drift",
+    "leveranse": [
+      "Løsning i produksjon"
+    ],
+    "kiType": [
+      "Generativ KI"
+    ],
+    "kontaktinfo": null,
+    "opprettet": "2026-12-04T12:31:32.613000",
+    "utfall": null
+  },
+  {
+    "id": "c223c9f9-536c-4141-9238-87e3662a23e3",
+    "navn": "KI oversetter saksdokumenter",
+    "virksomhet": "ARBEIDS- OG VELFERDSETATEN",
+    "orgnr": "889640782",
+    "fagomrade": [
+      "Arbeid",
+      "Innbygger"
+    ],
+    "beskrivelse": "TranslaTore er en løsning for maskinoversettelse av saksdokumenter fra fremmedspråk til norsk. Løsningen kan brukes på journalførte dokumenter, som er relevante i saksbehandling av brukersaker. Hensikten er bedre etterlevelse av regelverk og å forenkle arbeidsprosesser. \r\n\r\nTranslaTore bruker store språkmodeller for maskinoversettelsen. For å kunne oversette hele dokumenter kombinerer den optical character recognition (OCR) med maskinoversettelse.",
+    "fase": "I drift",
+    "leveranse": [
+      "Pilot"
+    ],
+    "kiType": [
+      "Generativ KI"
+    ],
+    "kontaktinfo": null,
+    "opprettet": "2026-12-03T10:29:29.957000",
+    "utfall": null
+  },
+  {
     "id": "96c88662-0e87-41ba-afc8-c5e38fe204d4",
     "navn": "KI sjekker søknaden før innlevering",
     "virksomhet": "PATENTSTYRET",
@@ -1371,6 +1516,24 @@
     ],
     "kontaktinfo": "tmt@patentstyret.no",
     "opprettet": "2026-10-07T11:53:27.923000",
+    "utfall": null
+  },
+  {
+    "id": "b4a523b9-e228-49fa-b4a6-8d11c86c4aff",
+    "navn": "KI-assistent sjekker fritekstfelt ",
+    "virksomhet": "ARBEIDS- OG VELFERDSETATEN",
+    "orgnr": "889640782",
+    "fagomrade": "Arbeid",
+    "beskrivelse": "KI-assistenten ROB har fått i oppgave å analysere fritekst i tittel og beskrivelse av et Rekrutteringstreff for å sikre at teksten overholder Navs retningslinjer for rekrutteringstreff, personvernlovgivning og likestillings- og diskrimineringsloven. Rekrutteringstreff er et fysisk gruppemøte mellom én eller flere arbeidsgivere og minimum tre jobbsøkere for rekruttering til stillinger.",
+    "fase": "I drift",
+    "leveranse": [
+      "Løsning i produksjon"
+    ],
+    "kiType": [
+      "Generativ KI"
+    ],
+    "kontaktinfo": null,
+    "opprettet": "2026-12-03T14:31:14.427000",
     "utfall": null
   },
   {
@@ -1412,11 +1575,33 @@
     "utfall": null
   },
   {
+    "id": "16443f55-88a0-4e22-93bf-5ae8872e1e3e",
+    "navn": "KI-kodeagenter tilpasset Nav",
+    "virksomhet": "ARBEIDS- OG VELFERDSETATEN",
+    "orgnr": "889640782",
+    "fagomrade": null,
+    "beskrivelse": "Utviklere bruker KI-agenter som kan kjøre kode og kommandoer på egen maskin. Uten tilpasning gir de forslag som ikke følger Navs rammeverk, og uten sperrer kan en agent som tar feil eller blir manipulert, lekke hemmeligheter eller endre kode som er i produksjon. \r\n\r\nDerfor har Nav laget verktøy som gir KI-kodeagenter som blant annet GitHub Copilot og OpenCode kunnskap om Navs plattform, designsystem og regler for sikkerhet og personvern. Verktøyet kjører agentene i en sandkasse der de ikke får tilgang til hemmeligheter, kan ikke publisere kode eller sende data til ukjente steder.",
+    "fase": "I drift",
+    "leveranse": [
+      "Løsning i produksjon"
+    ],
+    "kiType": [
+      "Agentisk KI"
+    ],
+    "kontaktinfo": null,
+    "opprettet": "2026-12-04T13:20:10.610000",
+    "utfall": null
+  },
+  {
     "id": "08551dd6-0742-40d8-8fc8-4992cd7d60e8",
     "navn": "KI-lab",
     "virksomhet": "DIGITALISERINGSDIREKTORATET",
     "orgnr": "991825827",
-    "fagomrade": "Digitale teknologier",
+    "fagomrade": [
+      "Digitale teknologier",
+      "Opplæring og utdanning",
+      "Virksomhet"
+    ],
     "beskrivelse": "Digdirs KI-lab for å utforske og utvikle KI-løysingar som kan forbetre offentlege tenester og gjere dei meir tilgjengelege, effektive og rettferdige.",
     "fase": null,
     "leveranse": [],
@@ -1444,7 +1629,10 @@
     "navn": "KI-satsing",
     "virksomhet": "SIKT - KUNNSKAPSSEKTORENS TJENESTELEVERANDØR",
     "orgnr": "919477822",
-    "fagomrade": "Forskning",
+    "fagomrade": [
+      "Forskning",
+      "Opplæring og utdanning"
+    ],
     "beskrivelse": "KI-satsingen skal utvikle en nasjonal plattform for kunstig intelligens (KI) innen kunnskapssektoren. Det skal skapes integrasjon med store generative KI-modeller, inkludert norske modeller med åpen kildekode. Videre skal regjeringens satsing på norske og samiske språkmodeller for KI tilgjengeliggjøres, gjennom samarbeid med relevante aktører.\nKI-satsingen er særlig rettet mot grunnskolen hvor tilrettelegging for trygg og pedagogisk bruk av KI er særlig viktig blant annet i undervisningsplanlegging, læringsressurser og digital kompetanseutvikling. Sikt KI skal bidra med nytteeffekter ved å tilby skoler, universiteter, forskningsmiljøer og andre aktører trygg og skalerbar tilgang til KI-verktøy som fremmer læring, innovasjon og dataanalyse.",
     "fase": null,
     "leveranse": [],
@@ -1543,7 +1731,10 @@
     "navn": "Konteringforslag",
     "virksomhet": "DIREKTORATET FOR FORVALTNING OG ØKONOMISTYRING",
     "orgnr": "986252932",
-    "fagomrade": "Økonomi, finans og forsikring",
+    "fagomrade": [
+      "Økonomi, finans og forsikring",
+      "Virksomhet"
+    ],
     "beskrivelse": "Vi jobber med konteringsforslag der kunstig intelligens benyttes for å gi attestanter forslag til kontering. Dette vil potensielt spare arbeid der attestanter må utføre manuelle oppgaver i dag.",
     "fase": null,
     "leveranse": [],
@@ -1641,13 +1832,34 @@
     "navn": "Kunstig intelligens i UD",
     "virksomhet": "UTENRIKSDEPARTEMENTET",
     "orgnr": "972417920",
-    "fagomrade": "Digitale teknologier",
+    "fagomrade": [
+      "Digitale teknologier",
+      "Virksomhet"
+    ],
     "beskrivelse": "Vurdere bruk av KI i UD. Enhet for digitale tjenster.",
     "fase": null,
     "leveranse": [],
     "kiType": [],
     "kontaktinfo": null,
     "opprettet": "2026-10-02T09:02:54.853000",
+    "utfall": null
+  },
+  {
+    "id": "c44f719c-0e9b-4833-9ec2-5f73ab20d104",
+    "navn": "Kvalifikasjonsforslag til Superrask søknad",
+    "virksomhet": "ARBEIDS- OG VELFERDSETATEN",
+    "orgnr": "889640782",
+    "fagomrade": "Arbeid",
+    "beskrivelse": "Generativ KI brukes til å foreslå kvalifikasjoner i utforming av Superrask søknad basert på stillingsannonsen. Tjenesten er tilgjengelig for arbeidsgivere på arbeidsplassen.no.",
+    "fase": "I drift",
+    "leveranse": [
+      "Løsning i produksjon"
+    ],
+    "kiType": [
+      "Generativ KI"
+    ],
+    "kontaktinfo": null,
+    "opprettet": "2026-12-04T12:56:53.343000",
     "utfall": null
   },
   {
@@ -1761,7 +1973,7 @@
     "virksomhet": "JERNBANEDIREKTORATET",
     "orgnr": "916810962",
     "fagomrade": [
-      "KI",
+      "Kunstig intelligens",
       "Natur, klima og miljø",
       "Trafikk og transport"
     ],
@@ -1822,7 +2034,11 @@
     "navn": "Norske og samiske språkmodeller",
     "virksomhet": "NASJONALBIBLIOTEKET",
     "orgnr": "976029100",
-    "fagomrade": "Forskning",
+    "fagomrade": [
+      "Demokrati og styresett",
+      "Infrastruktur",
+      "Forskning"
+    ],
     "beskrivelse": "Nasjonalbibliotekets samling og kompetanse er sentrale i utviklingen av norsk språkteknologi og forskningsinfrastruktur. Utviklingen innenfor kunstig intelligens og maskinlæring har gjort behovet for norsk språk og innhold til utvikling og trening av denne typen teknologi stadig viktigere. Nasjonalbiblioteket skal\n- produsere og tilby grunnlagsmateriale til bruk i språkteknologi, maskinlæring og kunstig intelligens\n- trene, oppdatere og tilgjengeliggjøre språkmodeller som andre kan bruke til å utvikle KI-baserte verktøy.",
     "fase": null,
     "leveranse": [],
@@ -1859,7 +2075,7 @@
     "fagomrade": [
       "Digitale teknologier",
       "Forskning",
-      "KI",
+      "Kunstig intelligens",
       "Natur, klima og miljø"
     ],
     "beskrivelse": "Kunnskapen om sykdommen hos akvatiske dyr er i dag fragmentert og lite tilgjengelig. Det mangler felles begreper og strukturerte data, noe som gjør samarbeid og kvalitetssikring krevende. Dette gjør det vanskelig å dele og bruke kunnskapen effektivt.\r\n\r\nProsjektet utvikler en felles plattform med begrepskatalog, bildedatabase og faglige ressurser, samt felles arenaer for kompetansedeling og faglig harmonisering. Ved å samle og strukturere kunnskapen på ett sted blir den lettere å dele og gjenbruke, og løsningen gjør det samtidig enklere å bruke kunnskap på tvers av miljøer. Dette gir bedre diagnostikk og et styrket grunnlag for videre utvikling, blant annet innen KI.",
@@ -1995,7 +2211,11 @@
     "navn": "Overgang til skyløsning",
     "virksomhet": "DIREKTORATET FOR FORVALTNING OG ØKONOMISTYRING",
     "orgnr": "986252932",
-    "fagomrade": "Økonomi, finans og forsikring",
+    "fagomrade": [
+      "Infrastruktur",
+      "Økonomi, finans og forsikring",
+      "Virksomhet"
+    ],
     "beskrivelse": "Systemleverandører DFØ benytter i økonomitjenestene har varslet at de fremover vil gå over til skyløsninger. Vi jobber langsiktig for å tilpasse oss en slik overgang. Her følger vi statens prosjektmodell og er nå i gang med en Konseptvalgutredning (KVU). Dette er et stort satsningsområde der vi forventer å ta ut et potensiale for bedre digitalisering og automatisering av økonomiprosessene i staten, selv om det enda er for tidlig å peke på konkrete prosesser som vil bli digitalisert som følge av dette. I første omgang gjelder dette systemer på regnskapsområdet. Målet er effektivisering og å legge om og forenkle arbeidsrutiner.",
     "fase": null,
     "leveranse": [],
@@ -2047,6 +2267,22 @@
     "utfall": null
   },
   {
+    "id": "3eb13105-7f38-4ac3-9310-98dfafab8370",
+    "navn": "Prediksjon av pasientpågang ved legevakten",
+    "virksomhet": "STAVANGER KOMMUNE ",
+    "orgnr": "964965226",
+    "fagomrade": "Helse og omsorg",
+    "beskrivelse": "Ved hjelp av kunstig intelligens utforsker Stavanger kommune hvordan  interne historiske data, smittedata, planlagte hendelser og værvarsling kan brukes til å forutsi pasientpågangen ved legevakten. Prediksjonsmodellen skal gi innsikt i forventede variasjoner i antall pasienter og bidra til bedre planlegging av bemanning og kapasitet. Med mer kunnskap om når pågangen forventes å være størst, kan legevakten tilpasse ressursene etter behov. Informasjonen kan også gi innbyggerne bedre oversikt over forventet pågang og bidra til en mer forutsigbar legevakttjeneste \r\n",
+    "fase": "Gjennomføring",
+    "leveranse": [],
+    "kiType": [
+      "Prediktiv KI"
+    ],
+    "kontaktinfo": "jens.otto.skara.hansen@stavanger.kommune.no",
+    "opprettet": "2026-11-18T14:52:19.087000",
+    "utfall": null
+  },
+  {
     "id": "3fa9ca41-73a0-4306-86ca-60ef43422127",
     "navn": "Prediksjon av pasientstrøm og bemanningsplanlegging",
     "virksomhet": "SYKEHUSET ØSTFOLD HF",
@@ -2071,7 +2307,10 @@
       "982463718",
       "982463718"
     ],
-    "fagomrade": "Forskning",
+    "fagomrade": [
+      "Infrastruktur",
+      "Forskning"
+    ],
     "beskrivelse": "Pre-PAI skal forberede europeisk vitenskap og industri på den kommende æraen med exascale kunstig intelligens (AI) ved å tilby verktøy, ressurser og kompetanseutvikling med å utvikle en omfattende plattform for å støtte AI-forskning og -innovasjon på exascale-nivå. Exascale AI representerer et betydelig sprang fremover i AI-ytelse, med potensiale til å løse komplekse vitenskapelige og industrielle utfordringer. Men for å realisere dette potensialet, er det nødvendig med betydelige investeringer i infrastruktur, programvare og kompetanseutvikling. PRE-PAI-prosjektets fokusområder: Utvikler en exascale AI-plattform: PRE-PAI vil utvikle en plattform som gir forskere og bedrifter tilgang til den nødvendige infrastrukturen og programvaren for å utføre AI-beregninger på exascale-nivå. Støtter AI-forskning og -innovasjon: PRE-PAI vil tilby støtte til AI-forskningsprosjekter og innovasjon i en rekke sektorer. Utvikler kompetanse: PRE-PAI vil tilby opplæring og kompetanseutvikling for å forberede arbeidsstyrken på den kommende æraen med exascale AI.",
     "fase": null,
     "leveranse": [],
@@ -2252,7 +2491,10 @@
     "navn": "Samarbeidsorgan for samisk KI",
     "virksomhet": "KOMMUNAL- OG DISTRIKTSDEPARTEMENTET",
     "orgnr": "972417858",
-    "fagomrade": "Digitale teknologier",
+    "fagomrade": [
+      "Digitale teknologier",
+      "Opplæring og utdanning"
+    ],
     "beskrivelse": "Kommunal- og distriktsdepartementet og Sametinget har startet arbeidet med å etablere et samarbeidsorgan for samiske programmerere og teknologimiljøer. Initiativet skal samle fagpersoner og institusjoner med kompetanse og interesse for samisk språk, data og teknologi, med vekt på utviklingen av samisk KI.",
     "fase": null,
     "leveranse": [],
@@ -2269,7 +2511,7 @@
     "fagomrade": [
       "Helse og omsorg",
       "Natur, klima og miljø",
-      "Samfunnstrygghet og beredskap",
+      "Samfunnssikkerhet og beredskap",
       "Trafikk og transport"
     ],
     "beskrivelse": "Hovedredningssentralen i Norge (HRS) er navet i den norske redningstjenesten. Redningstjenesten i Norge er ikke en definert organisasjon, men en funksjon som trer i kraft når noen er i nød. Tjenesten bygger på samvirke mellom offentlige, private og frivillige aktører. Samvirkeverktøyet «Samvirke først» skal sette sammen en digital løsning som kan understøtte felles situasjonsbilde, operasjonsplanlegging, ressursstyring, informasjonsinnhenting og dokumentasjon i et felles system.\r\n\r\nSamvirke først utvikles i økosystemet rundt Barentswatch, med bruk av eksisterende komponenter og et etabler fagmiljø.\r\n\r\nTiltaket ha svært høy samfunnsøkonomisk nytte i form av redusert tap av liv og helse, reduserte materielle kostnader, effektivisering av koordineringsarbeidet og effektiv bruk av ressurser.",
@@ -2301,7 +2543,11 @@
     "navn": "Sentralbordet",
     "virksomhet": "DEPARTEMENTENES SIKKERHETS- OG SERVICEORGANISASJON (DSS)",
     "orgnr": "974761424",
-    "fagomrade": "Digitale teknologier",
+    "fagomrade": [
+      "Digitale teknologier",
+      "Innbygger",
+      "Virksomhet"
+    ],
     "beskrivelse": "Bruke KI til analysere samtalene. Det gir grunnlag for en KI-drevet assistent til sentralbordet.",
     "fase": null,
     "leveranse": [],
@@ -2333,15 +2579,12 @@
   {
     "id": "4b854d4c-d802-4892-aad3-2286aa58bc73",
     "navn": "Smartere vedlikehold av industriutstyr",
-    "virksomhet": [
-      "UNIVERSITETET I OSLO",
-      "UNIVERSITETET I OSLO"
+    "virksomhet": "UNIVERSITETET I OSLO",
+    "orgnr": "971035854",
+    "fagomrade": [
+      "Digitale teknologier",
+      "Virksomhet"
     ],
-    "orgnr": [
-      "971035854",
-      "971035854"
-    ],
-    "fagomrade": "Digitale teknologier",
     "beskrivelse": "Uforutsette feil på industriutstyr kan føre til kostbar driftsstans og tap av produktivitet. Prosjektet vil utvikle et innovativt system for smartere vedlikehold av industriutstyr. En kombinasjon av kunstig intelligens (AI) og Tingenes internett (IoT) skal forutsi og forhindre utstyrsfeil. Fokusområder:\r\n Utvikle AI-algoritmer som kan analysere data fra sensorer på industriutstyr for å forutsi når feil kan oppstå.\r\n Bygge en IoT-plattform for å samle inn data fra sensorer i sanntid.\r\n Integrere AI-algoritmene med IoT-plattformen for å gi en helhetlig løsning for smartere vedlikehold.",
     "fase": null,
     "leveranse": [],
@@ -2369,13 +2612,35 @@
     "navn": "Standardisere utviklingsplattformer",
     "virksomhet": "DIREKTORATET FOR FORVALTNING OG ØKONOMISTYRING",
     "orgnr": "986252932",
-    "fagomrade": "Informasjonssikkerhet",
+    "fagomrade": [
+      "Informasjonssikkerhet",
+      "Infrastruktur",
+      "Virksomhet"
+    ],
     "beskrivelse": "Vi jobber med å automatisere oppsett av utviklingsplattformer og driftsmiljø både i sky og på on-premise. Dette vil gjøre at utviklere selv kan bestille miljøer. Miljøene vil da ha ferdig oppsatt sikkerhet, logging, overvåkning med mer. Dette tiltaket frigjør kapasitet i driftsmiljøet vårt, effektiviserer utviklingsteamene våre og bedrer sikkerheten vår.",
     "fase": null,
     "leveranse": [],
     "kiType": [],
     "kontaktinfo": null,
     "opprettet": "2026-10-02T09:03:36.360000",
+    "utfall": null
+  },
+  {
+    "id": "dffa27bb-81ce-4f37-b5bd-1789958742a1",
+    "navn": "Stillingsannonsetittel på arbeidsplassen.no",
+    "virksomhet": "ARBEIDS- OG VELFERDSETATEN",
+    "orgnr": "889640782",
+    "fagomrade": "Arbeid",
+    "beskrivelse": "Generativ KI foreslår tittel på stillingsannonsen basert på innholdet i stillingsannonsen. Tjenesten er tilgjengelig for arbeidsgivere på arbeidsplassen.no.",
+    "fase": "I drift",
+    "leveranse": [
+      "Løsning i produksjon"
+    ],
+    "kiType": [
+      "Generativ KI"
+    ],
+    "kontaktinfo": null,
+    "opprettet": "2026-12-04T12:40:37.670000",
     "utfall": null
   },
   {
@@ -2487,7 +2752,11 @@
     "navn": "Testuniverset",
     "virksomhet": "NORSK HELSENETT SF",
     "orgnr": "994598759",
-    "fagomrade": "Personvern",
+    "fagomrade": [
+      "Opplæring og utdanning",
+      "Personvern",
+      "Virksomhet"
+    ],
     "beskrivelse": "Formålet med tiltaket er å etablere Testunivers som en nasjonal sandkasse med testmiljøer, API'er og syntetiske data fra ulike helsesystemer, til bruk for forskning, utvikling, tidlig utprøving og testing av helseteknologi for helsepersonell. Brukere av tjenestene som inngår i testuniverset er tredjepartsleverandører, både offentlige og private aktører i helsesektoren, studenter og forskere.\nEksempler på bruksområder:\n-Effektiv og repeterbar generering av testdata med kvalitet som på produksjonsdata.\nSkalerbare datasett for for eksempel ytelsestesting.\n-Isolere produksjonsdata fra utviklingsprosesser og miljøer slik at færrest mulig får tilgang til produksjonsdata.\n-Trening av maskinlæringsmodeller og AI modeller.",
     "fase": null,
     "leveranse": [],
@@ -2586,7 +2855,7 @@
     "fagomrade": [
       "Digitale teknologier",
       "Innbygger",
-      "KI"
+      "Kunstig intelligens"
     ],
     "beskrivelse": "Politiet ønsker å utforske om KI og språkmodeller kan være med å løse utfordringen med språkbarrierer i kommunikasjonen mellom politiet og innbyggere som ikke snakker norsk eller engelsk.",
     "fase": null,
@@ -2603,7 +2872,7 @@
     "orgnr": "874789542",
     "fagomrade": [
       "Digitale teknologier",
-      "KI",
+      "Kunstig intelligens",
       "Opplæring og utdanning"
     ],
     "beskrivelse": "I forbindelse med utveksling må studentene gjennom mange steg og innom mange ulike plattformer. Hele prosessen fremstår som forvirrende og uoversiktlig for dem, og de må i stor grad oppsøke veiledere som kan informere dem om muligheter ut ifra deres behov og ønsker.\r\n\r\nStudentene skal oppleve prosessen knyttet til utveksling som en oversiktlig prosess, der man i stor grad er selvhjulpet og har mindre behov for individuell og personlig oppfølging og veiledning.\r\n\r\nMålet skal nås gjennom utvikling av UiB Atlas, en plattform for studentmobilitet med intuitivt forståelig brukergrensesnitt og en KI-veileder for utveksling.\r\n\r\nPlattformen vil ha en inspirasjonsdel, der studentene kan få informasjon om hvor det er mulig å reise innenfor de ulike studieprogrammene, og studentene vil veiledes gjennom hele reisen; før, under og etter oppholdet.",
@@ -2636,7 +2905,11 @@
     "navn": "Valgdatabase",
     "virksomhet": "UTENRIKSDEPARTEMENTET",
     "orgnr": "972417920",
-    "fagomrade": "Digitale teknologier",
+    "fagomrade": [
+      "Digitale teknologier",
+      "Demokrati og styresett",
+      "Innbygger"
+    ],
     "beskrivelse": "Oppgradere valgdatabasen, migrere datasett til ny løsning med økt brukervennlighet, bredere brukerkrets, bruk av algoritmer til gjentakende prosesser og behandling av datasettet, samt bruk av et AI/maskinlæringsverktøy.",
     "fase": null,
     "leveranse": [],
@@ -2646,11 +2919,36 @@
     "utfall": null
   },
   {
+    "id": "6c8c58e9-2af0-4ab8-8ae9-a0c0c2fc6d03",
+    "navn": "Veilederassistenten Bob",
+    "virksomhet": "ARBEIDS- OG VELFERDSETATEN",
+    "orgnr": "889640782",
+    "fagomrade": [
+      "Arbeid",
+      "Innbygger"
+    ],
+    "beskrivelse": "Assistenten Bob skal bistå veiledere i Nav kontaktsenter med faglige avklaringer i de kanalene kontaktsenteret betjener. Løsningen er basert på generativ KI og benytter utelukkende informasjon fra kontaktsenterets  kunnskapsbase, som forvaltes av redaktører i Nav kontaktsenter, samt innhold publisert på nav.no. Formålet er + effektivisere og forenkle arbeidsrutiner.",
+    "fase": "I drift",
+    "leveranse": [
+      "Løsning i produksjon"
+    ],
+    "kiType": [
+      "Generativ KI"
+    ],
+    "kontaktinfo": null,
+    "opprettet": "2026-12-04T13:12:49.293000",
+    "utfall": null
+  },
+  {
     "id": "7a36dfad-ed88-4923-880e-a12c442f448c",
     "navn": "Veiledning KI",
     "virksomhet": "DIGITALISERINGSDIREKTORATET",
     "orgnr": "991825827",
-    "fagomrade": "Digitale teknologier",
+    "fagomrade": [
+      "Digitale teknologier",
+      "Opplæring og utdanning",
+      "Virksomhet"
+    ],
     "beskrivelse": "For å bidra til kompetanseheving og oppfølging av regelverk skal Digdir oppdatere vedileder for KI.",
     "fase": null,
     "leveranse": [],
