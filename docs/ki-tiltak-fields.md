@@ -34,7 +34,8 @@ The top six are required and exist on all entries. The bottom six are optional a
 
 | Field | Type | Valid values |
 | --- | --- | --- |
-| `fase` | text | `Innsikt og planlegging`, `Gjennomføring`, `I drift`. Shown as **Fase** |
+| `fase` | text | `Innsikt og planlegging`, `Gjennomføring`, `I drift`, `Avsluttet`. Shown as **Fase** |
+| `avslutning` | text | Only with `fase` `Avsluttet`, otherwise ignored. `Vi har ikke avklart om det skal videreføres`, `Tiltaket skal ikke videreføres`, `Tiltaket er fullført som planlagt, det skulle kun gi kunnskap eller beslutningsgrunnlag`. Shown as **Hvordan ble tiltaket avsluttet?** |
 | `kiType` | list | `Generativ KI`, `Prediktiv KI`, `Agentisk KI`, `Språkteknologi`, `Computer Vision`, `Anbefalingssystemer`, `Annet` |
 | `kiTypeAnnet` | text | Free text. Only when `kiType` contains `Annet` |
 | `leveranse` | list | `PoC`, `MVP`, `Pilot`, `Løsning i produksjon`, `Annet` |

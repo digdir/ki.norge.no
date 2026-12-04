@@ -75,6 +75,20 @@ function uniqueQueryFor(field: SearchField): { tiltak: KiTiltak; query: string }
   return null;
 }
 
+/**
+ * Topics from the old register that are still in ki-tiltak.json
+ */
+const TIDLIGERE_FAGOMRADER = [
+  'Digitale teknologier',
+  'Forskning',
+  'Informasjonssikkerhet',
+  'KI',
+  'Kostnadseffektivisering',
+  'Personvern',
+  'Samfunnstrygghet og beredskap',
+  'Økonomi, finans og forsikring',
+];
+
 describe('ki-tiltak dataset', () => {
   test('is not empty or truncated', () => {
     // Not an exact count. The editors add and remove tiltak, and a
@@ -98,7 +112,10 @@ describe('ki-tiltak dataset', () => {
 
   test('uses only fagområder from FAGOMRADER', () => {
     for (const tiltak of kiTiltak) {
-      expect(FAGOMRADER, `unknown fagområde on ${tiltak.navn}`).toContain(tiltak.fagomrade);
+      expect(tiltak.fagomrade.length, `no fagområde on ${tiltak.navn}`).toBeGreaterThan(0);
+      for (const tema of tiltak.fagomrade) {
+        expect([...FAGOMRADER, ...TIDLIGERE_FAGOMRADER], `unknown fagområde on ${tiltak.navn}`).toContain(tema);
+      }
     }
   });
 
@@ -226,19 +243,19 @@ describe('filterTiltak', () => {
   });
 
   test('filters on one fagområde', () => {
-    const fagomrade = kiTiltak[0].fagomrade;
+    const fagomrade = kiTiltak[0].fagomrade[0];
     const matches = filterTiltak(kiTiltak, { ...EMPTY, fagomrade: [fagomrade] });
-    expect(matches.length).toBe(kiTiltak.filter((t) => t.fagomrade === fagomrade).length);
-    expect(matches.every((t) => t.fagomrade === fagomrade)).toBe(true);
+    expect(matches.length).toBe(kiTiltak.filter((t) => t.fagomrade.includes(fagomrade)).length);
+    expect(matches.every((t) => t.fagomrade.includes(fagomrade))).toBe(true);
   });
 
   test('several fagområder act as OR', () => {
-    const brukte = [...new Set(kiTiltak.map((t) => t.fagomrade))];
+    const brukte = [...new Set(kiTiltak.flatMap((t) => t.fagomrade))];
     expect(brukte.length).toBeGreaterThanOrEqual(2);
     const [a, b] = brukte;
     const matches = filterTiltak(kiTiltak, { ...EMPTY, fagomrade: [a, b] });
-    expect(matches.length).toBe(kiTiltak.filter((t) => t.fagomrade === a || t.fagomrade === b).length);
-    expect(new Set(matches.map((t) => t.fagomrade))).toEqual(new Set([a, b]));
+    expect(matches.length).toBe(kiTiltak.filter((t) => t.fagomrade.includes(a) || t.fagomrade.includes(b)).length);
+    expect(matches.every((t) => t.fagomrade.includes(a) || t.fagomrade.includes(b))).toBe(true);
   });
 
   test('free text and facet combine as AND', () => {
@@ -250,13 +267,13 @@ describe('filterTiltak', () => {
     const treff = filterTiltak(kiTiltak, {
       ...EMPTY,
       query: tiltak!.navn,
-      fagomrade: [tiltak!.fagomrade],
+      fagomrade: [tiltak!.fagomrade[0]],
     });
     expect(treff.map((t) => t.id)).toContain(tiltak!.id);
-    expect(treff.every((t) => t.fagomrade === tiltak!.fagomrade)).toBe(true);
+    expect(treff.every((t) => t.fagomrade.includes(tiltak!.fagomrade[0]))).toBe(true);
 
     // The same search, but with a fagområde the tiltak doesn't have, should exclude it.
-    const annet = FAGOMRADER.find((f) => f !== tiltak!.fagomrade);
+    const annet = FAGOMRADER.find((f) => !tiltak!.fagomrade.includes(f));
     const uten = filterTiltak(kiTiltak, { ...EMPTY, query: tiltak!.navn, fagomrade: [annet!] });
     expect(uten.map((t) => t.id)).not.toContain(tiltak!.id);
   });
@@ -273,10 +290,10 @@ describe('filterTiltak', () => {
 });
 
 describe('filterTiltak with fase, leveranse and type KI', () => {
-  const grunn: KiTiltak = { id: '', navn: '', virksomheter: [], orgnr: [], fagomrade: 'Arbeid', beskrivelse: '' };
+  const grunn: KiTiltak = { id: '', navn: '', virksomheter: [], orgnr: [], fagomrade: ['Arbeid'], beskrivelse: '' };
   const a: KiTiltak = { ...grunn, id: 'a', fase: 'I drift', kiType: ['Generativ KI', 'Språkteknologi'], leveranse: ['Pilot'] };
   const b: KiTiltak = { ...grunn, id: 'b', fase: 'Gjennomføring', kiType: ['Prediktiv KI'], leveranse: ['MVP', 'Pilot'] };
-  const c: KiTiltak = { ...grunn, id: 'c', fagomrade: 'Helse og omsorg', fase: 'I drift' };
+  const c: KiTiltak = { ...grunn, id: 'c', fagomrade: ['Helse og omsorg'], fase: 'I drift' };
   const alle = [a, b, c];
   const ider = (filter: Partial<KiTiltakFilter>) => filterTiltak(alle, { ...EMPTY, ...filter }).map((t) => t.id);
 
@@ -313,10 +330,10 @@ describe('filterTiltak with fase, leveranse and type KI', () => {
 });
 
 describe('"Ikke definert" in Fase, Leveranse and Type KI', () => {
-  const grunn: KiTiltak = { id: '', navn: '', virksomheter: [], orgnr: [], fagomrade: 'Arbeid', beskrivelse: '' };
+  const grunn: KiTiltak = { id: '', navn: '', virksomheter: [], orgnr: [], fagomrade: ['Arbeid'], beskrivelse: '' };
   const a: KiTiltak = { ...grunn, id: 'a', fase: 'I drift', kiType: ['Generativ KI'], leveranse: ['Pilot'] };
   const b: KiTiltak = { ...grunn, id: 'b', fase: 'Gjennomføring', leveranse: ['MVP'] };
-  const c: KiTiltak = { ...grunn, id: 'c', fagomrade: 'Helse og omsorg', fase: 'I drift' };
+  const c: KiTiltak = { ...grunn, id: 'c', fagomrade: ['Helse og omsorg'], fase: 'I drift' };
   const d: KiTiltak = { ...grunn, id: 'd', kiType: [], leveranse: [] };
   const alle = [a, b, c, d];
   const ider = (filter: Partial<KiTiltakFilter>) => filterTiltak(alle, { ...EMPTY, ...filter }).map((t) => t.id);
@@ -398,7 +415,7 @@ describe('"Ikke definert" in Fase, Leveranse and Type KI', () => {
 });
 
 describe('free-text search in metadata from the form', () => {
-  const grunn: KiTiltak = { id: 'm', navn: 'Tiltak', virksomheter: [], orgnr: [], fagomrade: 'Arbeid', beskrivelse: '' };
+  const grunn: KiTiltak = { id: 'm', navn: 'Tiltak', virksomheter: [], orgnr: [], fagomrade: ['Arbeid'], beskrivelse: '' };
   const treff = (tiltak: KiTiltak, query: string) => filterTiltak([tiltak], { ...EMPTY, query }).length === 1;
 
   test('searches in kiType and kiTypeAnnet', () => {
@@ -529,7 +546,21 @@ describe('tilKiTiltak', () => {
         leveranseAnnet: 'ikke oppgitt',
         kontaktinfo: null,
       }),
-    ).toEqual({ id: 'a', navn: 'X', virksomheter: [], orgnr: [], fagomrade: '', beskrivelse: '' });
+    ).toEqual({ id: 'a', navn: 'X', virksomheter: [], orgnr: [], fagomrade: [], beskrivelse: '' });
+  });
+
+  test('fagomrade is a list, whether the file holds a string or a list', () => {
+    expect(tilKiTiltak({ id: 'a', navn: 'X', fagomrade: 'Arbeid' }).fagomrade).toEqual(['Arbeid']);
+    expect(tilKiTiltak({ id: 'a', navn: 'X', fagomrade: ['Arbeid', ' Familie og barn ', 'NA'] }).fagomrade).toEqual([
+      'Arbeid',
+      'Familie og barn',
+    ]);
+  });
+
+  test('a tiltak with several fagområder matches each of them in the filter', () => {
+    const t = tilKiTiltak({ id: 'a', navn: 'X', fagomrade: ['Arbeid', 'Familie og barn'] });
+    expect(filterTiltak([t], { ...TOMT_FILTER, fagomrade: ['Familie og barn'] })).toHaveLength(1);
+    expect(filterTiltak([t], { ...TOMT_FILTER, fagomrade: ['Virksomhet'] })).toHaveLength(0);
   });
 
   test('placeholders are removed from the lists, and the values are trimmed', () => {

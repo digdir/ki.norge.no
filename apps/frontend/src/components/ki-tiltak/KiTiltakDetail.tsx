@@ -73,10 +73,9 @@ function RichText({ text }: { text: string }) {
 }
 
 export default function KiTiltakDetail({ tiltak, onClose }: Props) {
-  // Start date and end date are removed from the view. The metadata fields below
-  // only apply to ki-tiltak submitted or updated via the form, and an
-  // empty field is not rendered at all. The older entries therefore show
-  // only description and topic, and that is intended.
+  const TILTAK_EL = tiltak?.fagomrade.length === 1 ? 'div' : 'ul'
+  const TILTAK_EL_SUB = tiltak?.fagomrade.length === 1 ? 'span' : 'li'
+
   return (
     <Dialog
       id={DETAIL_DIALOG_ID}
@@ -143,6 +142,11 @@ export default function KiTiltakDetail({ tiltak, onClose }: Props) {
 
           <Tekstfelt tittel="Fase" verdier={tiltak.fase ? [tiltak.fase] : []} />
 
+          <Tekstfelt
+            tittel="Hvordan ble tiltaket avsluttet?"
+            verdier={tiltak.avslutning ? [tiltak.avslutning] : []}
+          />
+
           {tiltak.kontaktinfo && tiltak.kontaktinfo.trim().length > 0 && (
             <section className="tiltak-detalj-felt">
               <h3 className="tiltak-detalj-merkelapp">Kontaktinformasjon</h3>
@@ -155,9 +159,15 @@ export default function KiTiltakDetail({ tiltak, onClose }: Props) {
           {tiltak.fagomrade.length > 0 && (
             <section className="tiltak-detalj-tema">
               <h3 className="tiltak-detalj-merkelapp">Tema</h3>
-              <Tag variant="outline" data-size="sm">
-                  {tiltak.fagomrade}
-              </Tag>
+              <TILTAK_EL className="tiltak-detalj-tagger" data-color="brand1">
+                {tiltak.fagomrade.map((tema) => (
+                  <Tag key={tema} variant="outline" data-size="sm" asChild>
+                    <TILTAK_EL_SUB>
+                      {tema}
+                    </TILTAK_EL_SUB>
+                  </Tag>
+                ))}
+              </TILTAK_EL>
             </section>
           )}
 

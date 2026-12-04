@@ -1,3 +1,4 @@
+import { Tag } from '@digdir/designsystemet-react';
 import { virksomhetTekst, type KiTiltak } from '../../lib/ki-tiltak';
 import { highlight } from './highlight';
 
@@ -21,6 +22,9 @@ export default function KiTiltakCard({ tiltak, query, onOpen }: Props) {
   const descId = `${tiltak.id}-beskr`;
   const topicId = `${tiltak.id}-fag`;
 
+  const TILTAK_EL = tiltak.fagomrade.length === 1 ? 'span' : 'ul'
+  const TILTAK_EL_SUB = tiltak.fagomrade.length === 1 ? 'span' : 'li'
+
   return (
     <button
       type="button"
@@ -29,6 +33,7 @@ export default function KiTiltakCard({ tiltak, query, onOpen }: Props) {
       aria-labelledby={titleId}
       aria-describedby={showsDescription ? `${orgId} ${descId} ${topicId}` : `${orgId} ${topicId}`}
       onClick={() => onOpen(tiltak)}
+      data-color="brand1"
     >
       <span id={titleId} className={`tiltak-kort-tittel ${lengthClass(tiltak.navn)}`.trim()}>
         {highlight(tiltak.navn, query)}
@@ -38,7 +43,13 @@ export default function KiTiltakCard({ tiltak, query, onOpen }: Props) {
       {showsDescription && (
         <span id={descId} className="tiltak-kort-beskrivelse">{highlight(tiltak.beskrivelse, query)}</span>
       )}
-      <span id={topicId} className="tiltak-kort-fot">{highlight(tiltak.fagomrade, query)}</span>
+      <TILTAK_EL id={topicId} className="tiltak-kort-fot" data-size="sm">
+        {tiltak.fagomrade.map((fag) => (
+          <Tag key={fag} data-variant="outline" asChild>
+            <TILTAK_EL_SUB >{highlight(fag, query)}</TILTAK_EL_SUB>
+          </Tag>
+        ))}
+      </TILTAK_EL>
     </button>
   );
 }

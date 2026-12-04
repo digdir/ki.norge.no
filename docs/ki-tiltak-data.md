@@ -31,7 +31,7 @@ The six fields above are required. New initiatives can also have `fase`, `kiType
 | `navn` | The initiative's name, as it should be shown |
 | `virksomhet` | The name as it is in the export, also in CAPITALS. The page shows the name from the name table, see below. Several organisations are written as a list, with the main organisation first |
 | `orgnr` | Nine digits, as in the Brønnøysund Register Centre. A list in the same order when `virksomhet` is a list |
-| `fagomrade` | Exactly one of the values in the list below |
+| `fagomrade` | One or more of the values in the list below. One value as text, several as a list, for example `["Arbeid", "Innbygger"]`. Shown as "Tema" |
 | `beskrivelse` | Free text. Shown truncated to three lines on the card, in full in the detail view |
 
 Several organisations:
@@ -67,7 +67,7 @@ Virksomhet
 Økonomi, finans og forsikring
 ```
 
-If you need a subject area that is not listed here, it must first be added to `FAGOMRADER` in `apps/frontend/src/lib/ki-tiltak.ts`. Tell a developer.
+If you need a subject area that is not listed here, it must first be added to `FAGOMRADER` in `apps/frontend/src/lib/ki-tiltak-verdier.ts`. Tell a developer.
 
 ## Bullet lists in description and purpose
 

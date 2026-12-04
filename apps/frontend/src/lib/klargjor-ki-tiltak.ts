@@ -5,7 +5,7 @@
  * The import has a .ts extension because the script runs directly with node, which doesn't
  * guess extensions.
  */
-import { FAGOMRADER, FASER, KI_TYPER, LEVERANSER } from './ki-tiltak-verdier.ts';
+import { AVSLUTNINGER, FAGOMRADER, FASER, KI_TYPER, LEVERANSER } from './ki-tiltak-verdier.ts';
 
 export type Tiltak = Record<string, unknown> & { id: string; navn: string };
 
@@ -19,6 +19,7 @@ export const VARIANTER: Record<string, string> = {
 const GYLDIGE: Record<string, readonly string[]> = {
   fagomrade: FAGOMRADER,
   fase: FASER,
+  avslutning: AVSLUTNINGER,
   kiType: KI_TYPER,
   leveranse: LEVERANSER,
 };
@@ -32,6 +33,7 @@ const FELTREKKEFOLGE = [
   'fagomrade',
   'beskrivelse',
   'fase',
+  'avslutning',
   'leveranse',
   'leveranseAnnet',
   'kiType',
@@ -227,7 +229,9 @@ export function klargjor(
     ukjenteId,
     ukjente: tiltak.flatMap((t) => ukjenteVerdier(t).map((u) => ({ navn: t.navn, ...u }))),
     utenNavn: orgnrUtenNavn(tiltak, navnetabell),
-    utenFagomrade: tiltak.filter((t) => typeof t.fagomrade !== 'string' || t.fagomrade.trim() === '').map((t) => t.navn),
+    utenFagomrade: tiltak
+      .filter((t) => !somListe(t.fagomrade).some((v) => typeof v === 'string' && v.trim() !== ''))
+      .map((t) => t.navn),
   };
 }
 
