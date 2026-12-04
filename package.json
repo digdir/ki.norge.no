@@ -18,6 +18,7 @@
     "cache-kinorgeportal:deploy:prod": "cd apps/cache-kinorgeportal && pnpm exec wrangler deploy --env prod",
     "cms-kinorgeportal:deploy:tt02": "cd apps/cms-kinorgeportal && pnpm exec wrangler deploy --env tt02",
     "cms-kinorgeportal:deploy:prod": "cd apps/cms-kinorgeportal && pnpm exec wrangler deploy --env prod",
+    "stats-kinorgeportal:deploy": "cd apps/stats-kinorgeportal && pnpm exec wrangler deploy",
     "search:reindex": "node --env-file=infrastructure/elasticsearch/.env infrastructure/elasticsearch/rebuild-from-umbraco.mjs",
     "tokens:build": "designsystemet tokens create --config designsystemet.config.json && designsystemet tokens build --config designsystemet.config.json"
   },

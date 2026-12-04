@@ -39,6 +39,7 @@ Hostnames in use:
 | `ki.test.norge.no` | frontend tt02 |
 | `cms.ki.norge.no` | Umbraco prod |
 | `cms.ki.test.norge.no` | Umbraco tt02 |
+| `statistikk.ki.norge.no` | web statistics, behind Cloudflare Access |
 
 DNS changes on norge.no are ordered from drift@digdir.no, who also own the domain.
 
@@ -84,6 +85,12 @@ The cache is purged in two places:
 
 - **On publish in Umbraco.** The CMS calls Cloudflare's REST API when the editor publishes.
 - **On deploy.** The deploy script purges by itself. Without that, edge-cached HTML can point to an `_astro` hash that no longer exists, and the page renders unstyled.
+
+### Web statistics
+
+`stats-kinorgeportal` copies each day of ki.norge.no traffic from the norge.no zone's analytics into the D1 database `stats-kinorgeportal`, and serves the statistics at `statistikk.ki.norge.no` behind Cloudflare Access. See [web-statistics.md](web-statistics.md).
+
+Code: `apps/stats-kinorgeportal`. Worker: `stats-kinorgeportal`, prod only.
 
 ### Entry to the editor interface
 
