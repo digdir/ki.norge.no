@@ -43,7 +43,7 @@ export default function KiTiltakCard({ tiltak, query, onOpen }: Props) {
       {showsDescription && (
         <span id={descId} className="tiltak-kort-beskrivelse">{highlight(tiltak.beskrivelse, query)}</span>
       )}
-      <TILTAK_EL id={topicId} className="tiltak-kort-fot">
+      <TILTAK_EL id={topicId} className="tiltak-kort-fot" data-size="sm">
         {tiltak.fagomrade.map((fag) => (
           <Tag key={fag} data-variant="outline" asChild>
             <TILTAK_EL_SUB >{highlight(fag, query)}</TILTAK_EL_SUB>
