@@ -4,12 +4,14 @@ import ArticleBlocksRenderer from '../components/shared/ArticleBlocksRenderer.as
 import { getSide, getPlainText, type Side } from '../lib/umbraco';
 import { breadcrumbSchema } from '../lib/seo';
 import { ordlengde } from '../lib/text';
+import { pageLang } from '../lib/lang';
 
 const { slug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
 
 const page: Side | null = await getSide(slug!, { preview: isPreview });
 if (!page) return new Response(null, { status: 404 });
+Astro.locals.lang = pageLang(page.erNynorsk);
 
 const seoTitle = page.seoTittel || page.tittel;
 const seoDesc = page.seoBeskrivelse || page.ingress || getPlainText(page.innhold, 200);

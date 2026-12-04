@@ -5,6 +5,7 @@ import ArticleBlocksRenderer from '../../components/shared/ArticleBlocksRenderer
 import { getSandkasse, getMediaUrl, MEDIA_WIDTH, getPlainText, bakgrunnSurface } from '../../lib/umbraco';
 import { breadcrumbSchema } from '../../lib/seo';
 import { ordlengde } from '../../lib/text';
+import { pageLang } from '../../lib/lang';
 
 const isPreview = Astro.locals.isPreview;
 const sandkasse = await getSandkasse({ preview: isPreview });
@@ -12,6 +13,7 @@ const sandkasse = await getSandkasse({ preview: isPreview });
 if (!sandkasse) {
   return Astro.redirect('/');
 }
+Astro.locals.lang = pageLang(sandkasse.erNynorsk);
 
 const seoTitle = sandkasse.seoTittel || sandkasse.tittel;
 const seoDesc = sandkasse.seoBeskrivelse || sandkasse.ingress || getPlainText(sandkasse.innhold, 200);

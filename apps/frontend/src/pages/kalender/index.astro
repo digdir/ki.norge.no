@@ -5,6 +5,7 @@ import { getKalender, getKalenderhendelser, type Kalenderhendelse } from '../../
 import { hendelseTilEventCard, tidligereTomTekst } from '../../lib/kalender';
 import { collectionPageSchema, breadcrumbSchema } from '../../lib/seo';
 import { ordlengde } from '../../lib/text';
+import { partLang } from '../../lib/lang';
 
 let kalender = null;
 let hendelser: Kalenderhendelse[] = [];
@@ -74,6 +75,7 @@ const breadcrumbJsonLd = breadcrumbSchema([
   { name: 'Hjem', url: '/' },
   { name: tittel || 'Kalender', url: '/kalender' },
 ]);
+const featuredLang = partLang(featured?.erNynorsk, Astro.locals.lang);
 ---
 <Layout title={seoTitle} description={seoDesc} ogImage={kalender?.seoBilde?.url}>
   <Fragment slot="head">
@@ -90,8 +92,8 @@ const breadcrumbJsonLd = breadcrumbSchema([
   {featured && (
     <section class="kalender-featured" data-layout-block="edge" data-clickdelegatefor="featured-event">
       <div class="kalender-featured-inner" data-layout-block="content">
-        <h2 class="ds-heading" data-size="lg"><a id="featured-event" href={`/kalender/${featured.slug}`}>{featured.tittel}</a></h2>
-        {featured.ingress && <p class="kalender-featured-ingress">{featured.ingress}</p>}
+        <h2 class="ds-heading" data-size="lg" lang={featuredLang}><a id="featured-event" href={`/kalender/${featured.slug}`}>{featured.tittel}</a></h2>
+        {featured.ingress && <p class="kalender-featured-ingress" lang={featuredLang}>{featured.ingress}</p>}
         <EventCard {...hendelseTilEventCard(featured, { variant: 'featured', clickable: false })} />
       </div>
     </section>

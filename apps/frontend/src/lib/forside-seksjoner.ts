@@ -11,12 +11,14 @@ export interface AktueltKort {
   lead?: string;
   image?: CardImage;
   publishedAt?: string;
+  erNynorsk?: boolean;
 }
 
 export interface EksempelKort {
   href: string;
   title: string;
   lead?: string;
+  erNynorsk?: boolean;
 }
 
 export interface Lenke {
@@ -41,6 +43,7 @@ export interface VeiledningInnhold {
   href: string;
   image?: CardImage;
   label?: string;
+  erNynorsk?: boolean;
 }
 
 // The picker in Aktuelt is unfiltered, so the editor can pick more than articles.
@@ -53,7 +56,7 @@ export interface AktueltKilder {
   // Pre-resolved cards for content that is not in the lists above, e.g. steps and
   // stegartikler nested under a guide. Their URL requires ancestors, so it is
   // resolved by the caller via hentKortKandidat. The key is the node id.
-  ekstra?: Map<string, { tittel: string; href: string; ingress?: string; lenkekortBilde?: any; artikkelBilde?: any; publishedAt?: string }>;
+  ekstra?: Map<string, { tittel: string; href: string; ingress?: string; lenkekortBilde?: any; artikkelBilde?: any; publishedAt?: string; erNynorsk?: boolean }>;
 }
 
 // The link at the bottom of a module requires both text and URL. Text without a URL gives no link,
@@ -72,6 +75,7 @@ function tilAktueltKort(a: any, href: string, ingressOverride?: string, bildeOve
     lead: ingressOverride || a.lead || a.ingress,
     image: a.image || velgKortbilde(a, bildeOverride),
     publishedAt: a.publishedAt,
+    erNynorsk: a.erNynorsk,
   };
 }
 
@@ -104,7 +108,7 @@ function slaaOppEksempler(kort: ForsideKort[] | undefined, eksempler: any[]): Ek
     .map((k): EksempelKort | null => {
       const eks = k.id ? eksempler.find((e) => e.id === k.id) : undefined;
       return eks
-        ? { href: `/eksempler/${eks.slug}`, title: eks.tittel, lead: k.ingress || eks.ingress || undefined }
+        ? { href: `/eksempler/${eks.slug}`, title: eks.tittel, lead: k.ingress || eks.ingress || undefined, erNynorsk: eks.erNynorsk }
         : null;
     })
     .filter((c): c is EksempelKort => c !== null);
@@ -142,5 +146,7 @@ export function velgVeiledning(block: ForsideSeksjon, veiledninger: VeiledningGu
     href,
     image: getCardImage(block.illustrasjon) ?? velgKortbilde(valgt),
     label: block.label,
+    // Text the editor wrote on the front page block is in the front page's language.
+    erNynorsk: block.tittel || block.ingress ? undefined : valgt?.erNynorsk,
   };
 }

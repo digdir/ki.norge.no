@@ -1,4 +1,5 @@
 ---
+import { partLang } from '../../lib/lang';
 import AkselIcon from './AkselIcon.astro';
 import type { CardImage } from '../../lib/umbraco';
 
@@ -11,9 +12,12 @@ interface Props {
   image?: string | CardImage;
   imageAlt?: string;
   tags?: string[];
+  /** Language of the linked page. Marks title and intro when it differs from the page's. */
+  erNynorsk?: boolean;
 }
 
-const { href, title, lead, image, imageAlt = '', tags = [] } = Astro.props;
+const { href, title, lead, image, imageAlt = '', tags = [], erNynorsk } = Astro.props;
+const lang = partLang(erNynorsk, Astro.locals.lang);
 const id = `featured-card-${crypto.randomUUID().slice(0, 8)}`;
 const cardImage: CardImage | undefined = typeof image === 'string' ? { src: image } : image;
 
@@ -38,8 +42,8 @@ const cardImage: CardImage | undefined = typeof image === 'string' ? { src: imag
     )}
   </div>
   <div class="featured-card-body">
-    <h3 class="featured-card-title"><a id={id} href={href}>{title}<span class="featured-card-arrow" aria-hidden="true"><AkselIcon name="ArrowRight" size={20} /></span></a></h3>
-    {lead && <p class="featured-card-lead">{lead}</p>}
+    <h3 class="featured-card-title" lang={lang}><a id={id} href={href}>{title}<span class="featured-card-arrow" aria-hidden="true"><AkselIcon name="ArrowRight" size={20} /></span></a></h3>
+    {lead && <p class="featured-card-lead" lang={lang}>{lead}</p>}
     {tags.length > 0 && (
       <ul class="featured-card-tags">
         {tags.map((t) => <li><span class="ds-tag" data-size="sm">{t}</span></li>)}

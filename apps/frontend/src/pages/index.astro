@@ -3,6 +3,7 @@ import Layout from '../components/layout/Layout.astro';
 import ForsideSeksjonerRenderer from '../components/landing/ForsideSeksjonerRenderer.astro';
 import { websiteSchema } from '../lib/seo';
 import { getForside, getArtikler, getKalenderhendelser, getEksempler, getVeiledningGuider, getEnkleVeiledninger, hentKortKandidat, type Kalenderhendelse, type VeiledningGuide } from '../lib/umbraco';
+import { pageLang } from '../lib/lang';
 
 const isPreview = Astro.locals.isPreview;
 
@@ -17,6 +18,7 @@ try {
   // Preview only applies to the front page's own draft (structure/headings/pins). The cards always
   // fetch PUBLISHED content, so preview matches what the public sees (no unpublished items leak in).
   forside = await getForside({ preview: isPreview });
+  Astro.locals.lang = pageLang(forside?.erNynorsk);
   // Fetch a large pool so editor-picked cards can be looked up by id (not just the 4 newest).
   const artiklerRes = await getArtikler(60, { preview: isPreview });
   latestArticles = artiklerRes.data;

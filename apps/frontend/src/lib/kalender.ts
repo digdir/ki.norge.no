@@ -74,6 +74,7 @@ export interface EventCardData {
   time: string;
   timeNote?: string;
   location: string;
+  erNynorsk?: boolean;
 }
 
 // Shared mapping from event to EventCard props. Used by the front page, the calendar list
@@ -99,5 +100,6 @@ export function hendelseTilEventCard(
     time: h.tid || '',
     timeNote: isFlerDager(h.startDato, h.sluttDato) ? 'Arrangement over flere dager' : undefined,
     location: h.sted || '',
+    erNynorsk: h.erNynorsk,
   };
 }

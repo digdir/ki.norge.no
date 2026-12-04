@@ -91,6 +91,7 @@ const caseCards = cases.data.length > 0
       title: c.tittel,
       href: `/eksempler/${c.slug}`,
       tag: eksempelTag,
+      erNynorsk: c.erNynorsk,
     }))
   : [
       { title: 'Raskere analyser av dokumenter med KI-chat i Digdir', href: '/eksempler/ki-chat-staten', tag: eksempelTag },

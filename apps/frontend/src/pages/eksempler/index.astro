@@ -100,7 +100,7 @@ const breadcrumbJsonLd = breadcrumbSchema([
         <div class="eksempler-fallback-grid" data-layout-block="content">
           {eksempler.map((e, i) => (
             // Offset cycle per row (3 columns) so neighbours never get the same colour
-            <ExampleCard href={`/eksempler/${e.slug}`} title={e.tittel} virksomhet={e.virksomhet} tags={eksempelMerkelapper(e)} variant={(['dark', 'light', 'medium'] as const)[(i + Math.floor(i / 3)) % 3]} />
+            <ExampleCard href={`/eksempler/${e.slug}`} title={e.tittel} virksomhet={e.virksomhet} tags={eksempelMerkelapper(e)} erNynorsk={e.erNynorsk} variant={(['dark', 'light', 'medium'] as const)[(i + Math.floor(i / 3)) % 3]} />
           ))}
         </div>
       </section>
@@ -119,6 +119,7 @@ const breadcrumbJsonLd = breadcrumbSchema([
                 lead={s.ingress || e.ingress}
                 image={velgKortbilde(e)}
                 imageAlt={e.bildeAlt || ''}
+                erNynorsk={e.erNynorsk}
               />
             </div>
           </section>
@@ -139,6 +140,7 @@ const breadcrumbJsonLd = breadcrumbSchema([
                 virksomhet: e.virksomhet,
                 tags: eksempelMerkelapper(e),
                 variant: s.kortFarger?.[i],
+                erNynorsk: e.erNynorsk,
               }))} />
             </div>
           </section>
@@ -155,7 +157,7 @@ const breadcrumbJsonLd = breadcrumbSchema([
               <div class="eksempler-relatert-grid">
                 {items.map((item, i) => {
                   const href = artikler.some(a => a.id === item.id) ? `/artikler/${item.slug}` : `/veiledning/${item.slug}`;
-                  return <ArticleCardCompact href={href} title={item.tittel} date={item.publishedAt} tag={s.relatertTags?.[i]} tagColor="accent" />;
+                  return <ArticleCardCompact href={href} title={item.tittel} date={item.publishedAt} tag={s.relatertTags?.[i]} tagColor="accent" erNynorsk={item.erNynorsk} />;
                 })}
               </div>
             </div>

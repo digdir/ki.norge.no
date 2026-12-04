@@ -1,13 +1,17 @@
 ---
+import { partLang } from '../../lib/lang';
 interface Props {
   href: string;
   title: string;
   tag?: string;
   tagColor?: string;
   date?: string;
+  /** Language of the linked page. Marks title and intro when it differs from the page's. */
+  erNynorsk?: boolean;
 }
 
-const { href, title, tag, tagColor = 'neutral', date } = Astro.props;
+const { href, title, tag, tagColor = 'neutral', date, erNynorsk } = Astro.props;
+const lang = partLang(erNynorsk, Astro.locals.lang);
 const id = `compact-card-${crypto.randomUUID().slice(0, 8)}`;
 
 const formattedDate = date
@@ -17,7 +21,7 @@ const formattedDate = date
 
 <article class="compact-card" data-clickdelegatefor={id}>
   {tag && <span class="compact-card-tag ds-tag" data-color={tagColor}>{tag}</span>}
-  <h3 class="compact-card-title"><a id={id} href={href}>{title}</a></h3>
+  <h3 class="compact-card-title" lang={lang}><a id={id} href={href}>{title}</a></h3>
   {formattedDate && (
     <span class="compact-card-date">
       {formattedDate}

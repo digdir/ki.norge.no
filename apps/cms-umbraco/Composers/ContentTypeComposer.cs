@@ -277,6 +277,7 @@ public class ContentTypeComponent : IAsyncComponent
             Step("enforceBakgrunnScope", () => EnforceBakgrunnScope());
 
             Step("ensureInnholdsfortegnelse", () => EnsureInnholdsfortegnelse());
+            Step("ensureErNynorsk", () => EnsureErNynorsk());
 
             // Slug not mandatory on rich templates (auto from tittel on save, ContentSlugHandler).
             Step("ensureSlugOptional", () => EnsureSlugOptional());
@@ -2032,6 +2033,32 @@ public class ContentTypeComponent : IAsyncComponent
             Console.WriteLine($"ContentTypeComposer: Ensured visInnholdsfortegnelse on '{alias}'");
         }
     }
+
+    /// <summary>
+    /// The editor's switch for pages written in nynorsk. The frontend sets lang="nn" on the page, and on
+    /// cards that link to it, so screen readers and search engines read it as nynorsk.
+    /// </summary>
+    private void EnsureErNynorsk()
+    {
+        const string desc = "Slå på når teksten på siden er skrevet på nynorsk. Da blir siden og kortene som lenker til den merket som nynorsk, slik at skjermlesere og søkemotorer leser den riktig.";
+        foreach (var alias in NynorskPageTypes)
+        {
+            var ct = _contentTypeService.Get(alias);
+            if (ct == null || ct.PropertyTypes.Any(p => p.Alias == "erNynorsk")) continue;
+            if (!ct.PropertyGroups.Any(g => g.Alias == "innstillinger"))
+                ct.AddPropertyGroup("innstillinger", "Innstillinger");
+            var last = ct.PropertyGroups.First(g => g.Alias == "innstillinger").PropertyTypes?.Select(p => p.SortOrder).DefaultIfEmpty(0).Max() ?? 0;
+            ct.AddPropertyType(Prop("erNynorsk", "Siden er på nynorsk", _trueFalseDt, description: desc, sortOrder: last + 1), "innstillinger");
+            SaveContentType(ct);
+            Console.WriteLine($"ContentTypeComposer: Ensured erNynorsk on '{alias}'");
+        }
+    }
+
+    private static readonly string[] NynorskPageTypes =
+    {
+        "forside", "artikkel", "eksempel", "enkelVeiledning", "veiledningGuide", "veiledningSteg",
+        "stegartikkel", "kalenderhendelse", "side", "omOss", "sandkasse",
+    };
 
     /// <summary>
     /// Slug can be left empty and is auto-generated from tittel on save (ContentSlugHandler), cf.

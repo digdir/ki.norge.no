@@ -1,4 +1,5 @@
 ---
+import { partLang } from '../../lib/lang';
 import AkselIcon from './AkselIcon.astro';
 import Standardbilde from './Standardbilde.astro';
 import type { CardImage } from '../../lib/umbraco';
@@ -15,6 +16,8 @@ interface Props {
   image?: string | CardImage;
   imageAlt?: string;
   variant?: 'small' | 'image' | 'featured';
+  /** Language of the linked page. Marks title and intro when it differs from the page's. */
+  erNynorsk?: boolean;
 }
 
 const {
@@ -26,7 +29,9 @@ const {
   image,
   imageAlt = '',
   variant = 'small',
+  erNynorsk,
 } = Astro.props;
+const lang = partLang(erNynorsk, Astro.locals.lang);
 
 const id = `news-card-${crypto.randomUUID().slice(0, 8)}`;
 
@@ -61,7 +66,7 @@ const formattedDate = date
   )}
   <div class="news-card-body">
     {tag && <span class="ds-tag" data-variant="outline" data-size="sm">{tag.toUpperCase()}</span>}
-    <h3 class="ds-heading news-card-title" data-size={variant === 'featured' ? 'lg' : 'sm'}>
+    <h3 class="ds-heading news-card-title" lang={lang} data-size={variant === 'featured' ? 'lg' : 'sm'}>
       <a id={id} href={href}>
         {variant === 'featured' ? (
           <Fragment>{title}<span class="news-card-title-arrow" aria-hidden="true"><AkselIcon name="ArrowRight" size={24} /></span></Fragment>
@@ -70,7 +75,7 @@ const formattedDate = date
         )}
       </a>
     </h3>
-    {variant === 'featured' && lead && <p class="news-card-lead ds-paragraph" data-size="lg">{lead}</p>}
+    {variant === 'featured' && lead && <p class="news-card-lead ds-paragraph" lang={lang} data-size="lg">{lead}</p>}
     {formattedDate && (
       <span class="news-card-meta">
         {formattedDate}

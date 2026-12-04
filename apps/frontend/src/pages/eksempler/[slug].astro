@@ -8,11 +8,13 @@ import { getEksempel, getEksempler, getPlainText, getMediaUrl, MEDIA_WIDTH, bakg
 import { eksempelSchema, breadcrumbSchema } from '../../lib/seo';
 import { ordlengde } from '../../lib/text';
 import { flereNyeste } from '../../lib/flere-innhold';
+import { pageLang } from '../../lib/lang';
 
 const { slug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
 const article: Eksempel | null = await getEksempel(slug!, { preview: isPreview });
 if (!article) return Astro.redirect('/eksempler');
+Astro.locals.lang = pageLang(article.erNynorsk);
 
 const seoTitle = article.seoTittel || article.tittel;
 const seoDesc = article.seoBeskrivelse || article.ingress || getPlainText(article.innhold, 200);
@@ -82,6 +84,7 @@ const contentBlocks = allBlocks.filter(b => b.contentType !== 'artikkelByline');
             href={`/eksempler/${a.slug}`}
             title={a.tittel}
             variant={(['medium', 'light'] as const)[i % 2]}
+            erNynorsk={a.erNynorsk}
           />
         ))}
       </div>

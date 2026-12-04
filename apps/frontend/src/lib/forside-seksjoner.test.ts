@@ -158,7 +158,7 @@ describe('velgLaerAvAndre', () => {
 
   it('gives lead undefined when neither the card nor the eksempel has an ingress', () => {
     const valg = velgLaerAvAndre(laer({ kort: [{ id: 'e3' }] }), [{ id: 'e3', slug: 'uten', tittel: 'Uten', ingress: '' }]);
-    expect(valg?.kort).toStrictEqual([{ href: '/eksempler/uten', title: 'Uten', lead: undefined }]);
+    expect(valg?.kort).toStrictEqual([{ href: '/eksempler/uten', title: 'Uten', lead: undefined, erNynorsk: undefined }]);
   });
 });
 
@@ -190,6 +190,30 @@ describe('velgVeiledning', () => {
 
   it('drops a picked veiledning that does not exist in the pool', () => {
     expect(velgVeiledning(veil({ veiledningId: 'slettet' }), GUIDER)).toBeNull();
+  });
+
+  it('takes the language of the picked veiledning when its text is shown', () => {
+    const nynorsk = [{ ...GUIDER[0], erNynorsk: true }] as VeiledningGuide[];
+    expect(velgVeiledning(veil({ veiledningId: 'v1' }), nynorsk)?.erNynorsk).toBe(true);
+  });
+
+  it('leaves the language unset when the editor wrote the text on the front page', () => {
+    const nynorsk = [{ ...GUIDER[0], erNynorsk: true }] as VeiledningGuide[];
+    expect(velgVeiledning(veil({ veiledningId: 'v1', tittel: 'Egen tittel' }), nynorsk)?.erNynorsk).toBeUndefined();
+  });
+});
+
+describe('nynorsk on front page cards', () => {
+  it('passes the language of the linked content on to the cards', () => {
+    const artikler = [{ ...artikkel('n1', 'nynorsk'), erNynorsk: true }, { ...artikkel('b1', 'bokmal'), erNynorsk: false }];
+    const valg = velgAktuelt(blokk({ fremhevetArtikkelId: 'n1', kort: [{ id: 'b1' }] }), { artikler });
+    expect(valg?.featured?.erNynorsk).toBe(true);
+    expect(valg?.kort[0].erNynorsk).toBe(false);
+  });
+
+  it('passes the language of the example on to Lær av andre', () => {
+    const eksempler = [{ ...eksempel('e9', 'nynorsk'), erNynorsk: true }];
+    expect(velgLaerAvAndre(blokk({ contentType: 'forsideLaerAvAndre', kort: [{ id: 'e9' }] }), eksempler)?.kort[0].erNynorsk).toBe(true);
   });
 });
 

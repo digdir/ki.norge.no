@@ -6,10 +6,12 @@ import NewsCard from '../components/shared/NewsCard.astro';
 import { getOmOss, getArtikler, getPlainText, getMediaUrl, velgKortbilde, MEDIA_WIDTH, bakgrunnSurface } from '../lib/umbraco';
 import { breadcrumbSchema } from '../lib/seo';
 import { ordlengde } from '../lib/text';
+import { pageLang } from '../lib/lang';
 
 // Om Oss is a rich article template (#362): article header (title/ingress/main image) + innhold block list.
 const isPreview = Astro.locals.isPreview;
 const omOss = await getOmOss({ preview: isPreview });
+Astro.locals.lang = pageLang(omOss?.erNynorsk);
 
 let latestArticles: any[] = [];
 try {
@@ -76,6 +78,7 @@ const contentBlocks = allBlocks.filter(b => b.contentType !== 'artikkelByline');
             lead={getPlainText(article.innhold, 80)}
             image={velgKortbilde(article)}
             variant="image"
+            erNynorsk={article.erNynorsk}
           />
         ))}
       </div>
