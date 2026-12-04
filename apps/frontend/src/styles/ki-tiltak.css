@@ -1,30 +1,10 @@
-/* The ki-tiltak page. See docs/ki-tiltak-design.md for the token mapping. */
-
 :root {
-  /* The prototype's third text shade. No designsystemet token matches these
-     mid shades directly, so we derive them from existing tokens via
-     color-mix in oklab. The percentages are tuned to land close to the prototype's
-     hex, not an official value in themselves. See docs/ki-tiltak-design.md. */
   --tiltak-tekst-myk: color-mix(in oklab, var(--ds-color-accent-text-default) 79%, var(--ds-color-accent-border-subtle));
   --tiltak-tekst-dempet: color-mix(in oklab, var(--ds-color-accent-text-default) 65%, var(--ds-color-accent-surface-tinted));
-  /* Same wine-red wash as the prototype's --border-soft (#541321 at 12 %
-     opacity), used for borders and the footer rule instead of the fixed pastel color. */
   --tiltak-kant-vask: color-mix(in oklab, var(--ds-color-accent-text-default) 12%, transparent);
-  /* The backdrop behind the filter panel and detail drawer. */
   --tiltak-bakteppe: color-mix(in oklab, var(--ds-color-neutral-text-default) 32%, transparent);
 }
 
-/* The band is now solid dark, not light pink. The prototype measures #3E263D.
-   No accent token is close: accent is wine red, and its darkest tone
-   (--ds-color-accent-base-active, #701a2c) is far redder.
-   --ds-color-brand1-text-default (#422036) is the closest token in the generated
-   theme, distance 10 in sRGB. Using a "text" token as a surface is
-   deliberate: the brand1 palette has no dark surface, since both
-   brand1-background-default and brand1-surface-default are overridden to the
-   cream white #F8F3EE in designsystemet.config.json.
-   The text uses brand1-background-default, the same palette inverted,
-   which is an exact match for the prototype's #F8F3EE. Contrast measures around
-   13:1, well above AA. */
 .tiltak-hero {
   background-color: var(--ds-color-brand1-text-default);
   color: var(--ds-color-brand1-background-default);
@@ -51,22 +31,6 @@ body:has(.tiltak-hero) .footer .footer-logo path[stroke] {
   stroke: var(--ds-color-brand1-background-default);
 }
 
-/* The header over the dark band.
-   main has a negative top margin (Layout.astro), so the first section's background
-   extends behind the transparent header. That is exactly how the
-   prototype's top band looks, with nav and hero on the same dark surface, but
-   the header's wine-red text becomes unreadable against the plum color.
-   Scoped in three ways, on purpose:
-   - body:has(.tiltak-hero) so the rule only applies to pages with a dark band,
-     not just pages that happen to load this stylesheet
-   - .header-container, the top line, and not .header. The sibling
-     .mobile-menu is a popover with a light background and reuses .nav-link and
-     .logo-link, so cream text there would be invisible
-   - path[fill] / path[stroke] separately. The logo has hardcoded #231F20 per
-     path and not currentColor, and one of the four paths is outline only. A
-     combined fill rule would fill it.
-   If more pages get a dark band, this belongs as a prop on
-   Layout instead of here. */
 body:has(.tiltak-hero) .header .header-container,
 body:has(.tiltak-hero) .header .header-container .nav-link,
 body:has(.tiltak-hero) .header .header-container .ds-button {
@@ -81,9 +45,6 @@ body:has(.tiltak-hero) .header .header-container .logo-icon path[stroke] {
   stroke: var(--ds-color-brand1-background-default);
 }
 
-/* The hover surfaces in the header are light (--ds-color-surface-hover), and cream text
-   disappears against them. A transparent white tone stays readable on the
-   dark band. */
 body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   background-color: color-mix(
     in oklab,
@@ -93,12 +54,7 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 }
 
 .tiltak-innhold {
-  /* Same surface as the edge blocks on the front page, so the page background shows
-     as a stripe along both sides all the way down the page. */
   background-color: var(--ds-color-brand2-surface-default);
-  /* Vertical rhythm between the pink band, card grid and the rest of the page, taken from
-     the prototype (56/22/80px). --ds-size-20 does not exist, and --ds-size-18 (72px)
-     and --ds-size-22 (88px) are equally far from 80px, so we pick 18. */
   padding-top: var(--ds-size-14);
   padding-bottom: var(--ds-size-18);
 }
@@ -107,14 +63,9 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   color: var(--ds-color-brand1-background-default);
   margin: 0 0 var(--ds-size-4);
   font-weight: var(--ds-font-weight-regular);
-  /* No --ds-line-height-* is close to the prototype's 1.08 (the closest is
-     --ds-line-height-sm at 1.3, same as the heading's own default), so
-     the literal is kept as the only exception to the token rule here. */
   line-height: 1.08;
 }
 
-/* On mobile the title gets the full width. With 60 % of 327 px it became 196 px, and
-   "Offentlige" did not fit on one line at 60 px. */
 @media (min-width: 768px) {
   .tiltak-hero-tittel {
     max-width: 60%;
@@ -134,7 +85,7 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 /* Card grid */
 .tiltak-grid,
 .tiltak-tomt {
-  margin-top: var(--ds-size-6);
+  margin-block-start: var(--ds-size-6);
 }
 
 .tiltak-grid {
@@ -209,18 +160,25 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   overflow: hidden;
 }
 
-/* The footer is pushed down so the rule sits at the same height however short the body text is.
-   Checked in the prototype: the subject area text in the footer (.card-fag) really is the
-   muted shade, not the primary color. Only the rule above is a wash. */
 .tiltak-kort-fot {
-  margin-top: auto;
-  padding-top: var(--ds-size-4);
-  border-top: var(--ds-border-width-default) solid var(--tiltak-kant-vask);
-  /* The prototype's .card-fag is 14px. It was --ds-body-sm-font-size, but that token
-     resolves to 16px in this theme, not 14px as the name may suggest.
-     --ds-body-xs-font-size (font-size-2) is 14px. */
+  margin-block-start: auto;
+  margin: 0;
+  padding: 0;
+  padding-block-start: var(--ds-size-4);
+  border-block-start: var(--ds-border-width-default) solid var(--tiltak-kant-vask);
+  padding-inline-start: 0;
+  margin-inline-start: 0;
+  margin-block-start: auto;
   font-size: var(--ds-body-xs-font-size);
   color: var(--tiltak-tekst-dempet);
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-size-2);
+
+  & .ds-tag {
+    --dsc-tag-border-radius: var(--ds-border-radius-full);
+  }
 }
 
 .tiltak-kort mark {
@@ -228,19 +186,13 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   color: inherit;
 }
 
-/* The search field now sits on its own row, with the filter button, count and active filters
-   on the row below. The prototype's search field spans two of three columns in a
-   3-column list bar, i.e. 66 % of the content width (measured 584 of 884 px). */
-/* Search field and filter button on the same row. The button is bottom-aligned with the field,
-   since the label sits above the field, and wraps below when the field would become
-   narrower than 20rem. */
 .tiltak-sokerad {
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
   gap: var(--ds-size-2);
   max-width: 66%;
-  margin-bottom: var(--ds-size-4);
+  margin-block-end: var(--ds-size-4);
 }
 
 .tiltak-sokefelt {
@@ -256,21 +208,15 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--ds-size-2);
-  margin-bottom: var(--ds-size-5);
+  margin-block-end: var(--ds-size-5);
 }
 
-/* The prototype's .search-label is 18px. --ds-body-sm-font-size is 16px in this
-   theme, so md is the right one here. */
 .tiltak-sokelabel {
   font-size: var(--ds-body-md-font-size);
   font-weight: var(--ds-font-weight-medium);
   color: var(--tiltak-tekst-myk);
 }
 
-/* Pill shape, the same trick search-dialog.css uses on Search. Warm,
-   near-white background and wine-red border instead of neutral gray. The wash
-   (--tiltak-kant-vask) only gave 1.27:1 against the page, below the 3:1 requirement for
-   form fields (WCAG 1.4.11). */
 .tiltak-sokefelt [data-field="search"],
 .tiltak-sokefelt input {
   border-radius: var(--ds-border-radius-full);
@@ -281,8 +227,6 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   }
 }
 
-/* Sits right after the filter button in .tiltak-filterrad. Previously it was
-   pushed all the way to the right with margin-left: auto in the old toolbar. */
 .tiltak-antall {
   margin: 0;
   font-size: var(--ds-body-sm-font-size);
@@ -290,15 +234,14 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   white-space: nowrap;
 }
 
-/* Pagination below the grid. */
 .tiltak-paginering {
   display: flex;
   justify-content: center;
-  margin-top: var(--ds-size-8);
+  margin-block-start: var(--ds-size-8);
 }
 
 .tiltak-antall {
-  scroll-margin-top: var(--ds-size-6);
+  scroll-margin-block-start: var(--ds-size-6);
 
   &:focus {
     outline: none;
@@ -316,10 +259,6 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   margin: 0 0 var(--ds-size-2);
 }
 
-/* [data-variant=secondary] in button.css sets the same properties with equal
-   specificity (0,2,0). .ds-button is therefore added to win regardless of
-   import order. A soft filled pocket instead of the high-contrast filled
-   secondary button, same warm background and wash as the search field. */
 .ds-button.tiltak-filterknapp[data-variant="secondary"] {
   --dsc-button-background: var(--ds-color-brand2-background-default);
   --dsc-button-color: var(--tiltak-tekst-myk);
@@ -330,10 +269,6 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   border-radius: var(--ds-border-radius-full);
 }
 
-/* chip.css gives [data-removable] the same filled look as a checked chip
-   (--dsc-chip-background--checked, i.e. accent-base-default). The prototype's
-   chips are light with a thin border, same surface and wash as the filter button, so
-   the variables are reset here. */
 .tiltak-filterrad .ds-chip[data-removable] {
   --dsc-chip-background: var(--ds-color-brand2-background-default);
   --dsc-chip-background--checked: var(--ds-color-brand2-background-default);
@@ -354,20 +289,12 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   text-underline-offset: var(--ds-size-1);
 }
 
-/* Drawer, used by both the filter and the detail panel. --dsc-dialog-max-width
-   only controls centered dialogs; side-placed ones (data-placement=left/
-   right) read --dsc-dialog-placement-inline-max-width instead. */
 .tiltak-panel {
   --dsc-dialog-placement-inline-max-width: 420px;
   --dsc-dialog-backdrop-background: var(--tiltak-bakteppe);
-  /* The dividers between the blocks were neutral gray. The prototype uses the
-     same wine-red wash as the card borders elsewhere on the page. */
   --dsc-dialog-divider-border-color: var(--tiltak-kant-vask);
 }
 
-/* The whole panel was in the neutral gray tone from designsystemet. The prototype is
-   wine red throughout: heading and labels #541321, group headings
-   #af2844 and the count in the muted tone. */
 .tiltak-panel .ds-label,
 .tiltak-panel .ds-heading {
   color: var(--ds-color-accent-text-default);
@@ -376,46 +303,27 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 .tiltak-panel-tittel {
   font-family: var(--ki-heading-font);
   margin: 0;
-  /* The prototype measures 38px. --ds-heading-lg is the closest step. */
   font-size: var(--ds-heading-lg-font-size);
 }
 
-/* The group headings are a clearer red tone than the body text, and semibold.
-   #af2844 is --ds-color-accent-text-subtle exactly. */
 .tiltak-panel legend.ds-label {
   color: var(--ds-color-accent-text-subtle);
   font-weight: var(--ds-font-weight-semibold);
 }
 
-/* The help text under "Status" is smaller and muted. */
 .tiltak-panel .ds-fieldset > p {
   font-size: var(--ds-body-xs-font-size);
   color: var(--tiltak-tekst-dempet);
 }
 
-/* The checkboxes were gray and square. The prototype has a pink border and
-   softer corners. The prototype's light pink (-subtle) only gave 1.91:1 against white,
-   so the border is -default to reach 3:1. The size there is 18px, which does not
-   exist in the 4px scale; --ds-size-5 (20px) is the closest step and also
-   keeps a usable tap target. */
 .tiltak-panel .ds-input[type='checkbox'] {
   --dsc-input-size--toggle: var(--ds-size-5);
   --dsc-input-border-width--toggle: var(--ds-border-width-default);
   --dsc-input-border-color: var(--ds-color-accent-border-default);
   --dsc-input-accent-color: var(--ds-color-accent-text-default);
-  /* input.css sets border-radius directly on [type=checkbox], not through
-     --dsc-input-border-radius, so the variable alone does not reach it. */
   border-radius: var(--ds-border-radius-md);
 }
 
-/* Name on the left, count right-aligned. The label must fill the row for
-   space-between to have something to distribute.
-   label.ds-label, not .ds-checkbox label: the checkbox sits in a
-   ds-field, not in a .ds-checkbox. The element name also separates it from
-   legend.ds-label, which is the group heading and should keep its size. */
-/* ds-field is a grid, not flex, and shrinks to its content. Without this the
-   row is only as wide as the text, and the count ends up next to the name instead
-   of at the far right. The second column must take the rest of the space. */
 .tiltak-panel .ds-field {
   width: 100%;
   grid-template-columns: auto 1fr;
@@ -450,8 +358,6 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   justify-content: flex-start;
 }
 
-/* Both buttons are pills in the prototype. The primary is the dark plum color
-   from the band, not the lighter accent pink. */
 .tiltak-panel-fot .ds-button {
   --dsc-button-border-radius: var(--ds-border-radius-full);
 }
@@ -461,8 +367,6 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   --dsc-button-color: var(--ds-color-brand1-background-default);
 }
 
-/* "Nullstill" is a pill with a border and transparent surface in the prototype, not
-   designsystemet's filled secondary button. */
 .tiltak-panel-fot .ds-button[data-variant='secondary'] {
   --dsc-button-background: transparent;
   --dsc-button-border-color: var(--ds-color-accent-text-default);
@@ -481,7 +385,7 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 
 .tiltak-detalj-tilbake {
   align-self: flex-start;
-  margin-bottom: var(--ds-size-2);
+  margin-block-end: var(--ds-size-2);
 }
 
 .tiltak-detalj-tittel {
@@ -509,8 +413,6 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   color: var(--ds-color-accent-text-default);
 }
 
-/* Bullet lists in editorial free text. The spacing matches Paragraph, so that
-   a list in the middle of a description does not break the rhythm. */
 .tiltak-detalj-liste {
   margin: var(--ds-size-2) 0 0;
   padding-left: var(--ds-size-5);
@@ -519,16 +421,12 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   gap: var(--ds-size-1);
 }
 
-/* The subject area now sits here, as a pill at the bottom, instead of as plain text
-   above the title. Tag with variant=outline gives the prototype's .tag-pill: light
-   surface, thin border in --ds-color-accent-border-subtle (#e3aeb9, an exact
-   match for the prototype's --border) and full pill radius. */
 .tiltak-detalj-tema {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--ds-size-2);
-  margin-top: var(--ds-size-3);
+  margin-block-start: var(--ds-size-3);
 
   & ul {
     list-style: none;
@@ -539,16 +437,10 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   }
 }
 
-/* Tag is square by default (--ds-border-radius-sm, 2px). The prototype's
-   .tag-pill is fully rounded. Surface, border and text color already match:
-   the outline variant gives #f6e4e8 with a border in #e3aeb9, which is exactly
-   the prototype's --border. */
 .tiltak-detalj-tema .ds-tag {
   border-radius: var(--ds-border-radius-full);
 }
 
-/* "Type KI" and "hva tiltaket skal levere" are multiple choice, so the tags wrap
-   over several lines instead of pushing the dialog wider. */
 .tiltak-detalj-tagger {
   display: flex;
   flex-wrap: wrap;
@@ -560,8 +452,6 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   border-radius: var(--ds-border-radius-full);
 }
 
-/* Its own rule above, as the prototype's .detail-contact has. Separates
-   editorial contact info from the initiative content itself. */
 .tiltak-detalj-kontakt {
   margin: var(--ds-size-4) 0 0;
   padding-top: var(--ds-size-5);
@@ -574,19 +464,17 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   color: var(--tiltak-tekst-myk);
 }
 
-/* Call-to-action band above the toolbar */
 .tiltak-promo {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: var(--ds-size-5);
-  margin-bottom: var(--ds-size-6);
+  margin-block-end: var(--ds-size-6);
   padding: var(--ds-size-6) var(--ds-size-7);
   background-color: var(--ds-color-brand2-surface-tinted);
   border: 2px solid var(--tiltak-kant-vask);
 }
 
-/* Without min-width, long text blows out the grid column instead of wrapping */
 .tiltak-promo-tekst {
   min-width: 0;
 }
@@ -600,10 +488,6 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   color: var(--tiltak-tekst-myk);
 }
 
-/* The button is now the dark plum color from the band, not the wine-red
-   accent tone. Same token pair as .tiltak-hero, for the same reason.
-   Hover darkens via accent-base-active, which is the darkest button tone
-   accent has. */
 .tiltak-promo-knapp {
   white-space: nowrap;
   border-radius: var(--ds-border-radius-full);
@@ -617,7 +501,6 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
     white-space: normal;
   }
 
-  /* 66 % is too narrow when the whole content is narrow. */
   .tiltak-sokerad {
     max-width: none;
   }
@@ -629,8 +512,6 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 
   .tiltak-promo-knapp {
     grid-column: 1 / -1;
-    /* .ds-button always sets width: fit-content, so without this
-       justify-content: center has no effect */
     width: 100%;
     justify-content: center;
   }
@@ -649,7 +530,7 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   display: inline-flex;
   align-items: center;
   gap: var(--ds-size-2);
-  margin-bottom: var(--ds-size-8);
+  margin-block-end: var(--ds-size-8);
   font-size: var(--ds-body-sm-font-size);
   color: var(--ds-color-accent-text-default);
   text-decoration: none;
@@ -660,37 +541,9 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 }
 
 .tiltak-registrer-ingress {
-  margin-bottom: var(--ds-size-10);
+  margin-block-end: var(--ds-size-10);
 }
 
-/* The input theme below is measured against the prototype (KI_tiltak_klart.html) with
-   getComputedStyle, not assumed. Applies to Textfield (incl. multiline and
-   type=date), Select and all other .ds-input elements in the form, since they
-   all read the same three input.css variables in the form.
-   Set on .ds-input itself, not on .tiltak-registrer: input.css's own
-   .ds-input rule sets these three variables directly on the input, and a
-   direct declaration on the element always wins over a value inherited from an
-   ancestor regardless of specificity there. It must therefore style the same element as
-   input.css does, with higher specificity (.tiltak-registrer .ds-input is
-   two classes vs input.css's one) to win.
-   Border: the prototype measures #e3aeb9 (--ds-color-accent-border-subtle), but it
-   only gives 1.91:1 against white. -default (#c3546b) gives 4.37:1 and meets
-   the 3:1 requirement for form fields (WCAG 1.4.11). aria-invalid=true is controlled by
-   --dsc-input-accent-color--invalid in a separate, more specific rule
-   (input.css), so error styling is unaffected by this change.
-   Radius: measured 12px. --ds-border-radius-lg is 8px, but --ds-border-radius-xl
-   is exactly 12px (the same token .tiltak-kort already uses).
-   Text color: measured rgb(84,19,33) = #541321, exactly equal to
-   --ds-color-accent-text-default.
-   Hover ring: input.css's :hover rule adds an outline in
-   --dsc-input-outline-color--hover (default --ds-color-neutral-border-
-   default, gray) outside the border. Measured in the prototype: a resting field does
-   not change at all on hover (same border, outline-style stays
-   none), only the focus state itself is styled. Set to transparent
-   instead of a pink shade, because even a same-colored outline would add
-   a visible thickening that the prototype does not have on hover.
-   --dsc-focus-boxShadow/--dsc-focus-outline (the focus ring) are separate
-   variables, unaffected by this. */
 .tiltak-registrer .ds-input {
   --dsc-input-border-color: var(--ds-color-accent-border-default);
   --dsc-input-border-radius: var(--ds-border-radius-xl);
@@ -698,37 +551,15 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   --dsc-input-outline-color--hover: transparent;
 }
 
-/* Textfield wraps each input in its own .ds-field-affixes wrapper (for
-   prefix/suffix use). No field in this form uses prefix/suffix,
-   but the wrapper sets a gray background anyway
-   (--dsc-field-affix-background, --ds-color-neutral-surface-tinted,
-   #e8e8e9) and a fixed 4px radius (border-radius is a direct declaration in
-   field.css, not a variable, so it cannot be themed with a token). Since
-   the input inside now curves to 12px while the wrapper behind still curves to
-   4px, the gray fill visibly stuck out in the corner where the two curves do not
-   follow each other (confirmed with a zoomed screenshot of a corner).
-   Removes the fill entirely instead of trying to match the radii exactly: with
-   no background behind the input there is nothing to stick out, regardless of
-   the input radius. Robust even if the input radius changes again later. */
 .tiltak-registrer .ds-field-affixes {
   --dsc-field-affix-background: transparent;
 }
 
-/* label.css exposes no --dsc-label-* variable for font-weight, only
-   the --ds-font-weight-medium token itself directly and a data-weight attribute
-   that Textfield passes no prop through for. So it falls back to
-   .ds-label, which is the component's own public class (same pattern as
-   .ds-input and .ds-button elsewhere in this file), not an internal
-   detail. Measured: the prototype's labels are font-weight 600, ours 500. */
 .tiltak-registrer .ds-label {
   font-weight: var(--ds-font-weight-semibold);
   color: var(--ds-color-accent-text-default);
 }
 
-/* The form text inherited the neutral gray tone from designsystemet. The prototype
-   uses the wine palette throughout: label #541321, intro #6e3340 and
-   help text #875a64. The last two match --tiltak-tekst-myk and
-   --tiltak-tekst-dempet, which are already derived from the accent palette. */
 .tiltak-registrer .ds-paragraph {
   color: var(--tiltak-tekst-myk);
   font-size: var(--ds-body-md-font-size);
@@ -738,48 +569,19 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   color: var(--tiltak-tekst-dempet);
 }
 
-/* The designer asked for a thicker border on fields with errors. input.css only changes color
-   on [aria-invalid=true] (--dsc-input-accent-color--invalid) and leaves the width
-   as is.
-   The width must be set on --dsc-field-affix-border-width, not on
-   --dsc-input-border-width. Field wraps each input in .ds-field-affixes, and
-   field.css's ".ds-field-affixes .ds-input" (specificity 0,2,0) then overrides
-   ".ds-input"'s own border-width (0,1,0) and reads the affix variable
-   instead. The color still comes from .ds-input, which is why the field
-   already turned red, but not thicker.
-   :has() on the container rather than on the input, so that any prefix or
-   suffix (.ds-field-affix, which reads the same variable) gets the same border.
-   There is no 2px token: --ds-border-width-default is 1px and
-   --ds-border-width-focus is 3px. calc(var(--ds-size-1) / 2) is exactly
-   the expression designsystemet itself uses to derive 2px, in
-   --dsc-input-border-width--toggle, so the value is derived from the scale and not
-   a stray pixel. */
 .tiltak-registrer .ds-field-affixes:has(.ds-input[aria-invalid="true"]) {
   --dsc-field-affix-border-width: calc(var(--ds-size-1) / 2);
 }
 
-/* Select is not wrapped in .ds-field-affixes, it only sits in .ds-field. There
-   ".ds-input"'s own border-width applies, i.e. --dsc-input-border-width.
-   Both rules are therefore needed: this one for the dropdown, the one above for fields
-   with an affix container. For the latter this one has no effect, since
-   the affix rule has higher specificity. */
 .tiltak-registrer .ds-input[aria-invalid="true"] {
   --dsc-input-border-width: calc(var(--ds-size-1) / 2);
 }
 
-/* "Må fylles ut" and "Valgfritt" are the Tag component, with data-color warning and
-   info. Designsystemet's pattern for required fields recommends exactly "a yellow tag
-   for Må fylles ut and a blue one for Valgfritt", and Tag takes the color as a prop. Here
-   only the placement next to the label is set. */
 .tiltak-merke {
   margin-inline-start: var(--ds-size-2);
   vertical-align: middle;
 }
 
-/* Each partner organisation is its own group that can be added and removed.
-   The prototype does not draw this (the button there is an empty placeholder), so it
-   follows the card language elsewhere on the page: same wash as the borders and the same warm
-   near-white surface as the search field. */
 .tiltak-samarbeidsrad {
   display: flex;
   flex-direction: column;
@@ -811,7 +613,7 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 }
 
 .tiltak-registrer .ds-paragraph + .ds-paragraph {
-  margin-top: var(--ds-size-3);
+  margin-block-start: var(--ds-size-3);
 }
 
 .tiltak-seksjon {
@@ -823,91 +625,42 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   border: 0;
 }
 
-
-/* Same spacing between label and control as Field uses
-   (--dsc-field-content-spacing), but without the ds-field element itself. */
 .tiltak-valg-felt {
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-2);
+
+  & label.ds-label {
+    font-weight: var(--ds-font-weight-regular);
+  }
 }
 
-/* The prototype now uses stacked radio buttons (.status-radio.is-stacked)
-   instead of the segmented control. The radio buttons already have a 2px border from
-   --dsc-input-border-width--toggle, so only the checked color is set: the
-   measured #3E263D is closest to --ds-color-accent-text-default (#541321),
-   the same token the submit button uses, and not the lighter brand pink
-   --ds-color-base-default which is the default. */
-.tiltak-valg-felt .ds-input[type="radio"] {
-  --dsc-input-accent-color: var(--ds-color-accent-text-default);
-}
-
-/* .tiltak-registrer .ds-label makes all labels semibold. The radio buttons
-   use the same class on each option, so they became semibold too.
-   The prototype has .status-opt at font-weight 400 and only the field label bold.
-   Fieldset.Legend renders as <legend class="ds-label"> and the options as
-   <label class="ds-label">, so the element name separates them: the legend ("Status")
-   keeps 600, the options are set back to normal weight. */
-.tiltak-valg-felt label.ds-label {
-  font-weight: var(--ds-font-weight-regular);
-}
 
 .tiltak-registrer-fot {
   display: flex;
   gap: var(--ds-size-3);
   justify-content: flex-start;
-  margin-top: var(--ds-size-4);
+  margin-block-start: var(--ds-size-4);
 }
 
-/* --ds-color-accent-base-default (#b42946), the button's default, is lighter than
-   the prototype's measured rgb(84,19,33). That is not a darker "base" tone (the
-   darkest, base-active, is #701a2c and still too light), but an exact
-   match for --ds-color-accent-text-default. Only the submit button, not
-   Avbryt (tertiary, unchanged color and placement at the user's request). */
-/* The prototype's buttons are fully rounded. Applies to all buttons in the form,
-   not just the submit button, so "Avbryt" and "Tilbake til oversikten" follow along. */
 .tiltak-registrer .ds-button {
   --dsc-button-border-radius: var(--ds-border-radius-full);
 }
 
-/* The prototype's .btn-primary is #3E263D everywhere, the same dark plum as
-   the band and the promo button. The submit button was on the redder accent tone, and
-   the receipt button on designsystemet's even lighter default. Now all three
-   are the same. */
-.tiltak-registrer-submit,
-.tiltak-suksess .ds-button {
-  --dsc-button-background: var(--ds-color-brand1-text-default);
-  --dsc-button-background--hover: var(--ds-color-accent-text-default);
-  --dsc-button-color: var(--ds-color-brand1-background-default);
-}
-
-/* The form element owns the column and the spacing between sections itself. The dividers are gone in the
-   new design, and the prototype uses the same spacing between sections as
-   between fields (.form-section margin-top 38px == .field margin-bottom 38px).
-   Hence the same token as .tiltak-seksjon, not a separate, larger value. */
 .tiltak-skjema {
   display: flex;
   flex-direction: column;
   gap: var(--ds-size-10);
 }
 
-/* Sits last in the form, right above the buttons, since it concerns the
-   submission itself and not a single field. */
 .tiltak-sendefeil {
-  margin-top: var(--ds-size-4);
+  margin-block-start: var(--ds-size-4);
 }
 
-/* Sits at the bottom of the form, right above the buttons, not at the top. The spacing
-   therefore goes upward, toward the last field, and not downward toward the first. */
 .tiltak-feiloppsummering {
-  margin-top: var(--ds-size-5);
+  margin-block-start: var(--ds-size-5);
 }
 
-/* The spacing is set per element, not as one gap.
-   The prototype has different spacing between the four parts: 20px below the check mark, 12px
-   between heading and body text, and a clear pause before the button. A shared
-   gap gave 12px everywhere, and also stacked on top of the heading's own
-   bottom margin, so exactly that spacing became twice as large as the rest. */
 .tiltak-suksess {
   display: flex;
   flex-direction: column;
@@ -919,19 +672,14 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   outline: none;
 }
 
-/* The check mark is not a system message about a successful save, but part of
-   the receipt. The prototype draws it in accent red, not in the green
-   success color from designsystemet. */
 .tiltak-suksess-ikon {
   font-size: var(--ds-size-11);
   color: var(--ds-color-accent-text-subtle);
-  margin-bottom: var(--ds-size-6);
+  margin-block-end: var(--ds-size-6);
 }
 
-/* The heading already has a 12px bottom margin, which is exactly the prototype's
-   spacing down to the body text. Only the pause before the button is needed here. */
 .tiltak-suksess .ds-paragraph {
-  margin-bottom: var(--ds-size-10);
+  margin-block-end: var(--ds-size-10);
 }
 
 /*

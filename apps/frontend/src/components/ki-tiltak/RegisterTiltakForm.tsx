@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Checkbox,
+  EXPERIMENTAL_Suggestion as Suggestion,
   ErrorSummary,
   Field,
   Fieldset,
@@ -10,13 +11,12 @@ import {
   Label,
   Paragraph,
   Radio,
-  Select,
   Tag,
   Textfield,
   ValidationMessage,
 } from '@digdir/designsystemet-react';
 import { ArrowLeftIcon, CheckmarkCircleIcon, PlusIcon, TrashIcon } from '@navikt/aksel-icons';
-import { ANNET, FAGOMRADER, FASER, KI_TYPER, LEVERANSER } from '../../lib/ki-tiltak';
+import { ANNET, AVSLUTNINGER, AVSLUTTET, FAGOMRADER, FASER, KI_TYPER, LEVERANSER } from '../../lib/ki-tiltak';
 import { ORGNR_LENGTH } from './organisationNumber';
 import TurnstileWidget from './TurnstileWidget';
 import {
@@ -356,20 +356,34 @@ export default function RegisterTiltakForm({ turnstileSiteKey }: Props) {
             onChange={(event) => update('beskrivelse')(event.target.value)}
           />
           <Field>
-            <Label htmlFor={fieldId('fagomrade')}>{labelWithBadge('Tema', true)}</Label>
-            <Select
-              id={fieldId('fagomrade')}
-              value={form.fagomrade}
-              aria-invalid={message('fagomrade') !== undefined || undefined}
-              onChange={(event) => update('fagomrade')(event.target.value)}
+            <Label>{labelWithBadge('Tema', true)}</Label>
+            <Field.Description>Velg ett eller flere tema.</Field.Description>
+            <Suggestion
+              multiple
+              selected={form.fagomrade}
+              onSelectedChange={(items) => {
+                const valgte = items.map((item) => item.value);
+                setForm((previous) => ({
+                  ...previous,
+                  fagomrade: FAGOMRADER.filter((tema) => valgte.includes(tema)),
+                }));
+              }}
+              data-autoplacement="false"
             >
-              <Select.Option value="">Velg tema</Select.Option>
-              {FAGOMRADER.map((fagomrade) => (
-                <Select.Option key={fagomrade} value={fagomrade}>
-                  {fagomrade}
-                </Select.Option>
-              ))}
-            </Select>
+              <Suggestion.Input
+                aria-invalid={message('fagomrade') !== undefined || undefined}
+                id={fieldId('fagomrade')}
+              />
+              <Suggestion.Clear />
+              <Suggestion.List data-autoplacement="false" data-placement="bottom">
+                <Suggestion.Empty>Fant ingen tema</Suggestion.Empty>
+                {FAGOMRADER.map((fagomrade) => (
+                  <Suggestion.Option key={fagomrade} label={fagomrade} value={fagomrade}>
+                    {fagomrade}
+                  </Suggestion.Option>
+                ))}
+              </Suggestion.List>
+            </Suggestion>
             {message('fagomrade') !== undefined && (
               <ValidationMessage>{message('fagomrade')}</ValidationMessage>
             )}
@@ -391,13 +405,42 @@ export default function RegisterTiltakForm({ turnstileSiteKey }: Props) {
                 label={fase}
                 value={fase}
                 checked={form.fase === fase}
-                onChange={(event) => update('fase')(event.target.value)}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  setForm((previous) => ({
+                    ...previous,
+                    fase: value,
+                    avslutning: value === AVSLUTTET ? previous.avslutning : '',
+                  }));
+                }}
               />
             ))}
             {message('fase') !== undefined && (
               <ValidationMessage>{message('fase')}</ValidationMessage>
             )}
           </Fieldset>
+
+          {form.fase === AVSLUTTET && (
+            <Fieldset className="tiltak-valg-felt">
+              <Fieldset.Legend>
+                {labelWithBadge('Hvordan ble tiltaket avsluttet?', true)}
+              </Fieldset.Legend>
+              {AVSLUTNINGER.map((avslutning, index) => (
+                <Radio
+                  key={avslutning}
+                  id={index === 0 ? fieldId('avslutning') : undefined}
+                  name="tiltak-avslutning"
+                  label={avslutning}
+                  value={avslutning}
+                  checked={form.avslutning === avslutning}
+                  onChange={(event) => update('avslutning')(event.target.value)}
+                />
+              ))}
+              {message('avslutning') !== undefined && (
+                <ValidationMessage>{message('avslutning')}</ValidationMessage>
+              )}
+            </Fieldset>
+          )}
 
           <Fieldset className="tiltak-valg-felt">
             <Fieldset.Legend>

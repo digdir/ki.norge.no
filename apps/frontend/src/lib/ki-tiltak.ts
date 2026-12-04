@@ -1,6 +1,6 @@
 import data from '../data/ki-tiltak.json';
 import virksomhetsnavn from '../data/ki-tiltak-virksomhetsnavn.json';
-import { FAGOMRADER, FASER, KI_TYPER, LEVERANSER } from './ki-tiltak-verdier';
+import { AVSLUTNINGER, AVSLUTTET, FAGOMRADER, FASER, KI_TYPER, LEVERANSER } from './ki-tiltak-verdier';
 
 /**
  * `fase` comes from the form's "Hvilken fase er tiltaket i?" and only exists on
@@ -18,11 +18,16 @@ export interface KiTiltak {
   virksomheter: string[];
   /** Same order as virksomheter. */
   orgnr: string[];
-  /** Always exactly one fagområde per tiltak */
-  fagomrade: string;
+  /**
+   * Shown as "Tema". One or more. ki-tiltak.json may hold a single string
+   * (the older entries) or a list, and both become a list here.
+   */
+  fagomrade: string[];
   beskrivelse: string;
   /** From the form. Shown as "Fase". The older entries don't have it. */
   fase?: KiTiltakFase;
+  /** "Hvordan ble tiltaket avsluttet?". Only kept when fase is "Avsluttet". */
+  avslutning?: string;
   /**
    * Metadata from the submission form. All are optional, and only apply to tiltak
    * that were submitted or updated via the form on /ki-tiltak. The older
@@ -44,7 +49,7 @@ export interface KiTiltak {
   registered?: string;
 }
 
-export { FAGOMRADER, FASER, LEVERANSER, KI_TYPER, ANNET } from './ki-tiltak-verdier';
+export { AVSLUTNINGER, AVSLUTTET, FAGOMRADER, FASER, LEVERANSER, KI_TYPER, ANNET } from './ki-tiltak-verdier';
 
 const PLASSHOLDERE = new Set(['na', 'n/a', '-', '–', 'null', 'ikke oppgitt']);
 
@@ -68,9 +73,10 @@ export interface RawTiltak {
   navn: string;
   virksomhet?: Tekst | Tekst[];
   orgnr?: Tekst | Tekst[];
-  fagomrade?: Tekst;
+  fagomrade?: Tekst | Tekst[];
   beskrivelse?: Tekst;
   fase?: Tekst;
+  avslutning?: Tekst;
   kiType?: Tekst | Tekst[];
   kiTypeAnnet?: Tekst;
   leveranse?: Tekst | Tekst[];
@@ -92,6 +98,18 @@ function toFase(value: Tekst, navn: string): KiTiltakFase | undefined {
   if (fase === undefined) return undefined;
   const matches = FASER.find((f) => f === fase);
   if (matches === undefined) throw new Error(`Unknown fase on ${navn} in ki-tiltak.json: "${fase}"`);
+  return matches;
+}
+
+/**
+ * Strict like toFase: an unknown value throws, so a typo stops the build. The
+ * answer only makes sense for an ended tiltak, so it is dropped for any other fase.
+ */
+function toAvslutning(value: Tekst, fase: Tekst, navn: string): string | undefined {
+  const avslutning = tekst(value);
+  if (avslutning === undefined || tekst(fase) !== AVSLUTTET) return undefined;
+  const matches = AVSLUTNINGER.find((a) => a === avslutning);
+  if (matches === undefined) throw new Error(`Unknown avslutning on ${navn} in ki-tiltak.json: "${avslutning}"`);
   return matches;
 }
 
@@ -178,9 +196,10 @@ export function tilKiTiltak(raw: RawTiltak, navnekilde: Navnekilde = VIRKSOMHETS
     navn: raw.navn,
     virksomheter: par.map((v) => v.navn),
     orgnr: par.map((v) => v.orgnr),
-    fagomrade: tekst(raw.fagomrade) ?? '',
+    fagomrade: liste(raw.fagomrade) ?? [],
     beskrivelse: tekst(raw.beskrivelse) ?? '',
     fase: toFase(raw.fase, raw.navn),
+    avslutning: toAvslutning(raw.avslutning, raw.fase, raw.navn),
     leveranse: liste(raw.leveranse),
     leveranseAnnet: tekst(raw.leveranseAnnet),
     kiType: liste(raw.kiType),
@@ -253,14 +272,14 @@ export function utenKategorier(filter: KiTiltakFilter): KiTiltakFilter {
 const ellerIkkeDefinert = (verdier?: string[]) => (verdier && verdier.length > 0 ? verdier : [IKKE_DEFINERT]);
 
 /**
- * The values a tiltak has in a category. kiType and leveranse are lists, the others
- * a single choice. If the tiltak lacks fase, kiType or leveranse, the value is "Ikke definert".
+ * The values a tiltak has in a category. fagomrade, kiType and leveranse are lists,
+ * fase a single choice. If the tiltak lacks fase, kiType or leveranse, the value is "Ikke definert".
  */
 export function verdierI(tiltak: KiTiltak, gruppe: FilterGruppe): string[] {
   if (gruppe === 'kiType') return ellerIkkeDefinert(tiltak.kiType);
   if (gruppe === 'leveranse') return ellerIkkeDefinert(tiltak.leveranse);
   if (gruppe === 'fase') return tiltak.fase ? [tiltak.fase] : [IKKE_DEFINERT];
-  return [tiltak.fagomrade];
+  return tiltak.fagomrade;
 }
 
 /**
@@ -291,7 +310,7 @@ function sokbarTekst(tiltak: KiTiltak): string {
     tiltak.navn,
     ...tiltak.virksomheter,
     tiltak.beskrivelse,
-    tiltak.fagomrade,
+    ...tiltak.fagomrade,
     tiltak.fase ?? '',
     ...(tiltak.kiType ?? []),
     tiltak.kiTypeAnnet ?? '',

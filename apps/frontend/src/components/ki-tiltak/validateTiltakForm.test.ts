@@ -14,7 +14,7 @@ function validForm(overstyr: Partial<TiltakForm> = {}): TiltakForm {
     ansvarligOrgnr: DIGDIR,
     navn: 'KI lab',
     beskrivelse: 'Utforsker KI-løsninger for offentlige tjenester.',
-    fagomrade: 'Digitale teknologier',
+    fagomrade: ['Innbygger'],
     kontaktinfo: 'postmottak@digdir.no',
     fase: 'Gjennomføring',
     leveranse: 'Pilot',
@@ -61,7 +61,7 @@ describe('validateTiltakForm', () => {
       ['organisation number', { ansvarligOrgnr: '' }, 'ansvarligOrgnr', ERROR_MESSAGE.orgnrEmpty],
       ['ki-tiltak name', { navn: '   ' }, 'navn', ERROR_MESSAGE.navn],
       ['description', { beskrivelse: '   ' }, 'beskrivelse', ERROR_MESSAGE.beskrivelse],
-      ['topic', { fagomrade: '' }, 'fagomrade', ERROR_MESSAGE.fagomrade],
+      ['topic', { fagomrade: [] }, 'fagomrade', ERROR_MESSAGE.fagomrade],
       ['contact info', { kontaktinfo: '  ' }, 'kontaktinfo', ERROR_MESSAGE.kontaktinfoEmpty],
       ['phase', { fase: '' }, 'fase', ERROR_MESSAGE.fase],
       ['deliverable', { leveranse: '' }, 'leveranse', ERROR_MESSAGE.leveranse],
@@ -162,9 +162,28 @@ describe('validateTiltakForm', () => {
     // The form cannot produce these. They can only come from a POST straight
     // to the route, and are treated as "not selected".
     test('unknown topic is treated as not selected', () => {
-      expect(message(validForm({ fagomrade: 'Oppdiktet tema' }), 'fagomrade')).toBe(
+      expect(message(validForm({ fagomrade: ['Oppdiktet tema'] }), 'fagomrade')).toBe(
         ERROR_MESSAGE.fagomrade,
       );
+      expect(message(validForm({ fagomrade: ['Arbeid', 'Oppdiktet tema'] }), 'fagomrade')).toBe(
+        ERROR_MESSAGE.fagomrade,
+      );
+    });
+
+    test('several topics are valid', () => {
+      expect(message(validForm({ fagomrade: ['Arbeid', 'Familie og barn'] }), 'fagomrade')).toBeUndefined();
+    });
+
+    test('"Avsluttet" requires an answer to how it ended', () => {
+      expect(message(validForm({ fase: 'Avsluttet' }), 'avslutning')).toBe(ERROR_MESSAGE.avslutning);
+      expect(message(validForm({ fase: 'Avsluttet', avslutning: 'Oppdiktet' }), 'avslutning')).toBe(
+        ERROR_MESSAGE.avslutning,
+      );
+      expect(validateTiltakForm(validForm({ fase: 'Avsluttet', avslutning: 'Tiltaket skal ikke videreføres' }))).toEqual([]);
+    });
+
+    test('other phases do not ask how it ended', () => {
+      expect(message(validForm({ fase: 'I drift' }), 'avslutning')).toBeUndefined();
     });
 
     test('unknown phase is treated as not selected', () => {
