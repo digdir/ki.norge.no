@@ -161,14 +161,12 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 }
 
 .tiltak-kort-fot {
-  margin-block-start: auto;
   margin: 0;
   padding: 0;
   padding-block-start: var(--ds-size-4);
   border-block-start: var(--ds-border-width-default) solid var(--tiltak-kant-vask);
   padding-inline-start: 0;
   margin-inline-start: 0;
-  margin-block-start: auto;
   font-size: var(--ds-body-xs-font-size);
   color: var(--tiltak-tekst-dempet);
   list-style: none;
