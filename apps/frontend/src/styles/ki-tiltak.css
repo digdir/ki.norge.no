@@ -161,14 +161,12 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 }
 
 .tiltak-kort-fot {
-  margin-block-start: auto;
   margin: 0;
   padding: 0;
   padding-block-start: var(--ds-size-4);
   border-block-start: var(--ds-border-width-default) solid var(--tiltak-kant-vask);
   padding-inline-start: 0;
   margin-inline-start: 0;
-  margin-block-start: auto;
   font-size: var(--ds-body-xs-font-size);
   color: var(--tiltak-tekst-dempet);
   list-style: none;
@@ -178,6 +176,9 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 
   & .ds-tag {
     --dsc-tag-border-radius: var(--ds-border-radius-full);
+    --dsc-tag-min-height: var(--ds-size-6);
+
+    font-size: var(--ds-body-xs-font-size);
   }
 }
 
@@ -623,6 +624,10 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   margin: 0;
   padding: 0;
   border: 0;
+
+  & [data-multiple]:is(.ds-search,.ds-suggestion):has(data) {
+    row-gap: var(--ds-size-2);
+  }
 }
 
 .tiltak-valg-felt {
