@@ -42,7 +42,7 @@ beforeEach(async () => {
 		if (url === `${TEAM}/cdn-cgi/access/certs`) return Response.json(jwks);
 		return new Response('unexpected request', { status: 500 });
 	});
-	await env.DB.batch(['page_views', 'referrer_views', 'collected_days'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+	await env.DB.batch(['page_views', 'referrer_views', 'collected_days', 'page_languages'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
 	await env.DB.batch([
 		env.DB.prepare(`INSERT INTO collected_days VALUES ('2026-11-01', 'x', 13.2), ('2026-11-02', 'x', 1.5), ('2026-11-04', 'x', 1.4)`),
 		env.DB.prepare(
@@ -177,7 +177,7 @@ describe('api', () => {
 		const human = await (await authed('/api/pages?from=2026-11-01&to=2026-11-04')).json<{ total: number; rows: { path: string }[] }>();
 		expect(human.total).toBe(3);
 		expect(human.rows.map((r) => r.path)).toEqual(['/', '/artikler/', '/eksempler/a/']);
-		expect(human.rows[0]).toEqual({ path: '/', views: 300, visits: 270, human_views: 180, human_visits: 165 });
+		expect(human.rows[0]).toEqual({ path: '/', views: 300, visits: 270, human_views: 180, human_visits: 165, language: 'nb' });
 
 		const all = await (await authed('/api/pages?from=2026-11-01&to=2026-11-04&sort=all')).json<{ rows: { path: string }[] }>();
 		expect(all.rows.map((r) => r.path)).toEqual(['/', '/eksempler/a/', '/artikler/']);
@@ -288,9 +288,9 @@ describe('api', () => {
 				to: '2026-11-04',
 				prefix: '/veiledning/',
 				rows: [
-					{ path: '/veiledning/bruke-ki/', views: 28, visits: 22, human_views: 24, human_visits: 19, pages: 3, section: 1 },
-					{ path: '/veiledning/', views: 8, visits: 6, human_views: 8, human_visits: 6, pages: 1, section: 0 },
-					{ path: '/veiledning/personvern/', views: 40, visits: 30, human_views: 2, human_visits: 2, pages: 1, section: 0 },
+					{ path: '/veiledning/bruke-ki/', views: 28, visits: 22, human_views: 24, human_visits: 19, pages: 3, section: 1, language: 'nb' },
+					{ path: '/veiledning/', views: 8, visits: 6, human_views: 8, human_visits: 6, pages: 1, section: 0, language: 'nb' },
+					{ path: '/veiledning/personvern/', views: 40, visits: 30, human_views: 2, human_visits: 2, pages: 1, section: 0, language: 'nb' },
 				],
 			});
 		});
@@ -327,7 +327,106 @@ describe('api', () => {
 
 		it('exports the section as CSV', async () => {
 			const text = await (await authed('/api/sections?from=2026-11-01&to=2026-11-04&prefix=%2Fveiledning%2F&format=csv')).text();
-			expect(text.split('\r\n')[1]).toBe('/veiledning/bruke-ki/;seksjon;3;24;19;28;22');
+			expect(text.split('\r\n')[1]).toBe('/veiledning/bruke-ki/;seksjon;3;bokmål;24;19;28;22');
+		});
+	});
+
+	describe('målform', () => {
+		beforeEach(async () => {
+			await env.DB.batch([
+				env.DB.prepare(
+					`INSERT INTO page_views VALUES
+					('2026-11-02', '/veiledning/', 8, 6, 8, 6),
+					('2026-11-02', '/veiledning/a/', 20, 15, 18, 14),
+					('2026-11-04', '/veiledning/a/steg/', 4, 4, 2, 2),
+					('2026-11-02', '/veiledning/b/', 40, 30, 12, 10)`,
+				),
+				env.DB.prepare(
+					`INSERT INTO page_languages VALUES
+					('/veiledning/', 'nb', 'veiledninger'), ('/veiledning/a/', 'nn', 'veiledningGuide'),
+					('/veiledning/a/steg/', 'nn', 'veiledningSteg'), ('/eksempler/a/', 'nb', 'eksempel')`,
+				),
+			]);
+		});
+
+		const PERIOD = 'from=2026-11-01&to=2026-11-04';
+
+		it('counts the pages marked as nynorsk, and everything else as bokmål', async () => {
+			const nn = await (await authed(`/api/pages?${PERIOD}&malform=nn`)).json<{ total: number; rows: { path: string; language: string }[] }>();
+			expect(nn.rows.map((r) => [r.path, r.language])).toEqual([
+				['/veiledning/a/', 'nn'],
+				['/veiledning/a/steg/', 'nn'],
+			]);
+			const nb = await (await authed(`/api/pages?${PERIOD}&malform=nb`)).json<{ total: number; rows: { path: string; language: string }[] }>();
+			expect(nb.rows.map((r) => r.path)).toEqual(['/', '/artikler/', '/veiledning/b/', '/veiledning/', '/eksempler/a/']);
+			expect(new Set(nb.rows.map((r) => r.language))).toEqual(new Set(['nb']));
+			const all = await (await authed(`/api/pages?${PERIOD}`)).json<{ total: number }>();
+			expect(all.total).toBe(nn.total + nb.total);
+		});
+
+		it('filters the numbers per day, for the site, a section and a page', async () => {
+			const site = await (await authed(`/api/daily?${PERIOD}&malform=nn`)).json<{ rows: { date: string; human_views: number }[] }>();
+			expect(site.rows.map((r) => [r.date, r.human_views])).toEqual([
+				['2026-11-01', 0],
+				['2026-11-02', 18],
+				['2026-11-04', 2],
+			]);
+			const section = await (await authed(`/api/daily?${PERIOD}&malform=nb&section=%2Fveiledning%2F`)).json<{ rows: { human_views: number }[] }>();
+			expect(section.rows.map((r) => r.human_views)).toEqual([0, 20, 0]);
+			const page = await (await authed(`/api/daily?${PERIOD}&malform=nb&path=%2Fveiledning%2Fa%2F`)).json<{ rows: { human_views: number }[] }>();
+			expect(page.rows.map((r) => r.human_views)).toEqual([0, 0, 0]);
+		});
+
+		it('gives a subsection the målform its pages share, and none when they differ', async () => {
+			await env.DB.prepare(`INSERT INTO page_views VALUES ('2026-11-02', '/veiledning/b/steg/', 1, 1, 1, 1)`).run();
+			await env.DB.prepare(`INSERT INTO page_languages VALUES ('/veiledning/b/steg/', 'nn', 'veiledningSteg')`).run();
+			const body = await (await authed(`/api/sections?${PERIOD}&prefix=%2Fveiledning%2F`)).json<{ rows: { path: string; language: string | null }[] }>();
+			expect(body.rows.map((r) => [r.path, r.language])).toEqual([
+				['/veiledning/a/', 'nn'],
+				['/veiledning/b/', null],
+				['/veiledning/', 'nb'],
+			]);
+			const nn = await (await authed(`/api/sections?${PERIOD}&prefix=%2Fveiledning%2F&malform=nn`)).json<{ rows: { path: string; pages: number }[] }>();
+			expect(nn.rows.map((r) => [r.path, r.pages])).toEqual([
+				['/veiledning/a/', 2],
+				['/veiledning/b/', 1],
+			]);
+			const csv = await (await authed(`/api/sections?${PERIOD}&prefix=%2Fveiledning%2F&format=csv`)).text();
+			expect(csv.split('\r\n')[2]).toBe('/veiledning/b/;seksjon;2;blandet;13;11;41;31');
+		});
+
+		it('tells whether a section has parts in the målform', async () => {
+			const parts = async (malform: string) =>
+				(await (await authed(`/api/has-parts?${PERIOD}&prefix=%2Fveiledning%2Fa%2F&malform=${malform}`)).json<{ hasParts: boolean }>()).hasParts;
+			expect(await parts('nn')).toBe(true);
+			expect(await parts('nb')).toBe(false);
+		});
+
+		it('sums the page views on nynorsk against the whole site', async () => {
+			expect(await (await authed(`/api/malform?${PERIOD}`)).json()).toEqual({
+				from: '2026-11-01',
+				to: '2026-11-04',
+				days: 3,
+				views: 419,
+				human_views: 242,
+				nynorsk_views: 24,
+				nynorsk_human_views: 20,
+			});
+			expect(await (await authed('/api/malform?from=2026-11-03&to=2026-11-03')).json()).toMatchObject({ days: 0, views: 0, nynorsk_views: 0 });
+		});
+
+		it('names the målform in the CSV, and in its file name', async () => {
+			const response = await authed(`/api/pages?${PERIOD}&malform=nn&format=csv`);
+			expect(response.headers.get('Content-Disposition')).toBe('attachment; filename="sider_2026-11-01_2026-11-04_nynorsk.csv"');
+			const lines = (await response.text()).split('\r\n');
+			expect(lines[0]).toBe('Side;Målform;Sidevisninger uten roboter;Besøk uten roboter;Sidevisninger alle;Besøk alle');
+			expect(lines[1]).toBe('/veiledning/a/;nynorsk;18;14;20;15');
+		});
+
+		it('rejects a målform it does not know', async () => {
+			for (const path of ['/api/daily', '/api/pages', '/api/sections', '/api/has-parts']) {
+				expect((await authed(`${path}?${PERIOD}&malform=en`)).status).toBe(400);
+			}
 		});
 	});
 
@@ -345,8 +444,8 @@ describe('api', () => {
 	it('quotes CSV cells that would break the columns or be read as formulas', async () => {
 		await env.DB.prepare(`INSERT INTO page_views VALUES ('2026-11-02', '/a;b"c', 1, 1, 1, 1), ('2026-11-02', '=HYPERLINK("x")', 1, 1, 1, 1)`).run();
 		const text = await (await authed('/api/pages?from=2026-11-02&to=2026-11-02&format=csv')).text();
-		expect(text).toContain('"/a;b""c";1;1;1;1');
-		expect(text).toContain(`"'=HYPERLINK(""x"")";1;1;1;1`);
+		expect(text).toContain('"/a;b""c";bokmål;1;1;1;1');
+		expect(text).toContain(`"'=HYPERLINK(""x"")";bokmål;1;1;1;1`);
 	});
 
 	it('rejects periods that are not valid dates', async () => {

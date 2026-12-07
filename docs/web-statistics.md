@@ -6,7 +6,7 @@ The page lives in the altinn.no zone, not under ki.norge.no. norge.no is a parti
 
 Ported from `stats-infoportal` in [Altinn/info.altinn.no](https://github.com/Altinn/info.altinn.no) (#996 and #1007 there), with the same look, features and definitions. What differs:
 
-- **One language.** ki.norge.no has no nynorsk or English versions, so the language filter and the CMS sync that linked a page's language versions are left out.
+- **Målform instead of language versions.** ki.norge.no has one address per page and no English, so pages are not linked across languages. Instead each page's "Siden er på nynorsk" flag is read from the CMS, and the page can be filtered on bokmål or nynorsk. See [Målform](#målform).
 - **No redirect lookups.** The CMS has no redirect endpoint. A page that moves stands under both addresses, each for the time it had it.
 - **Traffic sources** are grouped for the audience of ki.norge.no: search engines, AI assistants (with Microsoft 365 Copilot), public sector (regjeringen.no, digdir.no, nav.no, every `*.kommune.no` and others), social media (LinkedIn, Facebook, X and others), direct and others. The lists are in `apps/stats-kinorgeportal/src/referrers.ts`.
 - **The ki.norge.no theme and fonts.** The build copies `design-tokens-build/theme.css` and the frontend's fonts, so the Content Security Policy allows `'self'` only. The page is light only, like the site.
@@ -20,6 +20,7 @@ Link use from the menu and footer (`?fra=`) is a separate count, in the cache wo
 | `page_views` | day and page path | `views`, `visits`, `human_views`, `human_visits` |
 | `referrer_views` | day and referring site | `views`, `human_views` |
 | `collected_days` | day | `collected_at`, `sample_interval` |
+| `page_languages` | address the CMS has had a page at | `language` (`nb` or `nn`), `content_type` |
 | `daily_totals` (a view) | day | sums of `page_views` |
 
 - **Days** are UTC calendar days.
@@ -35,16 +36,25 @@ No cookies, nothing new is collected on the site. The numbers are aggregates of 
 
 - **Collecting.** At 30 minutes past each hour it collects the days Cloudflare still has that are not in D1, oldest first, 5 a run. A day is collected two hours after it ends, in one transaction, so a day is complete or absent. The first runs after the deploy fill in 32 days. A failing day is retried the next hour.
 - **Traffic** is read from the **norge.no** zone, filtered on the host `ki.norge.no`.
+- **Målform.** After collecting, the same run reads every page from the CMS's Delivery API (`CMS_API_URL`, the same host the frontend reads in prod), one request for the whole site. A CMS that is down does not stop the collecting; the run reports the failure and tries again the next hour.
 - **Never deleting.** The Worker only inserts.
 - **Backups.** D1 Time Travel restores the database to any minute in the last 30 days. `pnpm exec wrangler d1 export stats-kinorgeportal --remote --output stats.sql` writes a copy. Deleting the database loses everything older than 32 days for good, so only those who manage the Workers should be able to edit D1.
 
 ## The page
 
-- **Sider** (`/`): totals compared with the period before, page views and visits per day, the sections and pages one level at a time (`/artikler/`, `/eksempler/`, `/veiledning/` and so on, with the list page as the section's own page), and the most viewed pages with a search.
+- **Sider** (`/`): totals compared with the period before, page views and visits per day, the sections and pages one level at a time (`/artikler/`, `/eksempler/`, `/veiledning/` and so on, with the list page as the section's own page), and the most viewed pages with a search. A Målform filter narrows all of it to bokmål or nynorsk.
 - **Trafikkilder** (`/trafikkilder`): the share of page views from outside per category, its development per day or week, and the sites in each category.
 - **Om tallene** (`/om-tallene`): what the numbers mean.
 
 Every chart has a table, every list a CSV download that Excel with Norwegian settings opens in columns, and the filters are kept in the address.
+
+## Målform
+
+- **Source.** A page is nynorsk when its "Siden er på nynorsk" flag is set in the CMS. Everything else counts as bokmål, including addresses the CMS does not serve, such as `/ki-tiltak/`, as `<html lang>` on the site does.
+- **Addresses.** The CMS's own routes follow its content tree, not the site, so the Worker builds each address from `shared/content-routes.json` and the pages' `slug` fields, as the frontend does. A new content type with an address needs its pattern there anyway, and then the statistics follow.
+- **Current flag, whole history.** `page_languages` holds the flag as it is now. A page marked as nynorsk today counts as nynorsk for earlier days too. An address the CMS stops listing keeps its last målform.
+- **The share of page views on nynorsk** is what readers use, not the 25 percent requirement in mållova, which is about content. The CMS's Målform dashboard measures that.
+- **Trafikkilder** has no målform filter. Referrers are stored per site, not per page.
 
 ## Who gets in
 
@@ -108,6 +118,8 @@ curl "http://localhost:8787/__scheduled?cron=30+*+*+*+*"   # five days a call
 ```
 
 Open http://localhost:8787. Edits to `public/` show on reload.
+
+The CMS host in `CMS_API_URL` needs the Altinn VPN from outside Cloudflare. Without it, add `--var CMS_API_URL:https://cms-kinorgeportal-prod.digitaliseringsdirektoratet.workers.dev` to read the målform through the proxy.
 
 ## Reading the numbers directly
 

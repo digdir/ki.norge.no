@@ -53,6 +53,14 @@
 					<label class="ds-label">Til</label>
 					<input class="ds-input" type="date" id="to" />
 				</ds-field>
+				<div class="filter-group">
+					<span class="ds-label" id="malform-label">Målform</span>
+					<fieldset class="ds-toggle-group" data-color="accent" focusgroup="radiogroup" aria-labelledby="malform-label">
+						<label class="ds-button" data-variant="tertiary"><input type="radio" name="malform" value="" checked />Alle</label>
+						<label class="ds-button" data-variant="tertiary"><input type="radio" name="malform" value="nb" />Bokmål</label>
+						<label class="ds-button" data-variant="tertiary"><input type="radio" name="malform" value="nn" />Nynorsk</label>
+					</fieldset>
+				</div>
 				<ds-field class="ds-field bots" data-color="accent">
 					<input class="ds-input" type="checkbox" role="switch" id="bots" />
 					<label class="ds-label" data-weight="regular">Tell med roboter</label>

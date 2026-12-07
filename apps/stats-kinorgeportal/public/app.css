@@ -255,6 +255,14 @@ main:focus {
 	margin-left: var(--ds-size-2);
 	vertical-align: middle;
 }
+.ds-tag.lang-tag {
+	margin-left: var(--ds-size-2);
+	vertical-align: middle;
+	/* Keeps a tagged row as tall as the others. */
+	min-height: 0;
+	line-height: var(--ds-line-height-sm);
+	padding-block: 0;
+}
 
 /* ---------- charts ---------- */
 

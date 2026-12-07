@@ -1,6 +1,7 @@
 import { checkAccess } from './access';
 import { addDays, fetchDay } from './analytics';
 import { handleApi } from './api';
+import { syncLanguages } from './cms';
 import { collectedDays, saveDay } from './store';
 
 // How long Cloudflare keeps httpRequestsAdaptiveGroups for the zone (its notOlderThan setting).
@@ -75,9 +76,18 @@ export async function run(env: Env, now: Date): Promise<void> {
 		}
 	}
 
+	// Every hour, since it is one small request and an editor's change then shows within the hour. A CMS that is down
+	// is no reason to stop collecting, so it runs last and its failure is reported with the rest.
+	try {
+		const result = await syncLanguages(env.DB, env.CMS_API_URL);
+		console.log(`Synced ${result.pages} pages from the CMS, ${result.nynorsk} on nynorsk: ${result.changed} changed`);
+	} catch (error) {
+		errors.push(new Error('Could not sync the målform from the CMS', { cause: error }));
+	}
+
 	if (errors.length > 0) {
 		for (const error of errors) console.error(error);
-		throw new AggregateError(errors, `${errors.length} day(s) failed`);
+		throw new AggregateError(errors, `${errors.length} step(s) failed`);
 	}
 }
 

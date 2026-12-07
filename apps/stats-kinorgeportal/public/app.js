@@ -14,6 +14,7 @@ import {
 	longDayFormat,
 	numberFormat,
 	percentFormat,
+	pointsFormat,
 	readPeriod,
 	replaceUrl,
 	setError,
@@ -24,15 +25,17 @@ import {
 const PAGE_LIMIT = 100;
 const ROOT = '/';
 const SECTION_LIMIT = 50;
+// '' is both målformer together.
+const LANGUAGE_NAMES = { '': '', nb: ' på bokmål', nn: ' på nynorsk' };
 
-const state = { coverage: null, from: '', to: '', bots: false, search: '', limit: PAGE_LIMIT, page: null, section: '/', allSections: false };
+const state = { coverage: null, from: '', to: '', bots: false, malform: '', search: '', limit: PAGE_LIMIT, page: null, section: '/', allSections: false };
 // The whole page, the explorer and the pages list each count their requests, so an answer that arrives after a newer
 // request for the same part is dropped instead of drawn over it.
 let loadToken = 0;
 let explorerToken = 0;
 let pagesToken = 0;
-// The site's numbers per day and the pages list keep the period they were asked for, so the list's shares
-// are only drawn against the site total of the same period.
+// The site's numbers per day and the pages list keep the period and målform they were asked for, so the list's shares
+// are only drawn against the site total of the same selection.
 let lastDaily = null;
 let lastPages = null;
 let lastExplorer = null;
@@ -41,12 +44,18 @@ let lastExplorer = null;
 
 const views = (row) => (state.bots ? row.views : row.human_views);
 const visits = (row) => (state.bots ? row.visits : row.human_visits);
+const nynorskViews = (totals) => (state.bots ? totals.nynorsk_views : totals.nynorsk_human_views);
+// Leaves the målform out of the request when it is both, so the API answers for the whole site.
+const withMalform = (params, malform = state.malform) => (malform ? { ...params, malform } : params);
 
 // ---------- filters ----------
 
 function readUrl() {
 	const params = new URLSearchParams(location.search);
 	readPeriod(params);
+	const malform = params.get('malform');
+	state.malform = malform === 'nb' || malform === 'nn' ? malform : '';
+	document.querySelector(`input[name="malform"][value="${state.malform}"]`).checked = true;
 	const page = params.get('side');
 	const section = params.get('seksjon');
 	state.page = page?.startsWith('/') ? page : null;
@@ -58,6 +67,7 @@ function readUrl() {
 function urlParams(section = state.section, page = state.page) {
 	const params = new URLSearchParams();
 	writePeriod(params, state);
+	if (state.malform) params.set('malform', state.malform);
 	if (state.search) params.set('sok', state.search);
 	if (page) params.set('side', page);
 	else if (section !== ROOT) params.set('seksjon', section);
@@ -111,16 +121,20 @@ async function loadAll() {
 	const period = { from: state.from, to: state.to };
 	const length = daysBetween(state.from, state.to);
 	const previous = { from: addDays(state.from, -length), to: addDays(state.from, -1) };
+	const hasPrevious = previous.from >= state.coverage.first;
+	const malform = state.malform;
 	try {
-		const [daily, prev, pages, explorer] = await Promise.all([
-			getJson('/api/daily', period),
-			previous.from >= state.coverage.first ? getJson('/api/daily', previous) : null,
+		const [daily, prev, totals, prevTotals, pages, explorer] = await Promise.all([
+			getJson('/api/daily', withMalform(period, malform)),
+			hasPrevious ? getJson('/api/daily', withMalform(previous, malform)) : null,
+			getJson('/api/malform', period),
+			hasPrevious ? getJson('/api/malform', previous) : null,
 			pagesData(),
 			explorerData(currentView()),
 		]);
 		if (token !== loadToken) return;
-		renderTiles(daily.rows, prev && prev.rows.length === length ? prev.rows : null, length);
-		renderDaily(daily);
+		renderTiles(daily.rows, prev && prev.rows.length === length ? prev.rows : null, length, totals, prevTotals?.days === length ? prevTotals : null);
+		renderDaily({ ...daily, malform });
 		// A newer search may have drawn the list before this period's site total was here to share it out by.
 		if (pagesAt === pagesToken) renderPages(pages);
 		else if (lastPages) renderPages(lastPages);
@@ -139,14 +153,15 @@ async function loadAll() {
 }
 
 function pageParams(extra = {}) {
-	return { from: state.from, to: state.to, q: state.search, sort: state.bots ? 'all' : 'human', limit: state.limit, ...extra };
+	return withMalform({ from: state.from, to: state.to, q: state.search, sort: state.bots ? 'all' : 'human', limit: state.limit, ...extra });
 }
 
 async function pagesData() {
-	return getJson('/api/pages', pageParams());
+	const malform = state.malform;
+	return { ...(await getJson('/api/pages', pageParams())), malform };
 }
 
-const samePeriod = (a, b) => a.from === b.from && a.to === b.to;
+const samePeriod = (a, b) => a.from === b.from && a.to === b.to && a.malform === b.malform;
 
 async function loadPages(failure) {
 	const token = ++pagesToken;
@@ -171,6 +186,7 @@ const currentView = () => ({
 	from: state.from,
 	to: state.to,
 	bots: state.bots,
+	malform: state.malform,
 	page: state.page,
 	section: state.section,
 });
@@ -178,17 +194,17 @@ const currentView = () => ({
 // The answer keeps the view it was asked for, so drawing it again later, as on a resize, cannot mix it with a newer
 // choice of page or section.
 async function explorerData(view) {
-	const { from, to, bots, page, section } = view;
+	const { from, to, bots, malform, page, section } = view;
 	if (page) {
 		const [daily, parts] = await Promise.all([
-			getJson('/api/daily', { from, to, path: page }),
-			page.endsWith('/') ? getJson('/api/has-parts', { from, to, prefix: page }) : null,
+			getJson('/api/daily', withMalform({ from, to, path: page }, malform)),
+			page.endsWith('/') ? getJson('/api/has-parts', withMalform({ from, to, prefix: page }, malform)) : null,
 		]);
 		return { view, daily: daily.rows, list: null, hasParts: Boolean(parts?.hasParts) };
 	}
 	const [list, daily] = await Promise.all([
-		getJson('/api/sections', { from, to, prefix: section, sort: bots ? 'all' : 'human' }),
-		section === ROOT ? null : getJson('/api/daily', { from, to, section }),
+		getJson('/api/sections', withMalform({ from, to, prefix: section, sort: bots ? 'all' : 'human' }, malform)),
+		section === ROOT ? null : getJson('/api/daily', withMalform({ from, to, section }, malform)),
 	]);
 	return { view, daily: daily?.rows ?? null, list: list.rows, hasParts: false };
 }
@@ -218,7 +234,7 @@ const openSection = (prefix) => select(prefix, null);
 const pageLink = (content, path, title) => viewLink(content, parentSection(path), path, title);
 
 function setDownloads() {
-	const params = (extra = {}) => new URLSearchParams({ from: state.from, to: state.to, format: 'csv', ...extra });
+	const params = (extra = {}) => new URLSearchParams(withMalform({ from: state.from, to: state.to, format: 'csv', ...extra }));
 	$('daily-csv').href = `/api/daily?${params()}`;
 	$('pages-csv').href = `/api/pages?${params({ q: state.search, sort: state.bots ? 'all' : 'human' })}`;
 	$('explorer-csv').href = state.page
@@ -229,7 +245,12 @@ function setDownloads() {
 
 // ---------- tiles ----------
 
-function renderTiles(rows, previousRows, length) {
+// The share is of the whole site whatever målform is chosen, so it reads the same under each choice.
+function nynorskShare(totals) {
+	return views(totals) ? nynorskViews(totals) / views(totals) : null;
+}
+
+function renderTiles(rows, previousRows, length, totals, previousTotals) {
 	const sum = (list, f) => list.reduce((total, row) => total + f(row), 0);
 	const collected = rows.length;
 	const tiles = [
@@ -240,17 +261,31 @@ function renderTiles(rows, previousRows, length) {
 			value: collected ? Math.round(sum(rows, views) / collected) : 0,
 			previous: previousRows && Math.round(sum(previousRows, views) / previousRows.length),
 		},
+		{
+			label: 'Andel sidevisninger på nynorsk',
+			share: nynorskShare(totals),
+			previousShare: previousTotals && nynorskShare(previousTotals),
+		},
 	];
 	const container = $('tiles');
 	container.replaceChildren(
 		...tiles.map((t) => {
 			const tile = el('div', 'ds-card tile');
 			tile.dataset.color = 'neutral';
-			tile.append(el('p', 'tile-label', t.label), el('p', 'tile-value', numberFormat.format(t.value)));
+			const isShare = 'share' in t;
+			const value = isShare ? (t.share === null ? '–' : percentFormat.format(t.share)) : numberFormat.format(t.value);
+			tile.append(el('p', 'tile-label', t.label), el('p', 'tile-value', value));
 			let delta = '';
 			let direction = '';
 			if (collected < length) delta = `${collected} av ${length} dager har tall`;
-			else if (t.previous) {
+			else if (isShare) {
+				if (t.share === null || t.previousShare === null || t.previousShare === undefined) delta = 'Ingen tall for perioden før å sammenligne med';
+				else {
+					const points = (t.share - t.previousShare) * 100;
+					direction = points >= 0 ? 'up' : 'down';
+					delta = `${points >= 0 ? '+' : '−'}${pointsFormat.format(Math.abs(points))} prosentpoeng mot de ${length} dagene før`;
+				}
+			} else if (t.previous) {
 				const change = (t.value - t.previous) / t.previous;
 				direction = change >= 0 ? 'up' : 'down';
 				delta = `${change >= 0 ? '+' : '−'}${percentFormat.format(Math.abs(change))} mot de ${length} dagene før`;
@@ -314,6 +349,7 @@ function renderPages(pages) {
 			const tr = document.createElement('tr');
 			const pathCell = el('td', 'path');
 			pathCell.append(pageLink(breakablePath(r.path), r.path, 'Vis utviklingen for denne siden'));
+			if (r.language === 'nn' && !pages.malform) pathCell.append(nynorskTag());
 			tr.append(
 				el('td', 'rank num', String(i + 1)),
 				pathCell,
@@ -337,7 +373,7 @@ function renderExplorer(data) {
 	// The trail names what the chart below shows; every step above it opens that section.
 	const parts = current.slice(root.length).split('/').filter(Boolean);
 	const steps = [
-		{ name: 'ki.norge.no', section: root },
+		{ name: `ki.norge.no${LANGUAGE_NAMES[view.malform]}`, section: root },
 		...parts.map((p, i) => ({ name: p, section: `${root}${parts.slice(0, i + 1).join('/')}/` })),
 	];
 	if (page === root) steps.push({ name: 'Forsiden' });
@@ -381,7 +417,7 @@ function renderExplorer(data) {
 		$('explorer-summary').textContent =
 			list.length === 0
 				? 'Ingen sider i denne seksjonen har tall i perioden.'
-				: `${current === root ? 'Hele nettstedet' : current} har ${numberFormat.format(sum(list, views))} sidevisninger og ${numberFormat.format(sum(list, visits))} besøk, fordelt på ${numberFormat.format(pageCount)} ${pageCount === 1 ? 'side' : 'sider'}.`;
+				: `${current === root ? `Hele nettstedet${LANGUAGE_NAMES[view.malform]}` : current} har ${numberFormat.format(sum(list, views))} sidevisninger og ${numberFormat.format(sum(list, visits))} besøk, fordelt på ${numberFormat.format(pageCount)} ${pageCount === 1 ? 'side' : 'sider'}.`;
 	}
 
 	const table = $('sections-table');
@@ -406,6 +442,7 @@ function renderExplorer(data) {
 				const name = r.path === current ? (current === root ? 'Forsiden' : 'Seksjonens egen side') : breakablePath(r.path.slice(current.length) || r.path);
 				nameCell.append(pageLink(name, r.path, `Vis utviklingen for ${r.path}`));
 			}
+			if (r.language === 'nn' && !view.malform) nameCell.append(nynorskTag());
 			tr.append(
 				nameCell,
 				labelled(el('td', 'num', numberFormat.format(views(r))), 'Sidevisninger'),
@@ -420,6 +457,21 @@ function renderExplorer(data) {
 	more.textContent = `Vis alle ${numberFormat.format(list.length)}`;
 }
 
+function nynorskTag() {
+	const tag = el('span', 'ds-tag lang-tag', 'Nynorsk');
+	tag.dataset.color = 'neutral';
+	tag.dataset.size = 'sm';
+	return tag;
+}
+
+// The section or page that is open stays open, with only the chosen målform counted.
+function setMalform(malform) {
+	state.malform = malform;
+	state.limit = PAGE_LIMIT;
+	state.allSections = false;
+	loadAll();
+}
+
 // ---------- start ----------
 
 async function start() {
@@ -430,6 +482,9 @@ async function start() {
 	});
 	if (!started) return;
 
+	for (const radio of document.querySelectorAll('input[name="malform"]')) {
+		radio.addEventListener('change', () => setMalform(radio.value));
+	}
 	let searchTimer;
 	$('search').addEventListener('input', () => {
 		clearTimeout(searchTimer);

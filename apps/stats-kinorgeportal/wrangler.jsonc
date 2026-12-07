@@ -24,6 +24,8 @@
 		// The norge.no zone, where Cloudflare logs the traffic to ki.norge.no. Not a secret.
 		"ANALYTICS_ZONE_ID": "8d9b08f86eb7b9322d51e406784567d8",
 		"ANALYTICS_HOST": "ki.norge.no",
+		// Where the hourly run reads each page's målform from the Delivery API, as the frontend in prod does.
+		"CMS_API_URL": "https://kinorgeportal.prod.dis-core.altinn.cloud",
 		// From the Access application for statistikk-kinorge.altinn.no. If either is empty, the page answers 503 to everyone.
 		"ACCESS_TEAM_DOMAIN": "https://shiny-mouse-1e5c.cloudflareaccess.com",
 		"ACCESS_AUD": "4cdd9cf0e09eb854bc08f8acf10f074c3567758e7cf3e54961507538e1eacd98",

@@ -1,5 +1,6 @@
 import { applyD1Migrations, env } from 'cloudflare:test';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { sitePages } from '../src/cms';
 import { collectableDays, run } from '../src/index';
 import { pagePath } from '../src/store';
 
@@ -14,6 +15,26 @@ type Answer = (q: Query) => Group[] | Response;
 
 let answer: Answer;
 const queries: Query[] = [];
+
+type CmsItem = { id: string; contentType: string; route: { path: string }; properties: { slug?: string; erNynorsk?: boolean } };
+const item = (contentType: string, route: string, properties: CmsItem['properties'] = {}): CmsItem => ({
+	id: route,
+	contentType,
+	route: { path: route },
+	properties,
+});
+// A guide with a step on nynorsk, and an article whose place in the CMS's tree is not its address on the site.
+const SITE: CmsItem[] = [
+	item('forside', '/'),
+	item('globaleInnstillinger', '/globale-innstillinger/'),
+	item('artikler', '/artikler/'),
+	item('artikkel', '/en-artikkel/', { slug: 'ny-artikkel', erNynorsk: false }),
+	item('veiledningGuide', '/kom-i-gang/', { slug: 'kom-i-gang' }),
+	item('veiledningSteg', '/kom-i-gang/steg-ein/', { slug: 'steg-1', erNynorsk: true }),
+	item('stegartikkel', '/kom-i-gang/steg-ein/meir/', { slug: 'meir', erNynorsk: true }),
+];
+let cms: () => CmsItem[] | Response;
+const cmsRequests: URL[] = [];
 
 function page(path: string, count: number, visits = count): Group {
 	return { count, sum: { visits }, dimensions: { clientRequestPath: path } };
@@ -37,10 +58,20 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-	await env.DB.batch(['page_views', 'referrer_views', 'collected_days'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+	await env.DB.batch(['page_views', 'referrer_views', 'collected_days', 'page_languages'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
 	queries.length = 0;
+	cmsRequests.length = 0;
 	answer = typicalDay;
-	vi.spyOn(globalThis, 'fetch').mockImplementation(async (_input, init) => {
+	cms = () => SITE;
+	vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+		const url = new URL(input instanceof Request ? input.url : String(input));
+		if (url.pathname.startsWith('/umbraco/delivery/')) {
+			cmsRequests.push(url);
+			const items = cms();
+			if (items instanceof Response) return items;
+			const skip = Number(url.searchParams.get('skip'));
+			return Response.json({ total: items.length, items: items.slice(skip, skip + Number(url.searchParams.get('take'))) });
+		}
 		const body = JSON.parse(String(init?.body));
 		const filter = body.variables.filter as Record<string, unknown>;
 		const q: Query = {
@@ -170,7 +201,7 @@ describe('run', () => {
 	it('keeps the other days when one fails, reports the failure, and retries the day next run', async () => {
 		answer = (q) => (q.date === '2026-10-31' ? new Response('upstream error', { status: 502 }) : typicalDay(q));
 
-		await expect(run(env, NOW)).rejects.toThrow('1 day(s) failed');
+		await expect(run(env, NOW)).rejects.toThrow('1 step(s) failed');
 		const days = (await storedDays()).map((d) => d.date);
 		expect(days).toEqual(['2026-10-30', '2026-11-01', '2026-11-02', '2026-11-03']);
 		const partial = await env.DB.prepare("SELECT COUNT(*) AS n FROM page_views WHERE date = '2026-10-31'").first('n');
@@ -183,7 +214,7 @@ describe('run', () => {
 
 	it('fails on errors the GraphQL API reports in its body', async () => {
 		answer = () => Response.json({ data: null, errors: [{ message: 'not authorized for that zone' }] });
-		await expect(run(env, NOW)).rejects.toThrow('5 day(s) failed');
+		await expect(run(env, NOW)).rejects.toThrow('5 step(s) failed');
 		expect(await storedDays()).toHaveLength(0);
 	});
 
@@ -200,5 +231,68 @@ describe('run', () => {
 		expect(pageQueries.map((q) => q.filter.clientRequestPath_gt)).toEqual([undefined, '/p/09999/']);
 		const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM page_views WHERE date = '2026-10-30'").first('n');
 		expect(n).toBe(10001);
+	});
+});
+
+describe('målform', () => {
+	async function stored() {
+		const { results } = await env.DB.prepare('SELECT path, language, content_type FROM page_languages ORDER BY path').all();
+		return results.map((r) => [r.path, r.language, r.content_type]);
+	}
+
+	it('reads the målform of each page from the CMS, by its address on the site', async () => {
+		await run(env, NOW);
+		expect(await stored()).toEqual([
+			['/', 'nb', 'forside'],
+			['/artikler/', 'nb', 'artikler'],
+			['/artikler/ny-artikkel/', 'nb', 'artikkel'],
+			['/veiledning/kom-i-gang/', 'nb', 'veiledningGuide'],
+			['/veiledning/kom-i-gang/steg-1/', 'nn', 'veiledningSteg'],
+			['/veiledning/kom-i-gang/steg-1/meir/', 'nn', 'stegartikkel'],
+		]);
+		expect(cmsRequests[0].searchParams.get('fields')).toBe('properties[slug,erNynorsk]');
+	});
+
+	it('follows a change of målform, and keeps an address the CMS no longer lists', async () => {
+		await run(env, NOW);
+		cms = () => [...SITE.slice(0, 4).map((i) => (i.contentType === 'artikkel' ? { ...i, properties: { ...i.properties, erNynorsk: true } } : i))];
+		await run(env, NOW);
+		const rows = await stored();
+		expect(rows).toContainEqual(['/artikler/ny-artikkel/', 'nn', 'artikkel']);
+		expect(rows).toContainEqual(['/veiledning/kom-i-gang/steg-1/', 'nn', 'veiledningSteg']);
+	});
+
+	it('reads every page of a long list', async () => {
+		const many = Array.from({ length: 1200 }, (_, i) => item('artikkel', `/a${i}/`, { slug: `a${i}` }));
+		cms = () => many;
+		await run(env, NOW);
+		expect(cmsRequests.map((u) => u.searchParams.get('skip'))).toEqual(['0', '500', '1000']);
+		expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM page_languages').first('n')).toBe(1200);
+	});
+
+	it('collects the days even when the CMS is down, and reports it', async () => {
+		cms = () => new Response('bad gateway', { status: 502 });
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		await expect(run(env, NOW)).rejects.toThrow('1 step(s) failed');
+		expect(await storedDays()).toHaveLength(5);
+		expect(await stored()).toEqual([]);
+	});
+
+	it('keeps what it has when the CMS lists no pages', async () => {
+		await run(env, NOW);
+		cms = () => [];
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		await expect(run(env, NOW)).rejects.toThrow('1 step(s) failed');
+		expect(await stored()).toHaveLength(6);
+	});
+
+	it('leaves out pages without an address on the site', () => {
+		const pages = sitePages([
+			item('artikkel', '/uten-slug/'),
+			item('veiledningSteg', '/foreldrelos/', { slug: 'steg' }),
+			item('globaleInnstillinger', '/innstillinger/', { slug: 'x' }),
+			item('side', '/personvern/', { slug: 'personvern' }),
+		]);
+		expect(pages).toEqual([{ path: '/personvern/', language: 'nb', contentType: 'side' }]);
 	});
 });

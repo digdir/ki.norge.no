@@ -3,6 +3,7 @@
 export const numberFormat = new Intl.NumberFormat('nb-NO');
 export const compactFormat = new Intl.NumberFormat('nb-NO', { notation: 'compact', maximumFractionDigits: 1 });
 export const percentFormat = new Intl.NumberFormat('nb-NO', { style: 'percent', maximumFractionDigits: 1 });
+export const pointsFormat = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 1 });
 export const dayFormat = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 export const longDayFormat = new Intl.DateTimeFormat('nb-NO', {
 	weekday: 'short',
