@@ -178,6 +178,9 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 
   & .ds-tag {
     --dsc-tag-border-radius: var(--ds-border-radius-full);
+    --dsc-tag-min-height: var(--ds-size-6);
+
+    font-size: var(--ds-body-xs-font-size);
   }
 }
 
@@ -623,6 +626,10 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   margin: 0;
   padding: 0;
   border: 0;
+
+  & [data-multiple]:is(.ds-search,.ds-suggestion):has(data) {
+    row-gap: var(--ds-size-2);
+  }
 }
 
 .tiltak-valg-felt {
