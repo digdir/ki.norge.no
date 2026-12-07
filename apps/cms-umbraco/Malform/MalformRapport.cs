@@ -1,5 +1,9 @@
 namespace KiNorge.Cms.Malform;
 
+/// <param name="ErNynorsk">
+/// The published value of the editor's "Siden er på nynorsk" switch, null when the content type
+/// does not have it. Shown next to the classified målform, but never counted in the requirement.
+/// </param>
 public sealed record MalformSide(
     string Id,
     string Navn,
@@ -9,7 +13,8 @@ public sealed record MalformSide(
     string Malform,
     int NynorskTreff,
     int BokmalTreff,
-    double Andel);
+    double Andel,
+    bool? ErNynorsk);
 
 /// <param name="TegnTotalt">
 /// The sum over classified pages. Pages with målform "ukjent" are kept out of both

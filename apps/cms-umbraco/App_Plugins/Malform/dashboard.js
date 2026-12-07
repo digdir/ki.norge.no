@@ -7,6 +7,9 @@ const prosent = (n) => (n * 100).toLocaleString('nb-NO', { minimumFractionDigits
 
 const ETIKETT = { nn: 'Nynorsk', nb: 'Bokmål', ukjent: 'Ukjent' };
 
+// The switch and the text disagree. An unknown text has no verdict to disagree with.
+const avvik = (s) => s.erNynorsk != null && s.malform !== 'ukjent' && s.erNynorsk !== (s.malform === 'nn');
+
 // The report sends content.Key, which is the same GUID the edit view uses.
 // A plain link rather than click handling, so middle-click and "open in new tab" work.
 const redigerLenke = (id) => `/umbraco/section/content/workspace/document/edit/${id}/invariant/`;
@@ -104,6 +107,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
           <div><dt>Nynorsk</dt><dd>${tall.format(r.tegnNynorsk)} av ${tall.format(r.tegnTotalt)} tegn</dd></div>
           <div><dt>Sider</dt><dd>${r.siderNynorsk} nynorsk, ${r.siderBokmal} bokmål (${prosent(r.andelSider)} %)</dd></div>
           ${this.#ukjentLinje(r)}
+          ${this.#avvikLinje(r)}
           ${r.kravetErNadd
             ? nothing
             : html`<div><dt>Mangler</dt><dd>${tall.format(r.tegnSomMangler)} tegn må over fra bokmål til nynorsk</dd></div>`}
@@ -126,13 +130,22 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
     </div>`;
   }
 
+  #avvikLinje(r) {
+    const antall = r.sider.filter(avvik).length;
+    if (!antall) return nothing;
+    return html`<div>
+      <dt>Avvik</dt>
+      <dd>${antall} side${antall === 1 ? '' : 'r'} der «Siden er på nynorsk» ikke stemmer med teksten</dd>
+    </div>`;
+  }
+
   #sorter(kol) {
     if (this._sortKol === kol) {
       this._sortStigende = !this._sortStigende;
     } else {
       this._sortKol = kol;
       // Text reads naturally A to Å, numbers are most interesting from the top.
-      this._sortStigende = kol === 'navn' || kol === 'innholdstype' || kol === 'malform';
+      this._sortStigende = kol === 'navn' || kol === 'innholdstype' || kol === 'malform' || kol === 'erNynorsk';
     }
   }
 
@@ -153,6 +166,15 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
         if (ra !== rb) return ra === 2 || rb === 2 ? ra - rb : (ra - rb) * retning;
         if (a.malform === 'ukjent') return (a.nynorskTreff + a.bokmalTreff) - (b.nynorskTreff + b.bokmalTreff);
         return (a.andel - b.andel) * retning;
+      }
+
+      // Disagreements first, since they are what needs fixing. Types without the switch stay at the bottom.
+      if (kol === 'erNynorsk') {
+        const rang = (s) => (s.erNynorsk == null ? 3 : avvik(s) ? 0 : s.erNynorsk ? 1 : 2);
+        const ra = rang(a);
+        const rb = rang(b);
+        if (ra !== rb) return ra === 3 || rb === 3 ? ra - rb : (ra - rb) * retning;
+        return b.tegn - a.tegn;
       }
 
       const x = a[kol];
@@ -193,6 +215,16 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
     return html`<span class="svak">${prosent(s.andel)} %</span>`;
   }
 
+  #bryter(s) {
+    if (s.erNynorsk == null) return html`<span class="svak">Finnes ikke</span>`;
+    const tekst = s.erNynorsk ? 'Ja' : 'Nei';
+    if (avvik(s)) {
+      return html`<uui-tag look="primary" color="warning">${tekst}</uui-tag>
+        <span class="svak">teksten er ${s.malform === 'nn' ? 'nynorsk' : 'bokmål'}</span>`;
+    }
+    return html`<uui-tag look="secondary" color=${s.erNynorsk ? 'positive' : 'default'}>${tekst}</uui-tag>`;
+  }
+
   #tabell() {
     if (!this._rapport.sider.length) return nothing;
     return html`
@@ -204,6 +236,12 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
               Nynorsk» betyr at en fjerdedel av teksten er bokmål, og at siden bør leses gjennom.
               Sider uten nok norsk tekst til å avgjøres står som ukjent, med antall funne
               markørord.
+            </p>
+            <p class="forklaring">
+              «Merket nynorsk» er bryteren «Siden er på nynorsk» slik den er publisert. Den gir
+              siden lang="nn" på nettstedet, men teller ikke med i kravet, som måles på teksten.
+              Er bryteren og teksten uenige, er merket gult. Da er enten bryteren glemt, eller
+              teksten ikke oversatt ennå.
             </p>`
           : nothing}
         <uui-table>
@@ -211,6 +249,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
             ${this.#hode('navn', 'Side')}
             ${this.#hode('innholdstype', 'Type')}
             ${this.#hode('malform', 'Målform', true)}
+            ${this.#hode('erNynorsk', 'Merket nynorsk')}
             ${this.#hode('tegn', 'Tegn')}
           </uui-table-head>
           ${this.#sorterteSider().map(
@@ -229,6 +268,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
                   </uui-tag>
                   ${this.#blanding(s)}
                 </uui-table-cell>
+                <uui-table-cell>${this.#bryter(s)}</uui-table-cell>
                 <uui-table-cell>${tall.format(s.tegn)}</uui-table-cell>
               </uui-table-row>
             `,
