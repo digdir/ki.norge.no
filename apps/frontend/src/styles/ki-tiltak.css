@@ -95,10 +95,11 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 }
 
 .tiltak-kort {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-size-3);
-  min-height: 220px;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  align-content: start;
+  row-gap: var(--ds-size-3);
   padding: var(--ds-size-6) var(--ds-size-6) var(--ds-size-5);
   text-align: left;
   font-family: inherit;
@@ -114,6 +115,12 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 .tiltak-kort:hover {
   border-color: var(--ds-color-accent-border-default);
   border-width: 2px;
+}
+
+.tiltak-kort-topp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-size-3);
 }
 
 .tiltak-kort-tittel {
@@ -161,6 +168,7 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
 }
 
 .tiltak-kort-fot {
+  align-self: start;
   margin: 0;
   padding: 0;
   padding-block-start: var(--ds-size-4);
