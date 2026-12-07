@@ -34,7 +34,7 @@ apps/frontend/          Astro SSR, Cloudflare Workers, designsystemet-react
 apps/cms-umbraco/       Umbraco 18, .NET 10, Azure SQL (prod), SQLite (local)
 apps/cache-kinorgeportal/  Cache worker in front of ki.norge.no
 apps/cms-kinorgeportal/    Proxy worker in front of cms.ki.norge.no
-apps/stats-kinorgeportal/  Web statistics at statistikk.ki.norge.no, behind Cloudflare Access
+apps/stats-kinorgeportal/  Web statistics at statistikk-kinorge.altinn.no, behind Cloudflare Access
 ```
 
 The frontend fetches content via the Umbraco Delivery API v2. Environments, workers and operations are described in `docs/system-documentation.md`.

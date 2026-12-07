@@ -9,10 +9,11 @@
 	},
 	"upload_source_maps": true,
 	"compatibility_flags": ["nodejs_compat"],
-	// No workers.dev address: the page is only to be reached through Cloudflare Access. The hostname
-	// statistikk.ki.norge.no is attached in the dashboard, like ki.norge.no itself, since norge.no is a partial zone.
+	// No workers.dev address: the page is only to be reached through Cloudflare Access. It lives under altinn.no,
+	// a full zone in the same account, since norge.no is a partial zone; the deploy creates the DNS record.
 	"workers_dev": false,
 	"preview_urls": false,
+	"routes": [{ "pattern": "statistikk-kinorge.altinn.no", "custom_domain": true }],
 	"triggers": {
 		// Hourly, so a failed day is retried soon; a run with nothing to do only reads from D1.
 		"crons": ["30 * * * *"]
@@ -21,8 +22,8 @@
 		// The norge.no zone, where Cloudflare logs the traffic to ki.norge.no. Not a secret.
 		"ANALYTICS_ZONE_ID": "8d9b08f86eb7b9322d51e406784567d8",
 		"ANALYTICS_HOST": "ki.norge.no",
-		// From the Access application for statistikk.ki.norge.no. If either is empty, the page answers 503 to everyone.
-		"ACCESS_TEAM_DOMAIN": "",
+		// From the Access application for statistikk-kinorge.altinn.no. If either is empty, the page answers 503 to everyone.
+		"ACCESS_TEAM_DOMAIN": "https://shiny-mouse-1e5c.cloudflareaccess.com",
 		"ACCESS_AUD": "",
 		// Set to "true" in .dev.vars to skip the Access check, and then only on localhost.
 		"LOCAL_DEV": "false"

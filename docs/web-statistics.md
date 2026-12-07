@@ -1,6 +1,8 @@
-# Web statistics (statistikk.ki.norge.no)
+# Web statistics (statistikk-kinorge.altinn.no)
 
-How many page views and visits ki.norge.no has, per page and section, and where the visitors come from. A Worker, `stats-kinorgeportal`, copies each finished day of traffic from Cloudflare's analytics into a D1 database, where it stays beyond Cloudflare's 32 days, and serves a statistics page in Norwegian behind Cloudflare Access.
+How many page views and visits ki.norge.no has, per page and section, and where the visitors come from. A Worker, `stats-kinorgeportal`, copies each finished day of traffic from Cloudflare's analytics into a D1 database, where it stays beyond Cloudflare's 32 days, and serves a statistics page in Norwegian behind Cloudflare Access, at https://statistikk-kinorge.altinn.no.
+
+The page lives in the altinn.no zone, not under ki.norge.no. norge.no is a partial zone, where every new hostname is a DNS order to drift@digdir.no. altinn.no is a full zone in the same Cloudflare account, so the deploy creates the record and the certificate, as for statistikk.altinn.no. A single level under altinn.no keeps it under the zone's `*.altinn.no` certificate. The traffic is still read from the norge.no zone.
 
 Ported from `stats-infoportal` in [Altinn/info.altinn.no](https://github.com/Altinn/info.altinn.no) (#996 and #1007 there), with the same look, features and definitions. What differs:
 
@@ -74,15 +76,13 @@ Done once, by someone with access to the Digdir Cloudflare account, from `apps/s
    pnpm exec wrangler secret put CLOUDFLARE_ANALYTICS_TOKEN
    ```
    An hour or two later, Workers & Pages → `stats-kinorgeportal` → Logs should show `Collected 2026-12-03: … pages, … referrers`, and `SELECT COUNT(*) FROM collected_days` should count towards 31.
-5. **Give it an address.** norge.no is a partial zone, so this takes two steps:
-   - Order the record `statistikk.ki.norge.no CNAME statistikk.ki.norge.no.cdn.cloudflare.net` from drift@digdir.no, the same kind of record `ki.norge.no` has.
-   - Attach `statistikk.ki.norge.no` to the Worker the same way `ki.norge.no` is attached to `cache-kinorgeportal-prod` (Workers & Pages → `stats-kinorgeportal` → Settings → Domains & Routes).
+5. **The address** comes with the deploy. The custom domain `statistikk-kinorge.altinn.no` in `wrangler.jsonc` creates the DNS record and the certificate in the altinn.no zone. Until the Access application exists, the page answers 503.
 6. **Add the Access application.** Zero Trust → Access controls → Applications → Create new application → Self-hosted:
-   - Name `Statistikk ki.norge.no`, public hostname `statistikk.ki.norge.no`, path empty.
+   - Name `Statistikk ki.norge.no`, public hostname `statistikk-kinorge.altinn.no` (subdomain `statistikk-kinorge`, domain `altinn.no`), path empty.
    - Policy `Utvalgte personer`, action Allow, Include → Emails with the people who should get in.
    - Login method Microsoft Entra ID only, with instant authentication. Session 24 hours.
-   - Copy the **Application Audience (AUD) Tag** (the application → Additional settings) and the team domain `https://<team name>.cloudflareaccess.com` (Zero Trust → Settings) into `wrangler.jsonc` as `ACCESS_AUD` and `ACCESS_TEAM_DOMAIN`. Neither is a secret. Deploy again.
-7. **Check it** in a private window: https://statistikk.ki.norge.no goes to Microsoft's login and then to the page. A 403 after login means the Worker refused the token, and its log says why, such as `Refused an Access token: ERR_JWT_CLAIM_VALIDATION_FAILED (aud)`.
+   - Copy the **Application Audience (AUD) Tag** (the application → Additional settings) into `wrangler.jsonc` as `ACCESS_AUD`. `ACCESS_TEAM_DOMAIN` is the account's team domain (Zero Trust → Settings), already set, and the same as for statistikk.altinn.no. Neither is a secret. Deploy again.
+7. **Check it** in a private window: https://statistikk-kinorge.altinn.no goes to Microsoft's login and then to the page. A 403 after login means the Worker refused the token, and its log says why, such as `Refused an Access token: ERR_JWT_CLAIM_VALIDATION_FAILED (aud)`.
 
 ## Updating it
 

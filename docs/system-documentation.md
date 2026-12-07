@@ -39,7 +39,6 @@ Hostnames in use:
 | `ki.test.norge.no` | frontend tt02 |
 | `cms.ki.norge.no` | Umbraco prod |
 | `cms.ki.test.norge.no` | Umbraco tt02 |
-| `statistikk.ki.norge.no` | web statistics, behind Cloudflare Access |
 
 DNS changes on norge.no are ordered from drift@digdir.no, who also own the domain.
 
@@ -88,7 +87,7 @@ The cache is purged in two places:
 
 ### Web statistics
 
-`stats-kinorgeportal` copies each day of ki.norge.no traffic from the norge.no zone's analytics into the D1 database `stats-kinorgeportal`, and serves the statistics at `statistikk.ki.norge.no` behind Cloudflare Access. See [web-statistics.md](web-statistics.md).
+`stats-kinorgeportal` copies each day of ki.norge.no traffic from the norge.no zone's analytics into the D1 database `stats-kinorgeportal`, and serves the statistics at `statistikk-kinorge.altinn.no` behind Cloudflare Access. That hostname is in the altinn.no zone, a full zone in the same Cloudflare account, so the Worker's custom domain creates its DNS record and certificate without an order to drift@digdir.no. See [web-statistics.md](web-statistics.md).
 
 Code: `apps/stats-kinorgeportal`. Worker: `stats-kinorgeportal`, prod only.
 

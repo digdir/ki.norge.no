@@ -25,7 +25,7 @@ async function token(claims: { aud?: string; iss?: string; exp?: string } = {}) 
 async function get(path: string, options: { jwt?: string; env?: Env; host?: string; method?: string } = {}) {
 	const headers = new Headers();
 	if (options.jwt) headers.set('Cf-Access-Jwt-Assertion', options.jwt);
-	const request = new Request(`https://${options.host ?? 'statistikk.ki.norge.no'}${path}`, { headers, method: options.method ?? 'GET' });
+	const request = new Request(`https://${options.host ?? 'statistikk-kinorge.altinn.no'}${path}`, { headers, method: options.method ?? 'GET' });
 	return worker.fetch(request as Request<unknown, IncomingRequestCfProperties>, options.env ?? accessEnv());
 }
 const authed = async (path: string) => get(path, { jwt: await token() });

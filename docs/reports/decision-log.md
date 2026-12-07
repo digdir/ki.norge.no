@@ -4,7 +4,7 @@ Decisions and milestones, newest first. Each entry says what was decided, why, a
 
 ## 2026-12-04
 
-- **Web statistics for ki.norge.no, behind Cloudflare Access.** `stats-kinorgeportal` keeps daily page views and referrers from the norge.no zone's analytics in D1, beyond Cloudflare's 32 days, and shows them at statistikk.ki.norge.no to the people the Access policy lists. Ported from `stats-infoportal` in info.altinn.no with the same look and definitions, without the language merging and redirect lookups ki.norge.no has no use for, and with traffic sources grouped for the public sector audience. It reads what Cloudflare already logs, and sets no cookies. See [web-statistics.md](../web-statistics.md).
+- **Web statistics for ki.norge.no, behind Cloudflare Access.** `stats-kinorgeportal` keeps daily page views and referrers from the norge.no zone's analytics in D1, beyond Cloudflare's 32 days, and shows them at statistikk-kinorge.altinn.no to the people the Access policy lists. The page lives under altinn.no rather than ki.norge.no because norge.no is a partial zone, where a new hostname needs a DNS order and a hostname on a Worker is uncertain; altinn.no is a full zone in the same account, as for statistikk.altinn.no. Ported from `stats-infoportal` in info.altinn.no with the same look and definitions, without the language merging and redirect lookups ki.norge.no has no use for, and with traffic sources grouped for the public sector audience. It reads what Cloudflare already logs, and sets no cookies. See [web-statistics.md](../web-statistics.md).
 
 ## 2026-11-25
 

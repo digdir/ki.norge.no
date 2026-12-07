@@ -103,8 +103,7 @@ not authoritative: it misses a proxied hostname without a public certificate, an
 is a snapshot. The authoritative list is the DNS tab for the `norge.no` zone in
 the Cloudflare dashboard.
 
-Check it again if someone adds a new hostname to the zone. `statistikk.ki.norge.no` (the web
-statistics) is ours too. Its API answers `no-store` and its files come from the Worker, so a purge does no harm there. `minid.norge.no` and
+Check it again if someone adds a new hostname to the zone. `minid.norge.no` and
 `minside.norge.no` exist in the CT log. They are NXDOMAIN today, but the zone is shared with
 services where a purge per frontend deploy would not be a shrug.
 
