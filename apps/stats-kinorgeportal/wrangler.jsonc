@@ -24,7 +24,7 @@
 		"ANALYTICS_HOST": "ki.norge.no",
 		// From the Access application for statistikk-kinorge.altinn.no. If either is empty, the page answers 503 to everyone.
 		"ACCESS_TEAM_DOMAIN": "https://shiny-mouse-1e5c.cloudflareaccess.com",
-		"ACCESS_AUD": "",
+		"ACCESS_AUD": "4cdd9cf0e09eb854bc08f8acf10f074c3567758e7cf3e54961507538e1eacd98",
 		// Set to "true" in .dev.vars to skip the Access check, and then only on localhost.
 		"LOCAL_DEV": "false"
 	},
