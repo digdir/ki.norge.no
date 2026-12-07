@@ -14,6 +14,8 @@
 	"workers_dev": false,
 	"preview_urls": false,
 	"routes": [{ "pattern": "statistikk-kinorge.altinn.no", "custom_domain": true }],
+	// wrangler dev would otherwise hand the Worker the route's hostname, where LOCAL_DEV does not skip the Access check.
+	"dev": { "host": "localhost" },
 	"triggers": {
 		// Hourly, so a failed day is retried soon; a run with nothing to do only reads from D1.
 		"crons": ["30 * * * *"]
