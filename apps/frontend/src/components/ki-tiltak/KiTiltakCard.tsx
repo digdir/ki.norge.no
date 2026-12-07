@@ -35,14 +35,16 @@ export default function KiTiltakCard({ tiltak, query, onOpen }: Props) {
       onClick={() => onOpen(tiltak)}
       data-color="brand1"
     >
-      <span id={titleId} className={`tiltak-kort-tittel ${lengthClass(tiltak.navn)}`.trim()}>
-        {highlight(tiltak.navn, query)}
+      <span className="tiltak-kort-topp">
+        <span id={titleId} className={`tiltak-kort-tittel ${lengthClass(tiltak.navn)}`.trim()}>
+          {highlight(tiltak.navn, query)}
+        </span>
+        {/* All the organisations in a row, the main organisation first. Truncated with … after two lines (#806). */}
+        <span id={orgId} className="tiltak-kort-virksomhet">{highlight(virksomhetTekst(tiltak), query)}</span>
+        {showsDescription && (
+          <span id={descId} className="tiltak-kort-beskrivelse">{highlight(tiltak.beskrivelse, query)}</span>
+        )}
       </span>
-      {/* All the organisations in a row, the main organisation first. Truncated with … after two lines (#806). */}
-      <span id={orgId} className="tiltak-kort-virksomhet">{highlight(virksomhetTekst(tiltak), query)}</span>
-      {showsDescription && (
-        <span id={descId} className="tiltak-kort-beskrivelse">{highlight(tiltak.beskrivelse, query)}</span>
-      )}
       <TILTAK_EL id={topicId} className="tiltak-kort-fot" data-size="sm">
         {tiltak.fagomrade.map((fag) => (
           <Tag key={fag} data-variant="outline" asChild>
