@@ -66,9 +66,13 @@ const sekundaerHtml = gi?.cookieSekundaerTekst || '<p class="ds-paragraph">Vi la
 
   .cookie-notice__text,
   .cookie-notice__secondary {
-    margin: 0;
     max-width: 710px;
   }
+
+  .cookie-notice__text {
+    margin-block-end: var(--ds-size-2);
+  }
+
 
   .cookie-notice__secondary {
     color: var(--ds-color-text-subtle);
