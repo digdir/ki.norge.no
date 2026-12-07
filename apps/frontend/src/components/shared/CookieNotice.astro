@@ -4,8 +4,8 @@ import cookieNoticeScript from './cookie-notice.inline.js?raw';
 
 const gi = await getGlobaleInnstillinger().catch(() => null);
 const tittel = gi?.cookieTittel || 'Velg hva vi kan lagre';
-const beskrivelseHtml = gi?.cookieTekst || '<p>Kryss av for den informasjonen du godtar at vi lagrer. Det du ikke krysser av for, lagrer vi ikke. <a href="/informasjonskapslar">Du kan endre valget ditt når som helst</a>.</p>';
-const sekundaerHtml = gi?.cookieSekundaerTekst || '<p>Vi lagrer alltid informasjon som er nødvendig for at nettsiden skal fungere og være sikker. <a href="/informasjonskapslar">Se oversikt over nødvendig informasjon.</a></p>';
+const beskrivelseHtml = gi?.cookieTekst || '<p class="ds-paragraph" data-size="md">Kryss av for den informasjonen du godtar at vi lagrer. Du kan endre valget ditt når som helst nederst på siden.</p>';
+const sekundaerHtml = gi?.cookieSekundaerTekst || '<p class="ds-paragraph">Vi lagrer også informasjon som er nødvendig for at nettsiden skal fungere. <a href="/informasjonskapslar" class="ds-link">Se oversikt over nødvendig informasjon.</a></p>';
 ---
 
 <div
@@ -24,20 +24,20 @@ const sekundaerHtml = gi?.cookieSekundaerTekst || '<p>Vi lagrer alltid informasj
       <ds-field class="ds-field">
         <input id="cookie-notice-analytics" class="ds-input" type="checkbox" />
         <label>Statistikk og analyse</label>
-        <div data-field="description">Vi bruker informasjon om hvordan du bruker nettsiden til å forbedre ki.norge.no. Vi samler ikke inn opplysninger om hvem du er.</div>
+        <div data-field="description">Vi bruker informasjonen til å forbedre ki.norge.no. Vi samler ikke inn opplysninger om hvem du er.</div>
       </ds-field>
       <ds-field class="ds-field">
         <input id="cookie-notice-third-party" class="ds-input" type="checkbox" />
         <label>Video og direktesendinger</label>
-        <div data-field="description">Vi bruker leverandører som Vimeo og YouTube for å vise videoer og direktesendinger. Disse leverandørene lagrer informasjon om deg når du ser på. Du må godta dette for å se videoer på ki.norge.no.</div>
+        <div data-field="description">Vi bruker leverandører som Vimeo og YouTube. De lagrer informasjon om deg når du ser på. Du må godta dette for å se videoer på ki.norge.no.</div>
       </ds-field>
     </fieldset>
     <div class="cookie-notice__actions">
       <button id="cookie-notice-save" type="button" class="ds-button">
-        Lagre valgene mine
+        Lagre
       </button>
     </div>
-    <div class="cookie-notice__secondary" set:html={sekundaerHtml}></div>
+    <div class="cookie-notice__secondary" data-color="neutral" data-size="sm" set:html={sekundaerHtml}></div>
   </div>
 </div>
 
@@ -47,18 +47,9 @@ const sekundaerHtml = gi?.cookieSekundaerTekst || '<p>Vi lagrer alltid informasj
 
   .cookie-notice {
     background: var(--ds-color-info-surface-tinted);
-    color: var(--ds-color-accent-text-default);
-    width: 100%;
     font-family: var(--ds-font-family);
-    box-sizing: border-box;
   }
 
-  .cookie-notice[hidden] {
-    display: none;
-  }
-
-  /* Inline position and max width come from data-layout-block="content",
-     the same as the header, so the banner lines up with the page content */
   .cookie-notice__inner {
     padding-block: var(--ds-size-6);
     display: flex;
@@ -70,6 +61,7 @@ const sekundaerHtml = gi?.cookieSekundaerTekst || '<p>Vi lagrer alltid informasj
   .cookie-notice__title {
     margin: 0;
     font-family: var(--ds-font-family);
+    font-weight: 600;
   }
 
   .cookie-notice__text,
@@ -79,30 +71,16 @@ const sekundaerHtml = gi?.cookieSekundaerTekst || '<p>Vi lagrer alltid informasj
   }
 
   .cookie-notice__secondary {
-    /* Neutral, not accent: data-color="accent" would give pink subtle text */
-    color: var(--ds-color-neutral-text-subtle);
-  }
-
-  .cookie-notice__text :global(p),
-  .cookie-notice__secondary :global(p) {
-    margin: 0;
-  }
-
-  .cookie-notice__text :global(a),
-  .cookie-notice__secondary :global(a) {
-    color: inherit;
-    text-decoration: underline;
-  }
-
-  .cookie-notice__actions {
-    display: flex;
-    gap: var(--ds-size-4);
-    flex-wrap: wrap;
+    color: var(--ds-color-text-subtle);
   }
 
   .cookie-notice__fieldset {
     margin-block-end: var(--ds-size-4);
     max-width: 710px;
+
+    & label {
+      font-weight: 600;
+    }
   }
 
   .ds-button {
