@@ -21,7 +21,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
     _laster: { state: true },
     _sortKol: { state: true },
     _sortStigende: { state: true },
-    _visForklaring: { state: true },
+    _forklaring: { state: true },
   };
 
   #auth;
@@ -33,7 +33,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
     this._laster = true;
     this._sortKol = 'tegn';
     this._sortStigende = false;
-    this._visForklaring = false;
+    this._forklaring = null;
 
     this.consumeContext(UMB_AUTH_CONTEXT, (auth) => {
       if (!auth) return;
@@ -135,7 +135,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
     if (!antall) return nothing;
     return html`<div>
       <dt>Avvik</dt>
-      <dd>${antall} side${antall === 1 ? '' : 'r'} der «Siden er på nynorsk» ikke stemmer med teksten</dd>
+      <dd>${antall} side${antall === 1 ? '' : 'r'} der merket nynorsk ikke stemmer med teksten</dd>
     </div>`;
   }
 
@@ -189,7 +189,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
     });
   }
 
-  #hode(kol, tekst, hjelp) {
+  #hode(kol, tekst, hjelp, hjelpLabel) {
     const aktiv = this._sortKol === kol;
     const pil = aktiv ? (this._sortStigende ? '\u2191' : '\u2193') : '';
     return html`
@@ -199,8 +199,8 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
           ${tekst}<span class="pil">${pil}</span>
         </button>
         ${hjelp
-          ? html`<button class="hjelpeknapp" aria-expanded=${this._visForklaring}
-              aria-label="Hva betyr konsistens" @click=${() => { this._visForklaring = !this._visForklaring; }}>?</button>`
+          ? html`<button class="hjelpeknapp" aria-expanded=${this._forklaring === hjelp}
+              aria-label=${hjelpLabel} @click=${() => { this._forklaring = this._forklaring === hjelp ? null : hjelp; }}>?</button>`
           : nothing}
       </uui-table-head-cell>`;
   }
@@ -217,39 +217,41 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
 
   #bryter(s) {
     if (s.erNynorsk == null) return html`<span class="svak">Finnes ikke</span>`;
-    const tekst = s.erNynorsk ? 'Ja' : 'Nei';
-    if (avvik(s)) {
-      return html`<uui-tag look="primary" color="warning">${tekst}</uui-tag>
-        <span class="svak">teksten er ${s.malform === 'nn' ? 'nynorsk' : 'bokmål'}</span>`;
-    }
-    return html`<uui-tag look="secondary" color=${s.erNynorsk ? 'positive' : 'default'}>${tekst}</uui-tag>`;
+    return html`<uui-tag look="secondary" color=${s.erNynorsk ? 'positive' : 'default'}>
+        ${s.erNynorsk ? 'Ja' : 'Nei'}
+      </uui-tag>
+      ${avvik(s)
+        ? html`<uui-icon class="avvik" name="icon-alert" title="Stemmer ikke med teksten"
+            aria-label="Stemmer ikke med teksten" role="img"></uui-icon>`
+        : nothing}`;
   }
 
   #tabell() {
     if (!this._rapport.sider.length) return nothing;
     return html`
       <uui-box headline="Alle sider">
-        ${this._visForklaring
+        ${this._forklaring === 'malform'
           ? html`<p class="forklaring">
               De fleste sider er skrevet i én målform, og da står bare målformen. Er siden en
               blanding, vises hvor stor del av den som er i den dominerende målformen. «75 %
               Nynorsk» betyr at en fjerdedel av teksten er bokmål, og at siden bør leses gjennom.
               Sider uten nok norsk tekst til å avgjøres står som ukjent, med antall funne
               markørord.
-            </p>
-            <p class="forklaring">
-              «Merket nynorsk» er bryteren «Siden er på nynorsk» slik den er publisert. Den gir
-              siden lang="nn" på nettstedet, men teller ikke med i kravet, som måles på teksten.
-              Er bryteren og teksten uenige, er merket gult. Da er enten bryteren glemt, eller
-              teksten ikke oversatt ennå.
+            </p>`
+          : nothing}
+        ${this._forklaring === 'merket'
+          ? html`<p class="forklaring">
+              Viser om siden er merket som nynorsk i innstillingene, slik den er publisert. Merket
+              teller ikke med i kravet, som måles på teksten. Varseltegnet betyr at merket og
+              teksten ikke stemmer overens, og at en av dem bør rettes.
             </p>`
           : nothing}
         <uui-table>
           <uui-table-head>
             ${this.#hode('navn', 'Side')}
             ${this.#hode('innholdstype', 'Type')}
-            ${this.#hode('malform', 'Målform', true)}
-            ${this.#hode('erNynorsk', 'Merket nynorsk')}
+            ${this.#hode('malform', 'Målform', 'malform', 'Hva betyr målform')}
+            ${this.#hode('erNynorsk', 'Merket nynorsk', 'merket', 'Hva betyr merket nynorsk')}
             ${this.#hode('tegn', 'Tegn')}
           </uui-table-head>
           ${this.#sorterteSider().map(
@@ -353,6 +355,9 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
       color: var(--uui-color-text-alt);
       margin-top: 0;
     }
+    uui-table-head-cell {
+      white-space: nowrap;
+    }
     .sorter {
       background: none;
       border: 0;
@@ -404,8 +409,14 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
       color: var(--uui-color-text-alt);
       font-size: var(--uui-type-small-size);
     }
+    .avvik {
+      color: var(--uui-color-warning-standalone);
+      vertical-align: middle;
+      margin-left: var(--uui-size-space-2);
+    }
     .svak {
       color: var(--uui-color-text-alt);
+      white-space: nowrap;
     }
     .sidelenke {
       display: block;

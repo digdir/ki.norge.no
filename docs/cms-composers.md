@@ -216,7 +216,7 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 
 `Malform/`
 
-**Does.** Registers the report behind the "Målform" dashboard in Content, which shows how much of the published content is Nynorsk. The dashboard is in `App_Plugins/Malform/` and fetches the report from `/umbraco/management/api/v1/malform`. Each page also shows the published value of the editor's "Siden er på nynorsk" switch, marked when it disagrees with the text. The switch is only shown, the requirement is measured on the text alone.
+**Does.** Registers the report behind the "Målform" dashboard in Content, which shows how much of the published content is Nynorsk. The dashboard is in `App_Plugins/Malform/` and fetches the report from `/umbraco/management/api/v1/malform`. Each page also shows the published value of the editor's "Siden er på nynorsk" switch, with a warning icon when it disagrees with the text. The switch is only shown, the requirement is measured on the text alone.
 
 **In production.** Yes, for everyone with access to the Content section.
 
