@@ -5,7 +5,7 @@ import cookieNoticeScript from './cookie-notice.inline.js?raw';
 const gi = await getGlobaleInnstillinger().catch(() => null);
 const tittel = gi?.cookieTittel || 'Velg hva vi kan lagre';
 const beskrivelseHtml = gi?.cookieTekst || '<p class="ds-paragraph" data-size="md">Kryss av for den informasjonen du godtar at vi lagrer. Du kan endre valget ditt når som helst nederst på siden.</p>';
-const sekundaerHtml = gi?.cookieSekundaerTekst || '<p class="ds-paragraph">Vi lagrer også informasjon som er nødvendig for at nettsiden skal fungere. <a href="/informasjonskapslar" class="ds-link">Se oversikt over nødvendig informasjon.</a>.</p>';
+const sekundaerHtml = gi?.cookieSekundaerTekst || '<p class="ds-paragraph">Vi lagrer også informasjon som er nødvendig for at nettsiden skal fungere. <a href="/informasjonskapslar" class="ds-link">Se oversikt over nødvendig informasjon</a>.</p>';
 ---
 
 <div
