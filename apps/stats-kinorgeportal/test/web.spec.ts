@@ -334,11 +334,11 @@ describe('api', () => {
 	it('exports CSV that Excel with Norwegian settings opens in columns', async () => {
 		const response = await authed('/api/daily?from=2026-11-01&to=2026-11-04&format=csv');
 		expect(response.headers.get('Content-Type')).toBe('text/csv; charset=utf-8');
-		expect(response.headers.get('Content-Disposition')).toBe('attachment; filename="besok-per-dag_2026-11-01_2026-11-04.csv"');
+		expect(response.headers.get('Content-Disposition')).toBe('attachment; filename="sidevisninger-per-dag_2026-11-01_2026-11-04.csv"');
 		const bytes = new Uint8Array(await response.arrayBuffer());
 		expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
 		const lines = new TextDecoder().decode(bytes.slice(3)).split('\r\n');
-		expect(lines[0]).toBe('Dato;Sidevisninger uten roboter;Besøk uten roboter;Sidevisninger alle;Besøk alle;Anslått');
+		expect(lines[0]).toBe('Dato;Sidevisninger uten roboter;Innganger uten roboter;Sidevisninger alle;Innganger alle;Anslått');
 		expect(lines[1]).toBe('2026-11-01;70;64;110;99;ja');
 	});
 

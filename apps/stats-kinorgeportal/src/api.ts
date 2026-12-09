@@ -21,7 +21,7 @@ export async function handleApi(request: Request, env: Env): Promise<Response> {
 				if (path !== null && section !== null) throw new BadRequest('Bruk enten path eller section, ikke begge');
 				const rows = await daily(env.DB, from, to, path === null ? (section === null ? null : sectionRange(section)) : { from: path, to: path });
 				return csv
-					? csvResponse(`besok-per-dag_${from}_${to}.csv`, DAILY_COLUMNS, rows)
+					? csvResponse(`sidevisninger-per-dag_${from}_${to}.csv`, DAILY_COLUMNS, rows)
 					: json({ from, to, rows });
 			}
 			case '/api/pages': {
@@ -286,17 +286,17 @@ type Column<T> = [header: string, value: (row: T) => string | number];
 const DAILY_COLUMNS: Column<DailyRow>[] = [
 	['Dato', (r) => r.date],
 	['Sidevisninger uten roboter', (r) => r.human_views],
-	['Besøk uten roboter', (r) => r.human_visits],
+	['Innganger uten roboter', (r) => r.human_visits],
 	['Sidevisninger alle', (r) => r.views],
-	['Besøk alle', (r) => r.visits],
+	['Innganger alle', (r) => r.visits],
 	['Anslått', (r) => (r.approximate ? 'ja' : 'nei')],
 ];
 const PAGE_COLUMNS: Column<PageRow>[] = [
 	['Side', (r) => r.path],
 	['Sidevisninger uten roboter', (r) => r.human_views],
-	['Besøk uten roboter', (r) => r.human_visits],
+	['Innganger uten roboter', (r) => r.human_visits],
 	['Sidevisninger alle', (r) => r.views],
-	['Besøk alle', (r) => r.visits],
+	['Innganger alle', (r) => r.visits],
 ];
 const SECTION_COLUMNS: Column<SectionRow>[] = [
 	['Seksjon eller side', (r) => r.path],

@@ -24,7 +24,7 @@ Link use from the menu and footer (`?fra=`) is a separate count, in the cache wo
 
 - **Days** are UTC calendar days.
 - **A page view** is a successful (200) HTML response to a GET request from a client, as Cloudflare counts them. API calls, media, `llms.txt` and the Markdown versions are not HTML and not counted.
-- **A visit** is a page view whose referrer is another site, or none. Cloudflare's own definition.
+- **A visit** is a page view whose referrer is another site, or none. Cloudflare's own definition. The page calls it *innganger* (entrances), since for a page or a section it is how many came into the site there, not how many looked at it.
 - **`human_` columns** leave out what Cloudflare classes as bots, and user agents that say they are bots. The zone has no bot score (Enterprise Bot Management), so bots that pass for browsers still count. See `HUMAN_FILTER` in `src/analytics.ts`.
 - **`path`** always ends in `/`, unless it names a file. `/artikler/x` and `/artikler/x/` count as one page.
 - **`sample_interval`** says how thinly Cloudflare had sampled the day when it was collected. Days collected more than about three weeks late, as the first runs do, have good totals but rough per-page numbers.
