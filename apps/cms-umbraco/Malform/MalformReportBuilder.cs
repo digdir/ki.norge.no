@@ -71,7 +71,23 @@ public sealed class MalformReportBuilder
             Navn(dom.Malform),
             dom.NynorskTreff,
             dom.BokmalTreff,
-            dom.Andel);
+            dom.Andel,
+            ErNynorsk(content));
+    }
+
+    // The published value, as the site reads it. A saved but unpublished switch does not count yet.
+    private static bool? ErNynorsk(IContent content)
+    {
+        if (!content.HasProperty("erNynorsk"))
+            return null;
+
+        return content.GetValue("erNynorsk", published: true) switch
+        {
+            bool b => b,
+            int i => i != 0,
+            string s => s == "1" || s.Equals("true", StringComparison.OrdinalIgnoreCase),
+            _ => false,
+        };
     }
 
     private static MalformRapport Summer(List<MalformSide> sider)

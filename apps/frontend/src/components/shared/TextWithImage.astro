@@ -1,4 +1,5 @@
 ---
+import { partLang } from '../../lib/lang';
 import AkselIcon from './AkselIcon.astro';
 import type { CardImage } from '../../lib/umbraco';
 
@@ -11,9 +12,12 @@ interface Props {
   imageAlt?: string;
   imagePosition?: 'left' | 'right';
   label?: string;
+  /** Language of the linked page. Marks title and intro when it differs from the page's. */
+  erNynorsk?: boolean;
 }
 
-const { title, href, image, imageAlt = '', imagePosition = 'right', label } = Astro.props;
+const { title, href, image, imageAlt = '', imagePosition = 'right', label, erNynorsk } = Astro.props;
+const lang = partLang(erNynorsk, Astro.locals.lang);
 
 const illustrasjon: CardImage | undefined =
   typeof image === 'string' ? { src: image } : image;
@@ -25,10 +29,10 @@ const illustrasjon: CardImage | undefined =
   <div class="text">
     {label && <p class="ds-paragraph" data-size="xl">{label}</p>}
     <slot />
-    <h2 class="ds-heading" data-size="lg">
+    <h2 class="ds-heading" data-size="lg" lang={lang}>
       <a href={href} class="ds-focus">{title}<span class="text-with-image-arrow" aria-hidden="true"><AkselIcon name="ArrowRight" size={20} /></span></a>
     </h2>
-    <div class="body ds-paragraph" data-size="lg">
+    <div class="body ds-paragraph" data-size="lg" lang={lang}>
       <slot name="body" />
     </div>
   </div>

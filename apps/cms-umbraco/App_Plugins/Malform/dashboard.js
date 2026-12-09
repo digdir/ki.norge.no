@@ -7,6 +7,9 @@ const prosent = (n) => (n * 100).toLocaleString('nb-NO', { minimumFractionDigits
 
 const ETIKETT = { nn: 'Nynorsk', nb: 'Bokmål', ukjent: 'Ukjent' };
 
+// The switch and the text disagree. An unknown text has no verdict to disagree with.
+const avvik = (s) => s.erNynorsk != null && s.malform !== 'ukjent' && s.erNynorsk !== (s.malform === 'nn');
+
 // The report sends content.Key, which is the same GUID the edit view uses.
 // A plain link rather than click handling, so middle-click and "open in new tab" work.
 const redigerLenke = (id) => `/umbraco/section/content/workspace/document/edit/${id}/invariant/`;
@@ -18,7 +21,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
     _laster: { state: true },
     _sortKol: { state: true },
     _sortStigende: { state: true },
-    _visForklaring: { state: true },
+    _forklaring: { state: true },
   };
 
   #auth;
@@ -30,7 +33,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
     this._laster = true;
     this._sortKol = 'tegn';
     this._sortStigende = false;
-    this._visForklaring = false;
+    this._forklaring = null;
 
     this.consumeContext(UMB_AUTH_CONTEXT, (auth) => {
       if (!auth) return;
@@ -104,6 +107,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
           <div><dt>Nynorsk</dt><dd>${tall.format(r.tegnNynorsk)} av ${tall.format(r.tegnTotalt)} tegn</dd></div>
           <div><dt>Sider</dt><dd>${r.siderNynorsk} nynorsk, ${r.siderBokmal} bokmål (${prosent(r.andelSider)} %)</dd></div>
           ${this.#ukjentLinje(r)}
+          ${this.#avvikLinje(r)}
           ${r.kravetErNadd
             ? nothing
             : html`<div><dt>Mangler</dt><dd>${tall.format(r.tegnSomMangler)} tegn må over fra bokmål til nynorsk</dd></div>`}
@@ -126,13 +130,22 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
     </div>`;
   }
 
+  #avvikLinje(r) {
+    const antall = r.sider.filter(avvik).length;
+    if (!antall) return nothing;
+    return html`<div>
+      <dt>Avvik</dt>
+      <dd>${antall} side${antall === 1 ? '' : 'r'} der merket nynorsk ikke stemmer med teksten</dd>
+    </div>`;
+  }
+
   #sorter(kol) {
     if (this._sortKol === kol) {
       this._sortStigende = !this._sortStigende;
     } else {
       this._sortKol = kol;
       // Text reads naturally A to Å, numbers are most interesting from the top.
-      this._sortStigende = kol === 'navn' || kol === 'innholdstype' || kol === 'malform';
+      this._sortStigende = kol === 'navn' || kol === 'innholdstype' || kol === 'malform' || kol === 'erNynorsk';
     }
   }
 
@@ -155,6 +168,15 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
         return (a.andel - b.andel) * retning;
       }
 
+      // Disagreements first, since they are what needs fixing. Types without the switch stay at the bottom.
+      if (kol === 'erNynorsk') {
+        const rang = (s) => (s.erNynorsk == null ? 3 : avvik(s) ? 0 : s.erNynorsk ? 1 : 2);
+        const ra = rang(a);
+        const rb = rang(b);
+        if (ra !== rb) return ra === 3 || rb === 3 ? ra - rb : (ra - rb) * retning;
+        return b.tegn - a.tegn;
+      }
+
       const x = a[kol];
       const y = b[kol];
       const primaer = typeof x === 'number' && typeof y === 'number'
@@ -167,7 +189,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
     });
   }
 
-  #hode(kol, tekst, hjelp) {
+  #hode(kol, tekst, hjelp, hjelpLabel) {
     const aktiv = this._sortKol === kol;
     const pil = aktiv ? (this._sortStigende ? '\u2191' : '\u2193') : '';
     return html`
@@ -177,8 +199,8 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
           ${tekst}<span class="pil">${pil}</span>
         </button>
         ${hjelp
-          ? html`<button class="hjelpeknapp" aria-expanded=${this._visForklaring}
-              aria-label="Hva betyr konsistens" @click=${() => { this._visForklaring = !this._visForklaring; }}>?</button>`
+          ? html`<button class="hjelpeknapp" aria-expanded=${this._forklaring === hjelp}
+              aria-label=${hjelpLabel} @click=${() => { this._forklaring = this._forklaring === hjelp ? null : hjelp; }}>?</button>`
           : nothing}
       </uui-table-head-cell>`;
   }
@@ -193,11 +215,22 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
     return html`<span class="svak">${prosent(s.andel)} %</span>`;
   }
 
+  #bryter(s) {
+    if (s.erNynorsk == null) return html`<span class="svak">Finnes ikke</span>`;
+    return html`<uui-tag look="secondary" color=${s.erNynorsk ? 'positive' : 'default'}>
+        ${s.erNynorsk ? 'Ja' : 'Nei'}
+      </uui-tag>
+      ${avvik(s)
+        ? html`<uui-icon class="avvik" name="icon-alert" title="Stemmer ikke med teksten"
+            aria-label="Stemmer ikke med teksten" role="img"></uui-icon>`
+        : nothing}`;
+  }
+
   #tabell() {
     if (!this._rapport.sider.length) return nothing;
     return html`
       <uui-box headline="Alle sider">
-        ${this._visForklaring
+        ${this._forklaring === 'malform'
           ? html`<p class="forklaring">
               De fleste sider er skrevet i én målform, og da står bare målformen. Er siden en
               blanding, vises hvor stor del av den som er i den dominerende målformen. «75 %
@@ -206,11 +239,19 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
               markørord.
             </p>`
           : nothing}
+        ${this._forklaring === 'merket'
+          ? html`<p class="forklaring">
+              Viser om siden er merket som nynorsk i innstillingene, slik den er publisert. Merket
+              teller ikke med i kravet, som måles på teksten. Varseltegnet betyr at merket og
+              teksten ikke stemmer overens, og at en av dem bør rettes.
+            </p>`
+          : nothing}
         <uui-table>
           <uui-table-head>
             ${this.#hode('navn', 'Side')}
             ${this.#hode('innholdstype', 'Type')}
-            ${this.#hode('malform', 'Målform', true)}
+            ${this.#hode('malform', 'Målform', 'malform', 'Hva betyr målform')}
+            ${this.#hode('erNynorsk', 'Merket nynorsk', 'merket', 'Hva betyr merket nynorsk')}
             ${this.#hode('tegn', 'Tegn')}
           </uui-table-head>
           ${this.#sorterteSider().map(
@@ -229,6 +270,7 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
                   </uui-tag>
                   ${this.#blanding(s)}
                 </uui-table-cell>
+                <uui-table-cell>${this.#bryter(s)}</uui-table-cell>
                 <uui-table-cell>${tall.format(s.tegn)}</uui-table-cell>
               </uui-table-row>
             `,
@@ -313,6 +355,9 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
       color: var(--uui-color-text-alt);
       margin-top: 0;
     }
+    uui-table-head-cell {
+      white-space: nowrap;
+    }
     .sorter {
       background: none;
       border: 0;
@@ -364,8 +409,14 @@ export default class KiNorgeMalformDashboard extends UmbLitElement {
       color: var(--uui-color-text-alt);
       font-size: var(--uui-type-small-size);
     }
+    .avvik {
+      color: var(--uui-color-warning-standalone);
+      vertical-align: middle;
+      margin-left: var(--uui-size-space-2);
+    }
     .svak {
       color: var(--uui-color-text-alt);
+      white-space: nowrap;
     }
     .sidelenke {
       display: block;

@@ -2,5 +2,7 @@ declare namespace App {
   interface Locals {
     /** Set by middleware after the preview secret has been checked. */
     isPreview: boolean;
+    /** The page's language, set by the page before it renders so that Layout and cards can read it. */
+    lang?: import('./lib/lang').Lang;
   }
 }

@@ -96,6 +96,7 @@ const breadcrumbJsonLd = breadcrumbSchema([
         lead={featured.ingress || getPlainText(featured.innhold, 150)}
         image={getCardBilde(featured)}
         imageAlt={featured.bildeAlt}
+        erNynorsk={featured.erNynorsk}
       />
     )}
 
@@ -109,6 +110,7 @@ const breadcrumbJsonLd = breadcrumbSchema([
             date={article.publishedAt}
             image={getCardBilde(article)}
             imageAlt={article.bildeAlt}
+            erNynorsk={article.erNynorsk}
           />
         ))}
       </div>

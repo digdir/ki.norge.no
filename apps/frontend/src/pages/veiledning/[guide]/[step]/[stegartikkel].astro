@@ -11,6 +11,7 @@ import {
 } from '../../../../lib/umbraco';
 import { articleSchema, breadcrumbSchema } from '../../../../lib/seo';
 import { ordlengde } from '../../../../lib/text';
+import { pageLang, partLang } from '../../../../lib/lang';
 
 const { guide: guideSlug, step: stepSlug, stegartikkel: stegartikkelSlug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
@@ -24,6 +25,7 @@ if (!currentStep) return Astro.redirect(`/veiledning/${guideSlug}`);
 
 const article = await getStegartikkel(stegartikkelSlug!, { preview: isPreview });
 if (!article) return Astro.redirect(`/veiledning/${guideSlug}/${stepSlug}`);
+Astro.locals.lang = pageLang(article.erNynorsk);
 
 const seoTitle = article.seoTittel || article.tittel;
 const seoDesc = article.seoBeskrivelse || article.ingress || getPlainText(article.innhold, 200);
@@ -58,7 +60,7 @@ const breadcrumbJsonLd = breadcrumbSchema([
 >
   <div class="article-hero" data-layout-block="content">
     <ds-breadcrumbs class="ds-breadcrumbs" aria-label="Brødsmulesti">
-      <a class="step-back ds-link" href={`/veiledning/${guideSlug}/${stepSlug}`} aria-label={`Tilbake til ${currentStep.tittel}`}>
+      <a class="step-back ds-link" lang={partLang(currentStep.erNynorsk, Astro.locals.lang)} href={`/veiledning/${guideSlug}/${stepSlug}`} aria-label={`Tilbake til ${currentStep.tittel}`}>
         {currentStep.tittel}
       </a>
     </ds-breadcrumbs>

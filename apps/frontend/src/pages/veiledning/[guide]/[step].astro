@@ -4,6 +4,7 @@ import VeiledningBlocksRenderer from '../../../components/shared/VeiledningBlock
 import SubStepPills from '../../../components/guide/SubStepPills.astro';
 import NextBar from '../../../components/guide/NextBar.astro';
 import { getVeiledningGuide, getVeiledningSteg } from '../../../lib/umbraco';
+import { pageLang, partLang } from '../../../lib/lang';
 
 const { guide: guideSlug, step: stepSlug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
@@ -14,6 +15,7 @@ if (!guideData) return Astro.redirect('/veiledning');
 const allSteps = await getVeiledningSteg(guideSlug!, { preview: isPreview });
 const currentStep = allSteps.find(s => s.slug === stepSlug);
 if (!currentStep) return Astro.redirect(`/veiledning/${guideSlug}`);
+Astro.locals.lang = pageLang(currentStep.erNynorsk);
 
 const sameStepSubsteps = allSteps.filter(s => s.steg === currentStep.steg);
 const substepPills = sameStepSubsteps.map(s => ({
@@ -52,7 +54,7 @@ const steps = Array.from(stepMap.entries()).map(([num, data]) => ({
       class="ds-breadcrumbs"
       aria-label="Brødsmulesti"
     >
-      <a class="step-back ds-link" href={`/veiledning/${guideSlug}`} aria-label={`Tilbake til ${guideData.tittel}`}>
+      <a class="step-back ds-link" lang={partLang(guideData.erNynorsk, Astro.locals.lang)} href={`/veiledning/${guideSlug}`} aria-label={`Tilbake til ${guideData.tittel}`}>
         {guideData.tittel}
       </a>
     </ds-breadcrumbs>
