@@ -18,6 +18,9 @@ overrides:
   "glob@13": "^14.0.0"
   qs: "^6.16.1" # GHSA-6pq8-jhm2-2vcw, via style-dictionary > url
   postcss-selector-parser: "^7.1.6" # GHSA-rj75-hqrm-r3gf, via postcss-nesting
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff. svgo 4.1 asks for css-what ^7,
+  # which has no fix. 8 only drops CommonJS, and svgo and css-select load it as ESM.
+  css-what: "^8.1.0"
   zod: "^4.6.7" # GHSA-mrhx-c7xc-m3w5, @cloudflare/vitest-pool-workers pins 4.4.3, designsystemet 4.6.5
   # vite override removed: astro 6.4's ^7.3.2 now pulls in a fixed 7.x itself
   # (CVE-2026-53571 fixed in 7.3.5), so the pin was redundant and stopped
