@@ -85,6 +85,12 @@ The cache is purged in two places:
 - **On publish in Umbraco.** The CMS calls Cloudflare's REST API when the editor publishes.
 - **On deploy.** The deploy script purges by itself. Without that, edge-cached HTML can point to an `_astro` hash that no longer exists, and the page renders unstyled.
 
+### Web statistics
+
+`stats-kinorgeportal` copies each day of ki.norge.no traffic from the norge.no zone's analytics into the D1 database `stats-kinorgeportal`, and serves the statistics at `statistikk-kinorge.altinn.no` behind Cloudflare Access. That hostname is in the altinn.no zone, a full zone in the same Cloudflare account, so the Worker's custom domain creates its DNS record and certificate without an order to drift@digdir.no. See [web-statistics.md](web-statistics.md).
+
+Code: `apps/stats-kinorgeportal`. Worker: `stats-kinorgeportal`, prod only.
+
 ### Entry to the editor interface
 
 Umbraco is made publicly available through a separate worker, `cms-kinorgeportal`, instead of directly. This gives DDoS protection, and makes the Delivery API reachable for our workers without being open on the Internet.

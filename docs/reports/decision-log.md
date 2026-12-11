@@ -2,6 +2,10 @@
 
 Decisions and milestones, newest first. Each entry says what was decided, why, and where the details are. The log starts 2026-10-05. See [README](README.md) for what the folder is for.
 
+## 2026-12-04
+
+- **Web statistics for ki.norge.no, behind Cloudflare Access.** `stats-kinorgeportal` keeps daily page views and referrers from the norge.no zone's analytics in D1, beyond Cloudflare's 32 days, and shows them at statistikk-kinorge.altinn.no to the people the Access policy lists. The page lives under altinn.no rather than ki.norge.no because norge.no is a partial zone, where a new hostname needs a DNS order and a hostname on a Worker is uncertain; altinn.no is a full zone in the same account, as for statistikk.altinn.no. Ported from `stats-infoportal` in info.altinn.no with the same look and definitions, without the language merging and redirect lookups ki.norge.no has no use for, and with traffic sources grouped for the public sector audience. It reads what Cloudflare already logs, and sets no cookies. See [web-statistics.md](../web-statistics.md).
+
 ## 2026-11-25
 
 - **Developers can hand tasks to an agent in a sandbox.** `agents/fullstack-dev` defines an agentctl agent, ported from the one in info.altinn.no, with images published to GHCR by `fullstack-dev-agent-images.yml`. It cannot export a database or deploy, so a developer exports a copy of prod or tt02 and copies it in, and `forward.sh` opens the agent's frontend and Umbraco in their own browser. Its ports (4331 and 43451) differ from local development and from info.altinn.no's agent, so all three can run at once. Environment variables now win over `appsettings.Local.json` in Development, so the agent's connection string holds in a checkout that has the file. See [agentctl.md](../agentctl.md).

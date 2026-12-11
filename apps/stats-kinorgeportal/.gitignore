@@ -1,0 +1,5 @@
+.wrangler/
+.dev.vars*
+# Copied from node_modules, the theme and the frontend by scripts/copy-designsystemet.mjs.
+public/designsystemet/
+public/fonts/
