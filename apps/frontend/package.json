@@ -20,12 +20,12 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.7",
-    "@astrojs/node": "11.1.14",
+    "@astrojs/node": "11.1.15",
     "@astrojs/react": "7.1.9",
     "@digdir/designsystemet-css": "^1.15.0",
     "@digdir/designsystemet-react": "^1.15.0",
     "@navikt/aksel-icons": "^8.11.0",
-    "astro": "7.4.13",
+    "astro": "7.4.14",
     "clsx": "^2.1.1",
     "linkedom": "^0.18.12",
     "react": "^19.2.6",
@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "^24.19.1",
     "@types/react": "^19.2.15",
     "@types/react-dom": "^19.2.3",
