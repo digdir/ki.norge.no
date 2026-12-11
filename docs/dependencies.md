@@ -148,8 +148,10 @@ Applies to all upgrades of `Umbraco.Cms`, `Umbraco.Cms.DevelopmentMode.Backoffic
    Run with `sqlite3 -readonly apps/cms-umbraco/umbraco/Data/Umbraco.sqlite.db "<query>" > a.txt`.
 4. **Add test content in A** with some blocks, tags and fields from each content type, and publish. The local throwaway user from CLAUDE.md is fine here, only against localhost. Stop A.
 5. **Copy the database from A to B,** same path, with A stopped. Copy `apps/cms-umbraco/wwwroot/media` too, if the test content has images. Start B with the same environment variables.
+   B runs from a different path and so has a different application id. It then sees A's row in `umbracoServer` as another server, starts as `Subscriber`, and uSync skips the import ("uSync will not run the startup import"). Empty the table in B's copy first: `sqlite3 <B's db> "DELETE FROM umbracoServer;"`. The log should say the role is `Single`.
 6. **Check the log in B** (`apps/cms-umbraco/umbraco/Logs/UmbracoTraceLog.*.json`):
    - the line "uSync Import: … changes" has only the changes that were expected
+   - compare the count with a second start of A on its own database. On a fresh local database, main itself reports changes on the second start (59 content types with 18.3.2), so the number alone is not a regression
    - no `SchemaRekeyGuard`, and no errors from migrations
    - `serverStatus` is `Run`
 7. **Dump the keys in B** to `b.txt`. `diff a.txt b.txt` should be empty, or show only what the PR changes on purpose.

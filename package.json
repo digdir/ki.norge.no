@@ -27,6 +27,6 @@
     "cross-env": "^10.1.0"
   },
   "dependencies": {
-    "wrangler": "^4.95.0"
+    "wrangler": "^4.172.1"
   }
 }

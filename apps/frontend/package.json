@@ -19,19 +19,19 @@
     "generate-types": "wrangler types"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.7",
-    "@astrojs/node": "11.1.14",
-    "@astrojs/react": "7.1.9",
+    "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/node": "11.2.0",
+    "@astrojs/react": "7.1.10",
     "@digdir/designsystemet-css": "^1.15.0",
     "@digdir/designsystemet-react": "^1.15.0",
     "@navikt/aksel-icons": "^8.11.0",
-    "astro": "7.4.13",
+    "astro": "7.5.0",
     "clsx": "^2.1.1",
     "linkedom": "^0.18.12",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "tailwind-merge": "^3.6.0",
-    "wrangler": "^4.160.1"
+    "wrangler": "^4.172.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",

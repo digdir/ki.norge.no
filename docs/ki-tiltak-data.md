@@ -95,7 +95,7 @@ the initiative.
 
 ## One pitfall
 
-**Phase and subject area are strict.** A typo such as `Gjennomføing` makes the whole page respond with an error, not just the one card. Copy the value instead of typing it.
+**Phase is strict.** A typo such as `Gjennomføing` makes the whole page respond with an error, not just the one card. Copy the value instead of typing it. An unknown subject area gives no error, but the initiative cannot be found with the filter, and the tests warn about it.
 
 ## Check before you commit
 
@@ -103,7 +103,7 @@ the initiative.
 cd apps/frontend && pnpm run test:unit
 ```
 
-The tests check that the file is valid JSON, unique ids, valid subject areas and phases, required fields, that no removed fields are included, and the sorting. They also run in CI, so an error stops the build, but it is faster to discover it locally.
+The tests check that the file is valid JSON, unique ids, valid phases, required fields, that no removed fields are included, and the sorting. They also run in CI, so an error stops the build, but it is faster to discover it locally. Unknown or missing subject areas and org numbers without a name only give a warning, a line starting with `Warning:`.
 
 If there is a syntax error, the test `ki-tiltak.json > is valid JSON` says which line it concerns, and what is probably missing. Most often it is a comma between two initiatives, one comma too many after the last one, or a missing `{`.
 
@@ -123,7 +123,7 @@ node apps/frontend/scripts/klargjor-ki-tiltak.mjs ~/Downloads/<export>.json
 
 ## Organisation names
 
-`ki-tiltak-virksomhetsnavn.json` gives each org number a display name with normal upper and lower case. A new organisation in the data means a new line there, otherwise the tests stop. `VIRKSOMHETSNAVN` in `apps/frontend/src/lib/ki-tiltak.ts` switches between `'tabell'` (default) and `'register'` (the names in the data), to be able to switch quickly. With `'tabell'`, an organisation that is not yet in the table gets a capital first letter instead of CAPITALS, until it has been added.
+`ki-tiltak-virksomhetsnavn.json` gives each org number a display name with normal upper and lower case. A new organisation in the data means a new line there, otherwise the tests warn. `VIRKSOMHETSNAVN` in `apps/frontend/src/lib/ki-tiltak.ts` switches between `'tabell'` (default) and `'register'` (the names in the data), to be able to switch quickly. With `'tabell'`, an organisation that is not yet in the table gets a capital first letter instead of CAPITALS, until it has been added.
 
 ## Next
 
