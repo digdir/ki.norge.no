@@ -80,7 +80,7 @@ node apps/frontend/scripts/klargjor-ki-tiltak.mjs ~/Downloads/<export>.json
 
 ## Organisation names
 
-`virksomhet` is as in the export, often in CAPITALS from the Brønnøysund Register Centre. The page instead shows the name from `apps/frontend/src/data/ki-tiltak-virksomhetsnavn.json`, which looks up on `orgnr`. If a new organisation comes along, add a line there with the org number and the name in normal upper and lower case. The tests stop if an org number is missing.
+`virksomhet` is as in the export, often in CAPITALS from the Brønnøysund Register Centre. The page instead shows the name from `apps/frontend/src/data/ki-tiltak-virksomhetsnavn.json`, which looks up on `orgnr`. If a new organisation comes along, add a line there with the org number and the name in normal upper and lower case. The tests warn if an org number is missing, but do not stop.
 
 `VIRKSOMHETSNAVN` in `apps/frontend/src/lib/ki-tiltak.ts` switches between `'tabell'` (default) and `'register'` (the names as they are in the data). It exists to be able to switch quickly. With `'tabell'`, an organisation that is not yet in the table gets a capital first letter and otherwise lower case, with known abbreviations such as HF and AS kept. That is wrong for place names, and that is why the table is the first choice.
 
@@ -120,9 +120,14 @@ End the description with a full stop. 52 of the 58 existing ones already do. Thi
 - `kontaktinfo` that does not look like an email address
 - `opprettet` that is not a date in one of the accepted formats
 - a link in the description that is not `http` or `https`
-- unknown phase or subject area, and duplicate ids
-- org numbers missing a name in `ki-tiltak-virksomhetsnavn.json`
+- unknown phase, and duplicate ids
 
 The error message names the initiative, for example `unknown KI type on #DataSaman`.
+
+These only warn, and do not stop. In a PR they are annotations on the test file, and locally they are lines starting with `Warning:`. Imports from the register bring them, and the page copes with them.
+
+- a subject area that is not in `FAGOMRADER`. The card shows it, but the filter does not offer it
+- an initiative without a subject area. The card has no tags
+- org numbers missing a name in `ki-tiltak-virksomhetsnavn.json`. The page shows the register name with a capital first letter
 
 New fields are not stopped. They are shown only once the code starts using them.
