@@ -4,7 +4,6 @@ injectWorkspacePackages: true
 minimumReleaseAge: 1440
 blockExoticSubdeps: true
 overrides:
-  devalue: "^5.8.1"
   # Security pins for transitive deps Trivy flags (HIGH). Remove when
   # vite/astro pull in fixed versions themselves.
   esbuild: "^0.28.1" # GHSA-gv7w-rqvm-qjhr
