@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, type TestContext } from 'vitest';
 import {
   FAGOMRADER,
   FILTERETIKETTER,
@@ -89,6 +89,13 @@ const TIDLIGERE_FAGOMRADER = [
   'Økonomi, finans og forsikring',
 ];
 
+// The default reporter does not show annotations on a passing test, so without console.warn
+// the warnings would only be visible in CI and not in the terminal.
+async function advar(annotate: TestContext['annotate'], melding: string) {
+  console.warn(`Warning: ${melding}`);
+  await annotate(melding, 'warning');
+}
+
 describe('ki-tiltak dataset', () => {
   test('is not empty or truncated', () => {
     // Not an exact count. The editors add and remove tiltak, and a
@@ -110,11 +117,15 @@ describe('ki-tiltak dataset', () => {
     }
   });
 
-  test('uses only fagområder from FAGOMRADER', () => {
+  // Only a warning. The card still shows an unknown fagområde, it is only missing from
+  // the filter, and a tiltak without one only lacks the tags. Imports from the register bring
+  // both, and they should not block unrelated PRs.
+  test('warns about missing fagområde, or one that is not in FAGOMRADER', async ({ annotate }) => {
+    const kjente = [...FAGOMRADER, ...TIDLIGERE_FAGOMRADER];
     for (const tiltak of kiTiltak) {
-      expect(tiltak.fagomrade.length, `no fagområde on ${tiltak.navn}`).toBeGreaterThan(0);
-      for (const tema of tiltak.fagomrade) {
-        expect([...FAGOMRADER, ...TIDLIGERE_FAGOMRADER], `unknown fagområde on ${tiltak.navn}`).toContain(tema);
+      if (tiltak.fagomrade.length === 0) await advar(annotate, `no fagområde on ${tiltak.navn}`);
+      for (const tema of tiltak.fagomrade.filter((t) => !kjente.includes(t))) {
+        await advar(annotate, `unknown fagområde "${tema}" on ${tiltak.navn}`);
       }
     }
   });
@@ -209,10 +220,14 @@ describe('ki-tiltak dataset', () => {
     }
   });
 
-  // A new organisation in the export needs a display name, otherwise it shows in ALL CAPS.
-  test('every orgnr in the data has a name in ki-tiltak-virksomhetsnavn.json', () => {
+  // Only a warning. Without a display name the page falls back to a capitalised
+  // register name, which is readable but wrong for place names.
+  test('warns about orgnr without a name in ki-tiltak-virksomhetsnavn.json', async ({ annotate }) => {
     const mangler = [...new Set(kiTiltak.flatMap((t) => t.orgnr))].filter((o) => o && !(o in virksomhetsnavn));
-    expect(mangler).toEqual([]);
+    for (const orgnr of mangler) {
+      const navn = kiTiltak.find((t) => t.orgnr.includes(orgnr))?.navn;
+      await advar(annotate, `orgnr ${orgnr} (${navn}) has no name in ki-tiltak-virksomhetsnavn.json`);
+    }
   });
 });
 
