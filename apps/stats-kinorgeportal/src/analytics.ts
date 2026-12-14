@@ -14,8 +14,11 @@ const PAGE_VIEW_FILTER = {
 const BOT_USER_AGENTS = [
 	'%bot%',
 	'%Bot%',
+	'%BOT%',
 	'%crawler%',
+	'%Crawler%',
 	'%spider%',
+	'%Spider%',
 	'%Blackbox-Exporter%',
 	'%facebookexternalhit%',
 	'%HeadlessChrome%',
@@ -65,7 +68,7 @@ export async function fetchDay(config: AnalyticsConfig, date: string): Promise<D
 		...PAGE_VIEW_FILTER,
 		clientRequestHTTPHost: config.host,
 		datetime_geq: `${date}T00:00:00Z`,
-		datetime_lt: `${nextDay(date)}T00:00:00Z`,
+		datetime_lt: `${addDays(date, 1)}T00:00:00Z`,
 	};
 	const [sampleInterval, pages, humanPages, referrers, humanReferrers] = await Promise.all([
 		fetchSampleInterval(config, day),
@@ -129,10 +132,6 @@ async function query<T>(config: AnalyticsConfig, filter: object, orderBy: string
 	const zone = body.data?.viewer.zones[0];
 	if (!zone) throw new Error(`Cloudflare GraphQL API returned no zone ${config.zoneId}; check the token's zone access`);
 	return zone.httpRequestsAdaptiveGroups;
-}
-
-export function nextDay(date: string): string {
-	return addDays(date, 1);
 }
 
 export function addDays(date: string, days: number): string {

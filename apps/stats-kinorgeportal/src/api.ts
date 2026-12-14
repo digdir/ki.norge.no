@@ -132,14 +132,9 @@ function sectionRange(prefix: string): PathRange {
 
 async function coverage(db: D1Database) {
 	const row = await db
-		.prepare(
-			`SELECT MIN(date) AS first, MAX(date) AS last, COUNT(*) AS days,
-			MAX(CASE WHEN sample_interval > ?1 THEN date END) AS lastApproximate
-			FROM collected_days`,
-		)
-		.bind(APPROXIMATE_SAMPLE_INTERVAL)
-		.first<{ first: string | null; last: string | null; days: number; lastApproximate: string | null }>();
-	return row ?? { first: null, last: null, days: 0, lastApproximate: null };
+		.prepare('SELECT MIN(date) AS first, MAX(date) AS last, COUNT(*) AS days FROM collected_days')
+		.first<{ first: string | null; last: string | null; days: number }>();
+	return row ?? { first: null, last: null, days: 0 };
 }
 
 interface DailyRow {

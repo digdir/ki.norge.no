@@ -25,7 +25,7 @@ Link use from the menu and footer (`?fra=`) is a separate count, in the cache wo
 - **Days** are UTC calendar days.
 - **A page view** is a successful (200) HTML response to a GET request from a client, as Cloudflare counts them. API calls, media, `llms.txt` and the Markdown versions are not HTML and not counted.
 - **A visit** is a page view whose referrer is another site, or none. Cloudflare's own definition. The page calls it *innganger* (entrances), since for a page or a section it is how many came into the site there, not how many looked at it.
-- **`human_` columns** leave out what Cloudflare classes as bots, and user agents that say they are bots. The zone has no bot score (Enterprise Bot Management), so bots that pass for browsers still count. See `HUMAN_FILTER` in `src/analytics.ts`.
+- **`human_` columns** leave out what Cloudflare classes as bots, and user agents that say they are bots. The zone has no bot score (Enterprise Bot Management), so bots that pass for browsers still count. The user agent match is case-sensitive, so the list has the usual spellings (`bot`, `Bot`, `BOT`, `crawler`, `Crawler` and so on), and a user agent spelled otherwise still counts. `%bot%` also drops a few phones whose model name contains "bot", such as Cubot. See `HUMAN_FILTER` in `src/analytics.ts`.
 - **`path`** always ends in `/`, unless it names a file. `/artikler/x` and `/artikler/x/` count as one page.
 - **`sample_interval`** says how thinly Cloudflare had sampled the day when it was collected. Days collected more than about three weeks late, as the first runs do, have good totals but rough per-page numbers.
 
@@ -76,7 +76,7 @@ Done once, by someone with access to the Digdir Cloudflare account, from `apps/s
    pnpm exec wrangler secret put CLOUDFLARE_ANALYTICS_TOKEN
    ```
    An hour or two later, Workers & Pages → `stats-kinorgeportal` → Logs should show `Collected 2026-12-03: … pages, … referrers`, and `SELECT COUNT(*) FROM collected_days` should count towards 31.
-5. **The address** comes with the deploy. The custom domain `statistikk-kinorge.altinn.no` in `wrangler.jsonc` creates the DNS record and the certificate in the altinn.no zone. Until the Access application exists, the page answers 503.
+5. **The address** comes with the deploy. The custom domain `statistikk-kinorge.altinn.no` in `wrangler.jsonc` creates the DNS record and the certificate in the altinn.no zone. The page answers 503 while `ACCESS_AUD` or `ACCESS_TEAM_DOMAIN` is empty, and 401 when they are set but no Access application covers the address. Either way it serves no data, but if the values are already in `wrangler.jsonc`, check the Access application (step 6) before deploying.
 6. **Add the Access application.** Zero Trust → Access controls → Applications → Create new application → Self-hosted:
    - Name `Statistikk ki.norge.no`, public hostname `statistikk-kinorge.altinn.no` (subdomain `statistikk-kinorge`, domain `altinn.no`), path empty.
    - Policy `Utvalgte personer`, action Allow, Include → Emails with the people who should get in.

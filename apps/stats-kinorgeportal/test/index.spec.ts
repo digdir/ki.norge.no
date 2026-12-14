@@ -148,6 +148,17 @@ describe('run', () => {
 		expect(new Headers(init.headers).get('Authorization')).toBe('Bearer test-token');
 	});
 
+	// Cloudflare's userAgent_notlike is case-sensitive.
+	it('leaves out user agents that say they are bots, in the usual spellings', async () => {
+		await run(env, NOW);
+
+		const q = queries.find((x) => x.date === '2026-10-30' && x.human)!;
+		const patterns = (q.filter.AND as { userAgent_notlike: string }[]).map((f) => f.userAgent_notlike);
+		expect(patterns).toEqual(
+			expect.arrayContaining(['%bot%', '%Bot%', '%BOT%', '%crawler%', '%Crawler%', '%spider%', '%Spider%']),
+		);
+	});
+
 	it('fills in the oldest missing days first, a few per run, until it has them all', async () => {
 		await run(env, NOW);
 		expect((await storedDays()).map((d) => d.date)).toEqual(['2026-10-30', '2026-10-31', '2026-11-01', '2026-11-02', '2026-11-03']);

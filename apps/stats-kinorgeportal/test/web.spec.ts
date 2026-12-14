@@ -148,7 +148,6 @@ describe('api', () => {
 			first: '2026-11-01',
 			last: '2026-11-04',
 			days: 3,
-			lastApproximate: '2026-11-01',
 		});
 	});
 
