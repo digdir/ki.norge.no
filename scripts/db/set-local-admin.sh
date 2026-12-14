@@ -26,7 +26,7 @@ usage() {
 usage: set-local-admin.sh [--login EMAIL] [--password PASSWORD]
 
   --login EMAIL        default: $LOGIN
-  --password PASSWORD  default: the local throwaway password from CLAUDE.md
+  --password PASSWORD  default: the local throwaway password from AGENTS.md
 EOF
   exit 1
 }

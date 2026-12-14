@@ -6,9 +6,10 @@
 
 ## Test plan
 
-- [ ] `dotnet build` (CMS) passes
-- [ ] `npx astro build` (frontend) passes
-- [ ] Manual check in browser if UI changed
+<!-- The checks in AGENTS.md for each part you changed, and what they gave -->
+
+- [ ] Checks from AGENTS.md pass for each changed part
+- [ ] Screenshots if UI changed
 
 ## Notes for reviewer
 

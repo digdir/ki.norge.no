@@ -82,7 +82,7 @@ cat <<EOF
 
 ==> forwarding from $AGENT, on a copy of ${copy:-an environment that is not recorded}, until Ctrl+C. Open:
   frontend   http://localhost:$WEB_PORT
-  Umbraco    http://localhost:$UMBRACO_PORT/umbraco, as admin@ki.norge.no with the local password in CLAUDE.md
+  Umbraco    http://localhost:$UMBRACO_PORT/umbraco, as admin@ki.norge.no with the local password in AGENTS.md
 
 EOF
 exec agentctl port-forward "$AGENT" "$WEB_PORT:$WEB_PORT" "$UMBRACO_PORT:$UMBRACO_PORT"

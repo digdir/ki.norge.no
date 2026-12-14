@@ -5,7 +5,7 @@ description: Run the ki.norge.no Umbraco CMS locally on SQLite, with the schema 
 
 # Run Umbraco locally
 
-`appsettings.Development.json` already sets up a SQLite database and a local admin on first start, as `CLAUDE.md`
+`appsettings.Development.json` already sets up a SQLite database and a local admin on first start, as `AGENTS.md`
 says. Two settings more let the backoffice sign in over plain HTTP, on the same port as the `local-prod-db` skill
 uses, so the person can open it through `forward.sh`:
 
@@ -26,7 +26,7 @@ dotnet run --urls http://localhost:43451 > /tmp/umbraco.log 2>&1 &
 - Without the two settings for HTTP, the backoffice answers `This server only accepts HTTPS requests` and sends the
   browser to `https://localhost:44391`, which serves nothing here.
 - The database has the schema but no content. Create the content a task needs in the backoffice, at
-  `http://localhost:43451/umbraco`, signed in as `admin@ki.norge.no` with the local password in `CLAUDE.md`. Never
+  `http://localhost:43451/umbraco`, signed in as `admin@ki.norge.no` with the local password in `AGENTS.md`. Never
   write content from code. Entra sign-in does not work locally.
 - The start re-stamps `uSync/v17/.origin`. Restore it before you commit, as your instructions say.
 - Media, search and cache purging reach Azure, Elasticsearch and Cloudflare, which this agent has no access to, so

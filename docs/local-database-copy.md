@@ -7,7 +7,7 @@ scripts/db/refresh-local-db.sh prod     # or tt02
 pnpm run cms:dev:db-copy
 ```
 
-Log in at https://localhost:44391/umbraco as the local admin from `CLAUDE.md`.
+Log in at https://localhost:44391/umbraco as the local admin from `AGENTS.md`.
 
 Copying prod into tt02 is not covered here. See [content-mirroring-tt02.md](content-mirroring-tt02.md).
 

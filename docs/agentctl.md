@@ -162,7 +162,7 @@ Ctrl+C, and says which environment's copy they run on. Then open, also in Window
 
 - the frontend at http://localhost:4331
 - the backoffice at http://localhost:43451/umbraco, signed in as `admin@ki.norge.no` with the local password in
-  [`CLAUDE.md`](../CLAUDE.md), which the import gives the copy. What you publish there shows on the frontend.
+  [`AGENTS.md`](../AGENTS.md), which the import gives the copy. What you publish there shows on the frontend.
 
 The ports are the same as in the agent, and differ from what ki.norge.no uses when you run it yourself (4321 and 5000)
 and from info.altinn.no's agent (4321 and 43450), so this runs next to those. One ki.norge.no agent can be forwarded

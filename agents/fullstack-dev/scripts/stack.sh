@@ -250,7 +250,7 @@ case "$command" in
 
 Running, on a copy of $copy. From your machine, run agents/fullstack-dev/scripts/forward.sh $(hostname), and open:
   frontend   http://localhost:$WEB_PORT
-  Umbraco    $UMBRACO_URL/umbraco, as admin@ki.norge.no with the local password in CLAUDE.md
+  Umbraco    $UMBRACO_URL/umbraco, as admin@ki.norge.no with the local password in AGENTS.md
 Logs: $UMBRACO_LOG, and for the frontend: cd apps/frontend && pnpm exec astro dev logs
 EOF
     ;;

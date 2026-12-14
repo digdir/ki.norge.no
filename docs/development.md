@@ -1,6 +1,6 @@
 # Development
 
-A map of the code for whoever is going to change it: where things are, and the links the project uses. The rules are in [CLAUDE.md](../CLAUDE.md), and operations in [system-documentation.md](system-documentation.md).
+A map of the code for whoever is going to change it: where things are, and the links the project uses. The rules are in [AGENTS.md](../AGENTS.md), and operations in [system-documentation.md](system-documentation.md).
 
 ## Frontend
 
@@ -38,7 +38,7 @@ Umbraco 18 on .NET 10. Azure SQL in production, SQLite locally.
 - `appsettings.Development.json` is local config with the connection string, Delivery API key and preview secret.
 - `appsettings.json` is config for production, with an empty connection string, so the env variable overrides it.
 
-**New Block List module (element type).** Read the schema rule in `CLAUDE.md` first. Steps 1 and 2 apply only to local development until the schema flow is settled.
+**New Block List module (element type).** Read the schema rule in `AGENTS.md` first. Steps 1 and 2 apply only to local development until the schema flow is settled.
 
 1. Create a new method in `ContentTypeComposer.cs` that creates the element type with its fields.
 2. Register it in `InitializeAsync`, and add it to the right Block List data type.
