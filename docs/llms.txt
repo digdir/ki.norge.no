@@ -59,7 +59,6 @@
 - [tools/mock-cms/README.md](../apps/frontend/tools/mock-cms/README.md): points to mock-cms.md.
 - [Route list for smoke testing](../apps/frontend/tests/fixtures/ruter.md): the fixture `routes.spec.ts` reads the routes from.
 - [Favicon](../apps/frontend/public/favicon/README.md): how the PNG variants are made from the SVG.
-- [PR template](../.github/PULL_REQUEST_TEMPLATE.md): the template for PR descriptions.
 
 ## Decisions
 

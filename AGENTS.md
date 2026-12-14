@@ -214,8 +214,7 @@ interpretation.
 - Branch from the current `origin/main`. Pull requests are squash merged.
 - Write the title as a sentence in the imperative that says what changes for the user or the system, such as
   "Show the nynorsk switch in the Målform dashboard". The title becomes the commit message.
-- Say in the description why the change is needed, what you ran, and what it gave. Follow
-  `.github/PULL_REQUEST_TEMPLATE.md`.
+- Say in the description why the change is needed, what you ran, and what it gave.
 - Start an issue with a non-technical introduction where you can, so that editors, designers and others without a
   programming background quickly understand what it is for. Put the technical description after it, under the heading
   `Forslag til teknisk løsning`, so they know where they can stop reading.

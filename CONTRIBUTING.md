@@ -42,7 +42,7 @@ The documentation starts in [docs/README.md](docs/README.md). The guidelines for
 2. Make changes — keep commits small and focused
 3. Run the checks in [AGENTS.md](AGENTS.md#before-you-open-a-pull-request) for each part you change
 4. Run `bash scripts/smoke-test.sh` against prod after a deploy. See [docs/smoke-tests.md](docs/smoke-tests.md)
-5. Open a PR — fill in the template
+5. Open a PR, and say why the change is needed, what you ran and what it gave, as [AGENTS.md](AGENTS.md#commits-pull-requests-and-issues) says
 
 ## Style
 
