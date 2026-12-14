@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="nb">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="text-scale" content="scale" />
+		<meta name="robots" content="noindex" />
+		<title>Sider – Besøksstatistikk for ki.norge.no</title>
+		<link rel="stylesheet" href="/fonts/fonts.css" />
+		<link rel="stylesheet" href="/designsystemet/designsystemet.css" />
+		<link rel="stylesheet" href="/designsystemet/theme.css" />
+		<link rel="stylesheet" href="/app.css" />
+		<script src="/designsystemet/designsystemet.js" defer></script>
+		<script type="module" src="/app.js"></script>
+	</head>
+	<body data-color-scheme="light" data-size="sm">
+		<a class="ds-skip-link" href="#main">Hopp til hovedinnholdet</a>
+		<header class="site-header">
+			<div class="site-header__inner">
+				<p class="site-name">Besøksstatistikk <span>for ki.norge.no</span></p>
+				<nav class="menu" aria-label="Statistikken">
+					<a href="/" aria-current="page">Sider</a>
+					<a href="/trafikkilder">Trafikkilder</a>
+					<a href="/om-tallene">Om tallene</a>
+				</nav>
+			</div>
+		</header>
+
+		<main id="main" tabindex="-1">
+			<div class="page-title">
+				<h1 class="ds-heading" data-size="lg">Sider</h1>
+				<p class="ds-paragraph" id="coverage">Henter data …</p>
+			</div>
+
+			<form class="ds-card filters" data-color="neutral" id="filters" aria-label="Utvalg">
+				<ds-field class="ds-field">
+					<label class="ds-label">Periode</label>
+					<select class="ds-input" id="preset">
+						<option value="7">Siste 7 dager</option>
+						<option value="30" selected>Siste 30 dager</option>
+						<option value="90">Siste 90 dager</option>
+						<option value="365">Siste 12 måneder</option>
+						<option value="ytd">Hittil i år</option>
+						<option value="all">Alt vi har</option>
+						<option value="custom">Velg datoer …</option>
+					</select>
+				</ds-field>
+				<ds-field class="ds-field" id="from-field" hidden>
+					<label class="ds-label">Fra</label>
+					<input class="ds-input" type="date" id="from" />
+				</ds-field>
+				<ds-field class="ds-field" id="to-field" hidden>
+					<label class="ds-label">Til</label>
+					<input class="ds-input" type="date" id="to" />
+				</ds-field>
+				<ds-field class="ds-field bots" data-color="accent">
+					<input class="ds-input" type="checkbox" role="switch" id="bots" />
+					<label class="ds-label" data-weight="regular">Tell med roboter</label>
+				</ds-field>
+			</form>
+
+			<div class="ds-alert" data-color="danger" id="error" role="alert" hidden></div>
+
+			<section class="tiles" id="tiles" aria-label="Totalt i perioden" aria-live="polite"></section>
+
+			<section class="ds-card panel" data-color="neutral" id="daily-card" aria-labelledby="daily-heading">
+				<div class="panel-head">
+					<h2 class="ds-heading" data-size="xs" id="daily-heading">Sidevisninger og innganger per dag</h2>
+					<a class="ds-link download" id="daily-csv" href="#">Last ned CSV</a>
+				</div>
+				<div class="chart" id="daily-chart"></div>
+				<p class="ds-paragraph note" data-size="sm" id="approx-note" hidden>
+					<span class="approx-key" aria-hidden="true"></span>
+					<span>
+						Grå bakgrunn: anslag. Cloudflare hadde tynnet ut dataene for disse dagene før de ble hentet, så tallene per side
+						er grove og sider med få visninger mangler. Totalene er gode anslag.
+					</span>
+				</p>
+				<div class="table-toggle">
+					<details class="ds-details">
+						<summary>Vis som tabell</summary>
+						<div class="table-wrap"><table class="ds-table" data-zebra="true" id="daily-table"></table></div>
+					</details>
+				</div>
+			</section>
+
+			<section class="ds-card panel" data-color="neutral" id="explorer-card" aria-labelledby="explorer-heading">
+				<div class="panel-head">
+					<h2 class="ds-heading" data-size="xs" id="explorer-heading">Seksjoner og sider</h2>
+					<a class="ds-link download" id="explorer-csv" href="#">Last ned CSV</a>
+				</div>
+				<p class="ds-paragraph lead">
+					Velg en seksjon for å se delene av den, eller en side for å se utviklingen for den. Tallene for en seksjon er alle
+					sidene i den lagt sammen.
+				</p>
+				<nav class="ds-breadcrumbs" aria-label="Hva som vises"><ol id="explorer-crumbs"></ol></nav>
+				<div class="chart" id="explorer-chart" hidden></div>
+				<div class="table-toggle">
+					<details class="ds-details" id="explorer-details" hidden>
+						<summary>Vis som tabell</summary>
+						<div class="table-wrap"><table class="ds-table" data-zebra="true" id="explorer-daily-table"></table></div>
+					</details>
+				</div>
+				<p class="ds-paragraph" id="explorer-summary"></p>
+				<div class="explorer-actions">
+					<button type="button" class="ds-button" data-variant="secondary" id="explorer-parts" hidden>Vis delene av seksjonen</button>
+				</div>
+				<div class="table-wrap"><table id="sections-table" class="ds-table numbers" data-hover="true"></table></div>
+				<button type="button" class="ds-button more" data-variant="secondary" id="sections-more" hidden>Vis alle</button>
+			</section>
+
+			<section class="ds-card panel" data-color="neutral" aria-labelledby="pages-heading">
+				<div class="panel-head">
+					<h2 class="ds-heading" data-size="xs" id="pages-heading">Mest besøkte sider</h2>
+					<a class="ds-link download" id="pages-csv" href="#">Last ned CSV</a>
+				</div>
+				<ds-field class="ds-field search">
+					<label class="ds-label">Søk i adresser</label>
+					<input class="ds-input" type="search" id="search" placeholder="for eksempel veiledning" autocomplete="off" />
+				</ds-field>
+				<p class="ds-paragraph" id="pages-summary"></p>
+				<div class="table-wrap"><table id="pages-table" class="ds-table numbers" data-hover="true"></table></div>
+				<button type="button" class="ds-button more" data-variant="secondary" id="pages-more" hidden>Vis flere</button>
+			</section>
+		</main>
+		<div class="chart-tooltip" id="tooltip" role="status" hidden></div>
+	</body>
+</html>
