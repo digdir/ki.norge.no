@@ -120,7 +120,6 @@ CI runs these checks on the pull request, but run them yourself first, for each 
   - `data-color` to change a color, rather than other variables;
   - its CSS classes and helpers, such as `ds-sr-only` and `ds-focus`, rather than your own. Don't give your own
     classes the `ds-` prefix.
-- No Tailwind, and no dark mode. Both are deliberate choices.
 - **Keep accessibility in mind.** This is a public sector site, so universal design is required by law. Read a
   component's accessibility guidance before you use it, and keep semantic HTML, keyboard use, labels and focus
   working.
