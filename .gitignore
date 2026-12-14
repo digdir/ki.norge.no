@@ -23,6 +23,8 @@ Thumbs.db
 
 # Claude Code
 .claude/
+# Personal instructions; the shared ones are AGENTS.md
+CLAUDE.local.md
 
 # Strapi
 apps/cms/.tmp/

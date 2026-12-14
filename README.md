@@ -4,7 +4,7 @@ Portal for artificial intelligence in the Norwegian public sector, run by the No
 
 - The documentation starts in [docs/README.md](docs/README.md).
 - How to run the project locally and contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
-- Agents start in [CLAUDE.md](CLAUDE.md).
+- The guidelines for people and agents who change the code: [AGENTS.md](AGENTS.md).
 
 ## The folders
 

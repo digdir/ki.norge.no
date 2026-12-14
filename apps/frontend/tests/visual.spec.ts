@@ -53,9 +53,8 @@ test.describe('Visual regression tests', () => {
   });
 
   // The dark mode tests are REMOVED (2026-08-07). The site has no dark mode:
-  // Layout.astro hardcodes data-color-scheme="light", and CLAUDE.md lists
-  // "No dark mode (deliberate choice)". The test expected class=/dark/ on <html>,
-  // which can never be true.
+  // Layout.astro hardcodes data-color-scheme="light". The test expected
+  // class=/dark/ on <html>, which can never be true.
 });
 
 test.describe('Responsive layouts', () => {

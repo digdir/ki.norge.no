@@ -162,7 +162,7 @@ Start it with:
   pnpm run cms:dev:db-copy
 
 and log in at https://localhost:44391/umbraco with the local admin from
-CLAUDE.md (admin@ki.norge.no). Entra ID login is not available locally.
+AGENTS.md (admin@ki.norge.no). Entra ID login is not available locally.
 
 Images do not load: media lives in Azure Blob, not in the database.
 Back to SQLite:  scripts/db/refresh-local-db.sh --off

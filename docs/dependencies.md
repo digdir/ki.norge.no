@@ -146,7 +146,7 @@ Applies to all upgrades of `Umbraco.Cms`, `Umbraco.Cms.DevelopmentMode.Backoffic
    ORDER BY 1, 3;
    ```
    Run with `sqlite3 -readonly apps/cms-umbraco/umbraco/Data/Umbraco.sqlite.db "<query>" > a.txt`.
-4. **Add test content in A** with some blocks, tags and fields from each content type, and publish. The local throwaway user from CLAUDE.md is fine here, only against localhost. Stop A.
+4. **Add test content in A** with some blocks, tags and fields from each content type, and publish. The local throwaway user from AGENTS.md is fine here, only against localhost. Stop A.
 5. **Copy the database from A to B,** same path, with A stopped. Copy `apps/cms-umbraco/wwwroot/media` too, if the test content has images. Start B with the same environment variables.
    B runs from a different path and so has a different application id. It then sees A's row in `umbracoServer` as another server, starts as `Subscriber`, and uSync skips the import ("uSync will not run the startup import"). Empty the table in B's copy first: `sqlite3 <B's db> "DELETE FROM umbracoServer;"`. The log should say the role is `Single`.
 6. **Check the log in B** (`apps/cms-umbraco/umbraco/Logs/UmbracoTraceLog.*.json`):

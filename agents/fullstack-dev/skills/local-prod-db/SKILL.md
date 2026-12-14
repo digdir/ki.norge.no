@@ -57,7 +57,7 @@ Start them with it rather than by hand. It:
 
 What to expect:
 
-- The import gives the copy a local admin, `admin@ki.norge.no` with the local password in `CLAUDE.md`, so you can
+- The import gives the copy a local admin, `admin@ki.norge.no` with the local password in `AGENTS.md`, so you can
   sign in to the backoffice. Entra sign-in does not work locally.
 - When the branch has a newer Umbraco than the environment, the first start upgrades the database. That is expected,
   and only happens here. Import again to get back to the environment's version.
