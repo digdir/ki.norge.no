@@ -170,13 +170,6 @@ How each part is deployed, and in which order, is in `docs/deploy.md`. Everythin
 - **Frontend:** Cloudflare Workers with `pnpm run frontend:deploy:prod` (and `:tt02`). The scripts stop when the
   working tree is not clean, otherwise switch to `main`, and stop if `main` is not in sync with origin.
 
-## Important decisions
-
-- Media lives in Azure Blob (`AzureBlobMediaComposer.cs`). `umbraco-media` is deliberately not mounted on
-  `/app/wwwroot/media`, see `syncroot/base/umbraco/deployment.yaml`.
-- No dark mode, and no Tailwind.
-- No admin login and no coming-soon wall in the frontend. Health is checked on the public `/health`.
-
 ## Documentation
 
 **Where.** All documentation lives in `docs/`. The entry point for humans is `docs/README.md`, and the index for agents
