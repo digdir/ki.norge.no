@@ -146,16 +146,15 @@ Where to look things up:
 
 **Schema changes NO LONGER reach production through the composer.** Both `syncroot/prod/` and `syncroot/tt02/` set
 `USYNC_OWNS_SCHEMA=true`, and `ContentTypeComposer` then skips the whole schema asserting
-(`ContentTypeComposer.cs:116`). It still runs locally, where the variable is missing. A new field added in the composer is therefore green locally and
-in CI, and never shows up in prod. The schema in production comes from the `.config` files under
-`apps/cms-umbraco/uSync/`, which are exported from prod. **Ask `larsekhansen` before you plan a schema change.** The
-flow is being reworked, and stage 2 removes the composer. A new Block List module is described in `docs/development.md`.
+(`ContentTypeComposer.cs:116`). It still runs locally, where the variable is missing. A new field added in the
+composer is therefore green locally and in CI, and never shows up in prod. The schema in production comes from the
+`.config` files under `apps/cms-umbraco/uSync/`, which are exported from prod. The flow is being reworked, and stage 2
+removes the composer. A new Block List module is described in `docs/development.md`.
 
 **uSync owns the schema in prod. Do NOT regenerate `apps/cms-umbraco/uSync/`.** The files there are prod's schema, and
 are imported on every startup. uSync re-keys on import, and the content types have random GUIDs per database. An export
 taken from a local machine or tt02 and committed gives the prod types new keys, and makes ALL block content
-"Unsupported". If you are going to export or commit anything there, **stop and ask `larsekhansen` first**, and say what
-the consequence is. The export must always be taken from prod. `SchemaRekeyGuard` aborts an import that would re-key,
+"Unsupported". The export must always be taken from prod. `SchemaRekeyGuard` aborts an import that would re-key,
 but it is a safeguard, not a permission. See `apps/cms-umbraco/uSync/README.md`.
 
 **Never write content from code.** The schema was set in code through `ContentTypeComposer`, but content nodes must
@@ -241,13 +240,3 @@ interpretation.
 Never put a secret of any environment in a file, a commit or a pull request. Local overrides go in git-ignored files,
 such as `.env` files and `apps/cms-umbraco/appsettings.Local.json`. `appsettings.Development.json` is committed, and
 holds only local values.
-
-## The team
-
-- Sara: editor, responsible for content
-- Eira: designer
-- Benjamin: AI search API
-- Pooria: developer
-- Marie: project manager
-- Kenneth Helland: norge.no domain owner
-- drift@digdir.no: DNS changes
