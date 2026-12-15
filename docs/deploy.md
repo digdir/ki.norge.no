@@ -6,6 +6,7 @@ A recipe for releasing new versions after code has changed.
 - [Umbraco CMS](#umbraco-cms)
 - [Cache worker (cache-kinorgeportal)](#cache-worker-cache-kinorgeportal)
 - [CMS worker (cms-kinorgeportal)](#cms-worker-cms-kinorgeportal)
+- [Snapshot worker (snapshot-kinorgeportal)](#snapshot-worker-snapshot-kinorgeportal)
 - [Statistics worker (stats-kinorgeportal)](#statistics-worker-stats-kinorgeportal)
 - [Order when several parts change](#order-when-several-parts-change)
 
@@ -139,6 +140,18 @@ pnpm run cms-kinorgeportal:deploy:prod
 Test that login to `https://cms.ki.norge.no/umbraco` works afterwards.
 
 Keep `workers_dev` set to `true` for this worker. `pnpm run frontend:dev:prod` and the search reindex use the workers.dev hostname. Before #962 it also carried prod media to the browser, and when it was turned off the images dropped out for ten minutes.
+
+## Snapshot worker (snapshot-kinorgeportal)
+
+tt02 only for now. Deploy it before the cache worker, which binds to it:
+
+```bash
+pnpm run snapshot-kinorgeportal:deploy:tt02
+pnpm run cache-kinorgeportal:deploy:tt02
+```
+
+A Workflow run that is going when you deploy resumes on the new code, so do not rename its steps. Taking a snapshot
+and turning fallback on and off is in [snapshot-fallback.md](snapshot-fallback.md).
 
 ## Statistics worker (stats-kinorgeportal)
 

@@ -78,6 +78,8 @@ For caching whole pages, a separate small worker runs in front of the page engin
 
 The worker also removes the link label `?fra=` from the address before the cache lookup, and counts it. See [link-statistics.md](link-statistics.md).
 
+When the KV key `fallback:mode` is `on`, the cache worker sends what the cache cannot answer to `snapshot-kinorgeportal` instead of the page engine. That worker serves a copy of the whole site from R2, taken by a Cloudflare Workflow, so the site stays readable while Umbraco or Azure is down. `/api/` and `/health` always go to the page engine. Set up in tt02 only for now. See [snapshot-fallback.md](snapshot-fallback.md).
+
 Code: `apps/cache-kinorgeportal`. Workers: `cache-kinorgeportal-prod` and `cache-kinorgeportal-tt02`.
 
 The cache is purged in two places:
@@ -211,6 +213,7 @@ The result is reused for 15 seconds. When it expires, one request refreshes it w
 | Frontend | `ki-norge-frontend-prod` | `ki-norge-frontend-tt02` |
 | Cache worker | `cache-kinorgeportal-prod` | `cache-kinorgeportal-tt02` |
 | CMS worker | `cms-kinorgeportal-prod` | `cms-kinorgeportal-tt02` |
+| Snapshot worker | not set up | `snapshot-kinorgeportal-tt02` |
 | Portal | ki.norge.no | ki.test.norge.no |
 | Umbraco | cms.ki.norge.no | cms.ki.test.norge.no |
 | Database | AzureSQL | AzureSQL |

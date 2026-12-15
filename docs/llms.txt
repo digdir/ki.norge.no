@@ -23,6 +23,7 @@
 - [Dependencies](dependencies.md): where the dependencies live, how they are updated and the traps from earlier rounds.
 - [Composers in the CMS](cms-composers.md): what each composer does, whether it runs in prod and tt02, which config turns it on, and the traps.
 - [Cache purge](cloudflare-cache-purge.md): how the CMS purges the Cloudflare cache on publish, and the purge on deploy.
+- [Snapshot and fallback mode](snapshot-fallback.md): the `snapshot-kinorgeportal` worker, which keeps a copy of the site in R2, the switch in the cache worker that serves it when the CMS is down, the runbook for turning it on and off, and the setup per environment.
 - [syncroot](syncroot.md): the Kubernetes manifests for the CMS in dis-core.
 - [syncroot/README.md](../syncroot/README.md): points to syncroot.md and deploy.md.
 - [Web statistics](web-statistics.md): the `stats-kinorgeportal` worker, which copies daily page views and referrers from Cloudflare's analytics into D1 and serves statistikk-kinorge.altinn.no behind Cloudflare Access, with the setup in Cloudflare.

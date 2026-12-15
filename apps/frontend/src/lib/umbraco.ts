@@ -1,5 +1,6 @@
 import contentRoutesConfig from '../../../../shared/content-routes.json';
 import { tekstliste } from './eksempel-merkelapper';
+import { CmsUnavailableError } from './cms-unavailable';
 
 const UMBRACO_URL = process.env.UMBRACO_URL || import.meta.env.UMBRACO_URL || 'http://localhost:5000';
 const API_KEY = process.env.UMBRACO_API_KEY || import.meta.env.UMBRACO_API_KEY;
@@ -756,10 +757,12 @@ async function fetchCollection<T>(
   const url = `${API_BASE}?${params.toString()}`;
 
   try {
-    const res = await fetch(url, { headers });
+    const res = await fetch(url, { headers }).catch((error) => {
+      throw new CmsUnavailableError(`Umbraco API unreachable: ${error}`);
+    });
 
     if (!res.ok) {
-      throw new Error(`Umbraco API error: ${res.status} ${res.statusText}`);
+      throw new CmsUnavailableError(`Umbraco API error: ${res.status} ${res.statusText}`);
     }
 
     const data: UmbracoResponse<T> = await res.json();
@@ -971,6 +974,8 @@ export interface RawContentNode {
  * The Delivery API caps page size, so loop on take/skip until we have pulled
  * `total`. Returns whatever was collected; a failed page stops the crawl rather
  * than emptying the result, so one bad request cannot wipe out the sitemap.
+ * When not even the first page comes back, the CMS is down, and an empty result
+ * would look like a site without content.
  */
 export async function fetchAllPublishedContent(options: FetchOptions = {}): Promise<RawContentNode[]> {
   const PAGE_SIZE = 100;
@@ -981,6 +986,7 @@ export async function fetchAllPublishedContent(options: FetchOptions = {}): Prom
   while (skip < total) {
     const params = new URLSearchParams({ take: String(PAGE_SIZE), skip: String(skip) });
     const data = await deliveryApiFetch<UmbracoResponse<unknown>>(`?${params.toString()}`, options);
+    if (!data && skip === 0) throw new CmsUnavailableError('Umbraco content crawl failed on the first page');
     if (!data) break;
     const items = data.items ?? [];
     for (const item of items) {

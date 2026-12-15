@@ -1,0 +1,53 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "snapshot-kinorgeportal",
+	"account_id": "4c4f444ed739a1c06fe2f2aa5195a8a8",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-05-29",
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true,
+	"compatibility_flags": ["nodejs_compat"],
+	// No public route: requests only arrive through the SNAPSHOT binding in cache-kinorgeportal.
+	"workers_dev": false,
+
+	// The top level is only used for local development and tests (wrangler dev / vitest).
+	// R2, KV and Workflows are simulated locally by Miniflare.
+	// Bindings are not inherited by environments, so each env below repeats them.
+	"vars": {
+		"SITE_ORIGIN": "http://localhost:4321",
+		"BATCH_SIZE": "25",
+		"CONCURRENCY": "4",
+		"KEEP_SNAPSHOTS": "3",
+		"MIN_SUCCESS_RATIO": "0.98",
+		// Max pages fetched by following links that are not in the page list, over all rounds.
+		"LINKED_PAGES_LIMIT": "500"
+	},
+	// No FRONTEND binding here: tests pass a fake, and a local run binds the frontend in its own config.
+	"r2_buckets": [{ "binding": "SNAPSHOTS", "bucket_name": "kinorgeportal-snapshots-local" }],
+	"kv_namespaces": [{ "binding": "FALLBACK_KV", "id": "local" }],
+	"workflows": [{ "name": "snapshot-kinorgeportal-local", "binding": "SNAPSHOT_WORKFLOW", "class_name": "SnapshotWorkflow" }],
+
+	"env": {
+		"tt02": {
+			"name": "snapshot-kinorgeportal-tt02",
+			// No nightly run: snapshots are taken manually (wrangler workflows trigger).
+			// Prod gets "triggers": { "crons": ["0 2 * * *"] } (02:00 UTC).
+			"triggers": { "crons": [] },
+			"vars": {
+				"SITE_ORIGIN": "https://ki.test.norge.no",
+				"BATCH_SIZE": "25",
+				"CONCURRENCY": "4",
+				"KEEP_SNAPSHOTS": "3",
+				"MIN_SUCCESS_RATIO": "0.98",
+				"LINKED_PAGES_LIMIT": "500"
+			},
+			"services": [{ "binding": "FRONTEND", "service": "ki-norge-frontend-tt02" }],
+			"r2_buckets": [{ "binding": "SNAPSHOTS", "bucket_name": "kinorgeportal-snapshots-tt02", "jurisdiction": "eu" }],
+			// kinorgeportal-fallback-tt02. cache-kinorgeportal-tt02 binds the same namespace.
+			"kv_namespaces": [{ "binding": "FALLBACK_KV", "id": "TODO-kinorgeportal-fallback-tt02" }],
+			"workflows": [{ "name": "snapshot-kinorgeportal-tt02", "binding": "SNAPSHOT_WORKFLOW", "class_name": "SnapshotWorkflow" }]
+		}
+	}
+}

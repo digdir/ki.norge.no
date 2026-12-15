@@ -1,4 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
+import type { APIContext } from 'astro';
 import {
   htmlToMarkdown,
   prefersMarkdown,
@@ -10,6 +11,7 @@ import { CONTENT_SIGNAL } from './lib/robots';
 import { DEV_CSP, FALLBACK_CSP } from './lib/csp';
 import { isMediaPath } from './lib/media-proxy';
 import { PREVIEW_COOKIE, bypassesCache, previewCookieOptions, resolvePreview, withoutSecret } from './lib/preview';
+import { isCmsUnavailable } from './lib/cms-unavailable';
 
 /**
  * Edge caching middleware.
@@ -92,6 +94,20 @@ async function toMarkdownResponse(
   }
 }
 
+/**
+ * A page that could not get its content from the CMS answers with the 503 page. Without this a detail page gave an
+ * empty 500, and the snapshot of the site and the cache worker treat a 503 as temporary.
+ */
+async function renderOrCmsUnavailable(render: () => Promise<Response>, context: APIContext): Promise<Response> {
+  try {
+    return await render();
+  } catch (error) {
+    if (!isCmsUnavailable(error)) throw error;
+    console.error('[cms] unavailable, answering with the 503 page', error);
+    return context.rewrite('/503');
+  }
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
   const { url, cookies } = context;
 
@@ -127,7 +143,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // URL gives its own cache key, and that is what makes this path reliable.
   const markdownRoute = isPage ? pathFromMarkdownPath(url.pathname) : null;
 
-  let response = markdownRoute ? await next(markdownRoute) : await next();
+  let response = await renderOrCmsUnavailable(() => (markdownRoute ? next(markdownRoute) : next()), context);
 
   const isHtml = response.headers.get('Content-Type')?.startsWith('text/html') ?? false;
   const wantsMarkdownByAccept =

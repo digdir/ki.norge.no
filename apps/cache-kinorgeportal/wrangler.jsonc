@@ -19,6 +19,18 @@
 				{
 					"binding": "FRONTEND",
 					"service": "ki-norge-frontend-tt02"
+				},
+				// Fallback mode, see docs/snapshot-fallback.md. snapshot-kinorgeportal-tt02 must be deployed first.
+				{
+					"binding": "SNAPSHOT",
+					"service": "snapshot-kinorgeportal-tt02"
+				}
+			],
+			// kinorgeportal-fallback-tt02, the same namespace snapshot-kinorgeportal-tt02 binds.
+			"kv_namespaces": [
+				{
+					"binding": "FALLBACK_KV",
+					"id": "TODO-kinorgeportal-fallback-tt02"
 				}
 			]
 		},

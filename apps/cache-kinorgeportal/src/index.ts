@@ -1,3 +1,4 @@
+import { isFallbackOn } from "./fallback-switch";
 import { countLinkUse, isCountable, osloDay, takeOrigin } from "./link-counts";
 
 // Preview is carried by a cookie, and the cache looks up on the URL alone. Without
@@ -52,7 +53,8 @@ export default {
 
 		if (!response) {
 			try {
-				response = await env.FRONTEND.fetch(upstream);
+				const fromSnapshot = !isMachineRoute(url) && (await isFallbackOn(env));
+				response = fromSnapshot ? await fetchFromSnapshot(upstream, url, env) : await env.FRONTEND.fetch(upstream);
 			} catch (error) {
 				throw new Error(`Failed to fetch GET-request from origin: ${error}`);
 			}
@@ -87,3 +89,18 @@ export default {
 		return response;
 	},
 } satisfies ExportedHandler<Env>;
+
+// Always answered by the frontend, also in fallback mode, so /health reports the real state of the CMS.
+function isMachineRoute(url: URL): boolean {
+	return url.pathname.startsWith("/api/") || url.pathname === "/health";
+}
+
+// The frontend's own static files survive a CMS outage. A page cached before fallback was turned on can refer to
+// build files from a deploy newer than the snapshot, so those are fetched from the frontend when the snapshot has none.
+// Snapshot responses are cached like the frontend's: when fallback is turned off, the edge cache must be purged.
+async function fetchFromSnapshot(request: Request, url: URL, env: Env): Promise<Response> {
+	const response = await env.SNAPSHOT!.fetch(request);
+	const isFrontendFile = /\.[a-z0-9]{1,8}$/i.test(url.pathname) && !url.pathname.startsWith("/media/");
+	if (response.status !== 404 || !isFrontendFile) return response;
+	return env.FRONTEND.fetch(request);
+}
