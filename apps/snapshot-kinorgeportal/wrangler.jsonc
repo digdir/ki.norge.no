@@ -46,7 +46,7 @@
 			"services": [{ "binding": "FRONTEND", "service": "ki-norge-frontend-tt02" }],
 			"r2_buckets": [{ "binding": "SNAPSHOTS", "bucket_name": "kinorgeportal-snapshots-tt02", "jurisdiction": "eu" }],
 			// kinorgeportal-fallback-tt02. cache-kinorgeportal-tt02 binds the same namespace.
-			"kv_namespaces": [{ "binding": "FALLBACK_KV", "id": "TODO-kinorgeportal-fallback-tt02" }],
+			"kv_namespaces": [{ "binding": "FALLBACK_KV", "id": "6c3802adcc5545e88afa3f530a4a76ac" }],
 			"workflows": [{ "name": "snapshot-kinorgeportal-tt02", "binding": "SNAPSHOT_WORKFLOW", "class_name": "SnapshotWorkflow" }]
 		}
 	}
