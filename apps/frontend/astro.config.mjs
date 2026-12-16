@@ -15,7 +15,8 @@ const sha256 = (/** @type {string} */ file) =>
 // The Cloudflare adapter's workerd runtime fails ("Network connection lost") when it fetches
 // from the Cloudflare-fronted CMS on workers.dev. The node adapter's fetch works fine.
 // Build/deploy always uses cloudflare().
-const useNodeAdapter = process.env.DEV_USE_NODE === '1';
+// Unit tests (Vitest, which sets VITEST) also use the node adapter: the Cloudflare one's dev plugin does not start there.
+const useNodeAdapter = process.env.DEV_USE_NODE === '1' || Boolean(process.env.VITEST);
 
 // https://astro.build/config
 export default defineConfig({
