@@ -1137,6 +1137,70 @@ export async function enrichBlocksInternalLinks(
   await enrichRteInternalLinks(blocks, options, cache);
 }
 
+// ── Complete and strict reads, for the open data files ──────────
+//
+// A page tolerates a failed lookup: a link becomes "#" and the page renders. A
+// file cached for everyone must not, so these throw on every failure but a 404,
+// and read a content type to the end instead of stopping at one page.
+
+const PAGE_SIZE = 100;
+
+export async function fetchEveryItem<T>(contentType: string): Promise<T[]> {
+  const items: T[] = [];
+  for (;;) {
+    const page = await fetchCollection<T>(contentType, { skip: items.length, take: PAGE_SIZE });
+    items.push(...page.data);
+    const total = page.meta.pagination.total;
+    if (items.length >= total) return items;
+    if (page.data.length === 0) throw new Error(`Umbraco gave ${items.length} of ${total} ${contentType}`);
+  }
+}
+
+export async function fetchAncestorsStrictly(id: string): Promise<ResolvedContentItem[]> {
+  const data = await strictDeliveryApiFetch<UmbracoResponse<ResolvedContentItem>>(`?fetch=ancestors:${id}`);
+  if (!data) throw new Error(`Umbraco found no ancestors for ${id}`);
+  return data.items ?? [];
+}
+
+/**
+ * Resolves the internal links in every rich text field under `root`, like
+ * enrichRteInternalLinks, but a failed lookup throws. A link to a page that is
+ * gone (404) is removed and its text kept, rather than pointing to "#".
+ */
+export async function resolveInternalLinksStrictly(root: unknown): Promise<void> {
+  const fields = collectRteFields(root);
+  const ids = new Set(fields.flatMap((field) => [...collectInternalLinkIds(field.get())]));
+  const urls = new Map<string, string>();
+  await Promise.all([...ids].map(async (id) => {
+    const url = await strictContentUrl(id);
+    if (url) urls.set(id, url);
+  }));
+  const gone = new Set([...ids].filter((id) => !urls.has(id)));
+  for (const field of fields) field.set(replaceInternalLinks(removeLinks(field.get(), gone), urls));
+}
+
+async function strictContentUrl(id: string): Promise<string | null> {
+  const item = await strictDeliveryApiFetch<ResolvedContentItem>(`/item/${id}`);
+  if (!item) return null;
+  const ancestors = NEEDS_ANCESTORS.has(item.contentType) ? await fetchAncestorsStrictly(id) : [];
+  const url = buildUrlForContent(item, ancestors);
+  return url === '#' ? null : url;
+}
+
+function removeLinks(html: string, ids: Set<string>): string {
+  if (ids.size === 0) return html;
+  return html.replace(/<a\b[^>]*data-internal-link-id="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g, (link, id, text) =>
+    ids.has(id) ? text : link,
+  );
+}
+
+async function strictDeliveryApiFetch<T>(path: string): Promise<T | null> {
+  const res = await fetch(`${API_BASE}${path}`, { headers: { 'Accept': 'application/json' } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Umbraco Delivery API error ${res.status} for ${path}`);
+  return await res.json() as T;
+}
+
 // ── Map Umbraco item to our content type interfaces ─────────────
 
 function mapItem<T>(item: UmbracoItem, contentType: string): T {
@@ -2213,11 +2277,14 @@ export async function getVeiledningGuide(slug: string, options: FetchOptions = {
   return fetchBySlug<VeiledningGuide>('veiledningGuide', slug, options);
 }
 
+/** A guide's steps in the order the site shows them: by steg, then understeg. */
+export function sortSteps(steps: VeiledningSteg[]): VeiledningSteg[] {
+  return [...steps].sort((a, b) => a.steg !== b.steg ? a.steg - b.steg : a.understeg - b.understeg);
+}
+
 export async function getVeiledningSteg(guideSlug: string, options: FetchOptions = {}) {
   const result = await fetchCollection<VeiledningSteg>('veiledningSteg', { ...options, take: 100 });
-  const steps = result.data
-    .filter(s => s.guideSlug === guideSlug)
-    .sort((a, b) => a.steg !== b.steg ? a.steg - b.steg : a.understeg - b.understeg);
+  const steps = sortSteps(result.data.filter(s => s.guideSlug === guideSlug));
   // Share a cache across all steps in the guide — internal targets repeat across
   // step bodies and we only want one Delivery API round-trip per target.
   const cache = new Map<string, string>();

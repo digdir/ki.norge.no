@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
 import { fileResponse } from '../../lib/open-data';
-import { veiledningerDataset } from '../../lib/open-data-veiledninger';
+import { guidanceDataset } from '../../lib/open-data-guidance';
 
-export const GET: APIRoute = () => fileResponse(veiledningerDataset, 'jsonl');
+export const GET: APIRoute = () => fileResponse(guidanceDataset, 'jsonl');

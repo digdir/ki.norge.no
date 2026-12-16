@@ -3,17 +3,20 @@ import ArticleBlocksRenderer from '../components/shared/ArticleBlocksRenderer.as
 import VeiledningBlocksRenderer from '../components/shared/VeiledningBlocksRenderer.astro';
 import type { UmbracoBlock } from './umbraco';
 
-export type BlockKind = 'veiledning' | 'artikkel';
+export type BlockKind = 'guidance' | 'article';
 
-// Renders the blocks with the same components the guidance pages use, so the
-// text in the dataset is the text on the page. Kept apart from the dataset so the
-// unit tests, which run without Astro's compiler, can replace it.
+// The same components the guidance pages render their blocks with, so the text
+// in the dataset is the text on the page.
 let container: Promise<AstroContainer> | undefined;
 
-export async function renderBlocksHtml(kind: BlockKind, blocks: UmbracoBlock[] | undefined): Promise<string> {
+export async function renderBlocksHtml(
+  kind: BlockKind,
+  blocks: UmbracoBlock[] | undefined,
+  defaultDate?: string,
+): Promise<string> {
   if (!blocks || blocks.length === 0) return '';
-  const renderer = kind === 'veiledning' ? VeiledningBlocksRenderer : ArticleBlocksRenderer;
-  return (await sharedContainer()).renderToString(renderer, { props: { blocks } });
+  if (kind === 'guidance') return (await sharedContainer()).renderToString(VeiledningBlocksRenderer, { props: { blocks } });
+  return (await sharedContainer()).renderToString(ArticleBlocksRenderer, { props: { blocks, defaultDate } });
 }
 
 function sharedContainer(): Promise<AstroContainer> {
