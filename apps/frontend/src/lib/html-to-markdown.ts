@@ -114,6 +114,11 @@ function inlineOf(el: Element, ctx: Ctx): string {
   return renderInline(el, ctx).replace(/[ \t]+/g, ' ').replace(/ +\n/g, '\n').trim();
 }
 
+// For headings, table cells and accordion titles, which must stay on one line.
+function singleLine(text: string): string {
+  return text.replace(/\s*\n\s*/g, ' ');
+}
+
 function renderList(el: Element, ctx: Ctx, depth: number): string {
   const ordered = el.tagName === 'OL';
   const indent = '  '.repeat(depth);
@@ -156,7 +161,7 @@ function renderTable(el: Element, ctx: Ctx): string {
     [...row.children]
       .filter((c) => c.tagName === 'TD' || c.tagName === 'TH')
       // Pipe characters would split the column in two.
-      .map((c) => inlineOf(c, ctx).replace(/\n/g, ' ').replaceAll('|', '\\|'));
+      .map((c) => singleLine(inlineOf(c, ctx)).replaceAll('|', '\\|'));
 
   const table = rows.map(cellsOf).filter((r) => r.length);
   if (!table.length) return '';
@@ -178,7 +183,7 @@ function renderBlock(el: Element, ctx: Ctx): string {
 
   const level = HEADING_LEVELS[el.tagName];
   if (level) {
-    const text = inlineOf(el, ctx).replace(/\n/g, ' ');
+    const text = singleLine(inlineOf(el, ctx));
     return text ? `${'#'.repeat(level)} ${text}` : '';
   }
 
@@ -209,6 +214,11 @@ function renderBlock(el: Element, ctx: Ctx): string {
     case 'FIGCAPTION': {
       const text = inlineOf(el, ctx);
       return text ? `*${text}*` : '';
+    }
+    case 'SUMMARY': {
+      // An accordion's title. As a plain paragraph it read as the first line of its answer.
+      const text = singleLine(inlineOf(el, ctx));
+      return text ? `**${text}**` : '';
     }
     case 'IMG':
     case 'A':

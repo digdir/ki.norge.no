@@ -94,6 +94,15 @@ describe('htmlToMarkdown', () => {
     expect(md).toContain('`kode`');
   });
 
+  test('an accordion title becomes bold text on its own line above its content', () => {
+    const md = bodyOf(page('<details><summary>Hva er personvern?</summary><div><p>Personvern handler om …</p></div></details>'));
+    expect(md).toBe('**Hva er personvern?**\n\nPersonvern handler om …');
+  });
+
+  test('an empty accordion title is left out', () => {
+    expect(bodyOf(page('<details><summary> </summary><p>Innhold</p></details>'))).toBe('Innhold');
+  });
+
   test('line breaks inside emphasis are not eaten by the markers', () => {
     // Editor pattern from the RTE: <strong>Tittel<br><br></strong>Tekst
     const md = bodyOf(page('<p><strong>Mandag<br><br></strong>Klokken 13</p>'));
