@@ -94,6 +94,30 @@ describe('htmlToMarkdown', () => {
     expect(md).toContain('`kode`');
   });
 
+  test('a single line break becomes a hard line break', () => {
+    expect(bodyOf(page('<p>Nkom åpner sandkassen.<br>Les mer om KI-sandkassen</p>'))).toBe(
+      'Nkom åpner sandkassen.\\\nLes mer om KI-sandkassen',
+    );
+  });
+
+  test('a double line break becomes a paragraph break', () => {
+    expect(bodyOf(page('<p>Første avsnitt<br><br>Andre avsnitt</p>'))).toBe('Første avsnitt\n\nAndre avsnitt');
+  });
+
+  test('a line break at the start or end of a paragraph or list item is dropped', () => {
+    expect(bodyOf(page('<p><br>Tekst<br></p><ul><li>Punkt<br></li></ul>'))).toBe('Tekst\n\n- Punkt');
+  });
+
+  test('a single line break inside emphasis stays a hard line break outside the markers', () => {
+    expect(bodyOf(page('<p><strong>Mandag<br></strong>Klokken 13</p>'))).toBe('**Mandag**\\\nKlokken 13');
+  });
+
+  test('a line break in a heading or table cell becomes a space', () => {
+    expect(bodyOf(page('<h2>Del en<br>del to</h2><table><tr><td>a<br>b</td></tr></table>'))).toBe(
+      '## Del en del to\n\n| a b |\n| --- |',
+    );
+  });
+
   test('an accordion title becomes bold text on its own line above its content', () => {
     const md = bodyOf(page('<details><summary>Hva er personvern?</summary><div><p>Personvern handler om …</p></div></details>'));
     expect(md).toBe('**Hva er personvern?**\n\nPersonvern handler om …');
