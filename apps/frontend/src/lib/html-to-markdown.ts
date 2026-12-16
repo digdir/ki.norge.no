@@ -119,7 +119,9 @@ function inlineOf(el: Element, ctx: Ctx): string {
 /**
  * Collapses spaces and turns the newlines left by <br> into markdown: two or more
  * make a paragraph break, one makes a hard line break (backslash and newline).
- * Breaks at the ends are dropped, where a backslash would show as text.
+ * Breaks at the ends are dropped, where a backslash would show as text. A line
+ * after a break that starts like a list, heading or quote is escaped, or markdown
+ * would read the break as the end of the paragraph and the backslash as text.
  */
 function finishInline(text: string): string {
   return text
@@ -127,7 +129,9 @@ function finishInline(text: string): string {
     .replace(/ *\n */g, '\n')
     .trim()
     .replace(/\n{2,}/g, '\n\n')
-    .replace(/(?<!\n)\n(?!\n)/g, '\\\n');
+    .replace(/(?<!\n)\n(?!\n)/g, '\\\n')
+    .replace(/\n(\d+)([.)])/g, '\n$1\\$2')
+    .replace(/\n([-+#>])/g, '\n\\$1');
 }
 
 // For headings, table cells and accordion titles, which must stay on one line.

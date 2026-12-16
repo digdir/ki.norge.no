@@ -100,6 +100,16 @@ describe('htmlToMarkdown', () => {
     );
   });
 
+  test('a line after a line break that starts like a list, heading or quote stays text', () => {
+    expect(bodyOf(page('<p>Slik:<br>1. Les<br>- Skriv<br>+ Del<br># Lagre<br>&gt; Send<br>2) Sjekk</p>'))).toBe(
+      'Slik:\\\n1\\. Les\\\n\\- Skriv\\\n\\+ Del\\\n\\# Lagre\\\n\\> Send\\\n2\\) Sjekk',
+    );
+  });
+
+  test('a paragraph made by a double line break that starts like a list stays text', () => {
+    expect(bodyOf(page('<p>Slik:<br><br>1. Les</p>'))).toBe('Slik:\n\n1\\. Les');
+  });
+
   test('a double line break becomes a paragraph break', () => {
     expect(bodyOf(page('<p>Første avsnitt<br><br>Andre avsnitt</p>'))).toBe('Første avsnitt\n\nAndre avsnitt');
   });
