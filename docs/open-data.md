@@ -37,6 +37,17 @@ The files are made by the frontend on request, like `/llms.txt`. There is no bui
 - `src/middleware.ts` gives the page and the files the site-wide policy: ten minutes at the edge.
 - The CMS purges `/data` and a dataset's files on publish only when their paths are in `FrontendUrlResolver.cs` (step 5 above). Otherwise a change shows within the ten minutes.
 
+## Veiledninger
+
+`src/lib/open-data-guidance.ts`, served as `/data/veiledninger.parquet` and `/data/veiledninger.jsonl`.
+
+- **A row is a guidance page:** the overview of a guide with steps (`veiledning`), each step (`steg`), each article under a step (`stegartikkel`) and each single-page guide (`enkel`). The rows are ordered by guide title: the overview, then its steps by part and step, each followed by its articles. The single pages come last.
+- **Source:** the Umbraco Delivery API. Every content type is read to the end, page by page. A step article belongs to the step above it in the Umbraco tree. `forrige` and `neste` follow the steps' order, as the step pages do. An overview's `neste` is its first step, and the first step has no `forrige`, because the site has no link back to the overview, only the breadcrumb.
+- **`tekst`:** the page's content blocks, rendered with the same components as the page (Astro's container API) and converted with `htmlToMarkdown`, as the `.md` pages are. Title and ingress have their own columns.
+- **Links:** internal links are resolved to their address on the site. A link to a page that is gone keeps its text. A failed lookup fails the file with 502, so a file with broken links is never cached. Addresses always use `https://ki.norge.no`, also on tt02.
+- **Cost:** about 25 Delivery API requests per file with today's content: 4 lists, one lookup per internal link target, and one ancestor lookup per step article or nested link target.
+- **Purge:** publishing a `veiledningGuide`, `veiledningSteg`, `stegartikkel` or `enkelVeiledning` purges `/data` and both files.
+
 ## Not decided yet
 
 - The licence (`LICENCE`) and the contact address (`CONTACT`) in `open-data.ts` are placeholders.
