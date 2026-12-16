@@ -1167,22 +1167,28 @@ export async function fetchAncestorsStrictly(id: string): Promise<ResolvedConten
  * enrichRteInternalLinks, but a failed lookup throws. A link to a page that is
  * gone (404) is removed and its text kept, rather than pointing to "#".
  */
-export async function resolveInternalLinksStrictly(root: unknown): Promise<void> {
+export async function resolveInternalLinksStrictly(
+  root: unknown,
+  ancestorsOf: (id: string) => Promise<ResolvedContentItem[]> = fetchAncestorsStrictly,
+): Promise<void> {
   const fields = collectRteFields(root);
   const ids = new Set(fields.flatMap((field) => [...collectInternalLinkIds(field.get())]));
   const urls = new Map<string, string>();
   await Promise.all([...ids].map(async (id) => {
-    const url = await strictContentUrl(id);
+    const url = await strictContentUrl(id, ancestorsOf);
     if (url) urls.set(id, url);
   }));
   const gone = new Set([...ids].filter((id) => !urls.has(id)));
   for (const field of fields) field.set(replaceInternalLinks(removeLinks(field.get(), gone), urls));
 }
 
-async function strictContentUrl(id: string): Promise<string | null> {
+async function strictContentUrl(
+  id: string,
+  ancestorsOf: (id: string) => Promise<ResolvedContentItem[]>,
+): Promise<string | null> {
   const item = await strictDeliveryApiFetch<ResolvedContentItem>(`/item/${id}`);
   if (!item) return null;
-  const ancestors = NEEDS_ANCESTORS.has(item.contentType) ? await fetchAncestorsStrictly(id) : [];
+  const ancestors = NEEDS_ANCESTORS.has(item.contentType) ? await ancestorsOf(id) : [];
   const url = buildUrlForContent(item, ancestors);
   return url === '#' ? null : url;
 }

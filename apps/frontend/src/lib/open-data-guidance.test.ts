@@ -391,6 +391,19 @@ describe('guidance files', () => {
     expect(stepCollectionCalls()).toBe(1);
   });
 
+  test('look up the ancestors of a step article once, also when a page links to it', async () => {
+    const a = guide('ga', 'A', 'a');
+    nodes = [
+      root, a, step('a1', a, 1, 1),
+      stepArticle('x', 'X', ['root', 'ga', 'a1']),
+      singlePage('e1', 'E', { innhold: articleText(linkTo('x', 'artikkelen')) }),
+    ];
+
+    await getGuidanceRows();
+
+    expect(calls.filter((url) => url.searchParams.get('fetch') === 'ancestors:x')).toHaveLength(1);
+  });
+
   test('write publisert and endret as ISO times in UTC', async () => {
     nodes = [root, { ...singlePage('e1', 'E', { publisertDato: '2026-06-11' }), updateDate: '2026-06-12T08:09:10.5+02:00' }];
 

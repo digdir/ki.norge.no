@@ -85,13 +85,16 @@ async function fetchGuidanceContent(): Promise<GuidanceContent> {
     fetchEveryItem<Artikkel>('stegartikkel'),
     fetchEveryItem<Artikkel>('enkelVeiledning'),
   ]);
-  // One pass over every page, so a target linked from several costs one lookup.
+  // One pass over every page, so a target linked from several costs one lookup,
+  // and one ancestor lookup per page, shared by links and step article placement.
+  const ancestorsOf = memoized(fetchAncestorsStrictly);
   await resolveInternalLinksStrictly([
     ...guides.map((guide) => guide.innholdBlokker),
     ...steps.map((step) => step.innholdBlokker),
     ...[...articles, ...singlePages].map((page) => page.innhold),
-  ]);
-  const stepArticles = await placeStepArticles(byTitle(articles), new Set(steps.map((step) => step.id)));
+  ], ancestorsOf);
+  const stepIds = new Set(steps.map((step) => step.id));
+  const stepArticles = await placeStepArticles(byTitle(articles), stepIds, ancestorsOf);
   return { guides: byTitle(guides), steps, stepArticles, singlePages: byTitle(singlePages) };
 }
 
@@ -145,13 +148,13 @@ async function stepRow(guide: VeiledningGuide, step: VeiledningSteg, previous?: 
 
 // Which step an article belongs to is its parent in the Umbraco tree, the same
 // lookup its URL is built from.
-async function placeStepArticles(articles: Artikkel[], stepIds: Set<string>): Promise<PlacedArticle[]> {
-  const placed = await Promise.all(articles.map((article) => placeStepArticle(article, stepIds)));
+async function placeStepArticles(articles: Artikkel[], stepIds: Set<string>, ancestorsOf: AncestorLookup): Promise<PlacedArticle[]> {
+  const placed = await Promise.all(articles.map((article) => placeStepArticle(article, stepIds, ancestorsOf)));
   return placed.filter((p): p is PlacedArticle => p !== null);
 }
 
-async function placeStepArticle(article: Artikkel, stepIds: Set<string>): Promise<PlacedArticle | null> {
-  const ancestors = await fetchAncestorsStrictly(article.id);
+async function placeStepArticle(article: Artikkel, stepIds: Set<string>, ancestorsOf: AncestorLookup): Promise<PlacedArticle | null> {
+  const ancestors = await ancestorsOf(article.id);
   const stepId = ancestors.find((a) => a.contentType === 'veiledningSteg')?.id ?? '';
   const path = buildUrlForContent({ contentType: 'stegartikkel', id: article.id, properties: { slug: article.slug } }, ancestors);
   if (stepIds.has(stepId) && path !== '#') return { article, stepId, path };
@@ -229,6 +232,16 @@ function partTitle(guide: VeiledningGuide, part: number): string {
 
 function stepUrl(guide: VeiledningGuide, step: VeiledningSteg): string {
   return siteUrl(`/veiledning/${guide.slug}/${step.slug}`);
+}
+
+type AncestorLookup = typeof fetchAncestorsStrictly;
+
+function memoized(lookup: AncestorLookup): AncestorLookup {
+  const results = new Map<string, ReturnType<AncestorLookup>>();
+  return (id) => {
+    if (!results.has(id)) results.set(id, lookup(id));
+    return results.get(id)!;
+  };
 }
 
 function siteUrl(path: string): string {
