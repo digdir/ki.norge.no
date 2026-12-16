@@ -49,9 +49,7 @@ const typeLabels: Record<string, string> = {
 
 // Editors often write the type into the title ("Obs! ...", "Eksempel"), and "Obs: Obs!" reads badly.
 function titleNamesType(title: string, typeLabel: string): boolean {
-  const lower = title.trim().toLowerCase();
-  const word = typeLabel.toLowerCase();
-  return lower === word || [' ', ':', '!'].some((after) => lower.startsWith(word + after));
+  return new RegExp(`^${typeLabel}(?![\\p{L}\\p{N}])`, 'iu').test(title.trim());
 }
 ---
 
@@ -99,7 +97,7 @@ function titleNamesType(title: string, typeLabel: string): boolean {
           ) : (
             <>
               <AkselIcon name={ikon} class="veiledning-modul-ikon" />
-              <span class="ds-sr-only">{typeLabel}</span>
+              <span class="ds-sr-only">{`${typeLabel}:`}</span>
             </>
           )}
         </div>

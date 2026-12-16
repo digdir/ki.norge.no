@@ -42,6 +42,9 @@ describe('the box types are told apart without colour', () => {
     { block: { contentType: 'veiledningObs', content: { tittel: 'obs: husk personvernet', tekst: '<p>Tekst</p>' } }, title: 'obs: husk personvernet' },
     { block: { contentType: 'veiledningEksempel', content: { tittel: 'Eksempel', innhold: '<p>Tekst</p>' } }, title: 'Eksempel' },
     { block: { contentType: 'veiledningInfo', content: { tittel: 'Info om datakilder', innhold: '<p>Tekst</p>' } }, title: 'Info om datakilder' },
+    { block: { contentType: 'veiledningObs', content: { tittel: 'Obs. Husk personvernet', tekst: '<p>Tekst</p>' } }, title: 'Obs. Husk personvernet' },
+    { block: { contentType: 'veiledningObs', content: { tittel: 'Obs\u00a0KI trenger data', tekst: '<p>Tekst</p>' } }, title: 'Obs\u00a0KI trenger data' },
+    { block: { contentType: 'veiledningEksempel', content: { tittel: 'Eksempel, fra NAV', innhold: '<p>Tekst</p>' } }, title: 'Eksempel, fra NAV' },
   ];
 
   test.each(titlesWithType)('a title that already starts with its type, "$title", gets no hidden label', async ({ block, title }) => {
@@ -62,10 +65,18 @@ describe('the box types are told apart without colour', () => {
     expect(heading?.querySelector('.ds-sr-only')?.textContent).toBe(label);
   });
 
-  test('an info box without a title still names its type to screen readers', async () => {
+  test('an info box without a title still names its type to screen readers, as "Info:"', async () => {
     const { document } = parseHTML(`<main>${await render([{ contentType: 'veiledningInfo', content: { tittel: '', innhold: '<p>Tekst</p>' } }])}</main>`);
 
-    expect(document.querySelector('.veiledning-modul-head .ds-sr-only')?.textContent).toBe('Info');
+    expect(document.querySelector('.veiledning-modul-head .ds-sr-only')?.textContent).toBe('Info:');
+  });
+
+  test('the markdown of an example box without a title names the type as a lead-in, "Eksempel:"', async () => {
+    const html = await render([{ contentType: 'veiledningEksempel', content: { tittel: '', innhold: '<ul><li>Egne sensorer</li></ul>' } }]);
+
+    const page = htmlToMarkdown(`<html><body><main><h1>Veiledning</h1>${html}</main></body></html>`, 'https://ki.norge.no/veiledning/test');
+
+    expect(page?.markdown).toMatch(/^Eksempel:\n\n- Egne sensorer$/m);
   });
 
   test('the markdown of an obs box starts its title with "Obs:"', async () => {
