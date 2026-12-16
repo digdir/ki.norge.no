@@ -30,10 +30,36 @@ describe('the box types are told apart without colour', () => {
     expect(heading?.textContent?.startsWith(label)).toBe(true);
   });
 
-  test('an obs box without a title is still read as "Obs: Obs"', async () => {
+  test('an obs box without a title is read as "Obs", not "Obs: Obs"', async () => {
     const heading = headingOf(await render([{ contentType: 'veiledningObs', content: { tittel: '', tekst: '<p>Tekst</p>' } }]));
 
-    expect(heading?.textContent).toBe('Obs: Obs');
+    expect(heading?.textContent).toBe('Obs');
+    expect(heading?.querySelector('.ds-sr-only')).toBeNull();
+  });
+
+  const titlesWithType: { block: UmbracoBlock; title: string }[] = [
+    { block: { contentType: 'veiledningObs', content: { tittel: 'Obs! KI trenger godt strukturerte data', tekst: '<p>Tekst</p>' } }, title: 'Obs! KI trenger godt strukturerte data' },
+    { block: { contentType: 'veiledningObs', content: { tittel: 'obs: husk personvernet', tekst: '<p>Tekst</p>' } }, title: 'obs: husk personvernet' },
+    { block: { contentType: 'veiledningEksempel', content: { tittel: 'Eksempel', innhold: '<p>Tekst</p>' } }, title: 'Eksempel' },
+    { block: { contentType: 'veiledningInfo', content: { tittel: 'Info om datakilder', innhold: '<p>Tekst</p>' } }, title: 'Info om datakilder' },
+  ];
+
+  test.each(titlesWithType)('a title that already starts with its type, "$title", gets no hidden label', async ({ block, title }) => {
+    const heading = headingOf(await render([block]));
+
+    expect(heading?.querySelector('.ds-sr-only')).toBeNull();
+    expect(heading?.textContent).toBe(title);
+  });
+
+  const titlesOnlyStartingWithTheLetters: { block: UmbracoBlock; label: string }[] = [
+    { block: { contentType: 'veiledningInfo', content: { tittel: 'Informasjonssikkerhet', innhold: '<p>Tekst</p>' } }, label: 'Info: ' },
+    { block: { contentType: 'veiledningObs', content: { tittel: 'Observasjon av data', tekst: '<p>Tekst</p>' } }, label: 'Obs: ' },
+  ];
+
+  test.each(titlesOnlyStartingWithTheLetters)('a title where the type word runs on into a longer word keeps the hidden "$label"', async ({ block, label }) => {
+    const heading = headingOf(await render([block]));
+
+    expect(heading?.querySelector('.ds-sr-only')?.textContent).toBe(label);
   });
 
   test('an info box without a title still names its type to screen readers', async () => {
