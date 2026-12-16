@@ -2,6 +2,10 @@
 
 Decisions and milestones, newest first. Each entry says what was decided, why, and where the details are. The log starts 2026-10-05. See [README](README.md) for what the folder is for.
 
+## 2026-12-16
+
+- **KI Norge publishes its content as open datasets at `/data`.** Each dataset comes as Parquet, for data tools and AI services, and as JSON Lines, for developers. The datasets are added one per pull request, Veiledninger first. The licence and the contact address are not chosen yet, and must be before the page goes live. See [open-data.md](../open-data.md).
+
 ## 2026-12-04
 
 - **Web statistics for ki.norge.no, behind Cloudflare Access.** `stats-kinorgeportal` keeps daily page views and referrers from the norge.no zone's analytics in D1, beyond Cloudflare's 32 days, and shows them at statistikk-kinorge.altinn.no to the people the Access policy lists. The page lives under altinn.no rather than ki.norge.no because norge.no is a partial zone, where a new hostname needs a DNS order and a hostname on a Worker is uncertain; altinn.no is a full zone in the same account, as for statistikk.altinn.no. Ported from `stats-infoportal` in info.altinn.no with the same look and definitions, without the language merging and redirect lookups ki.norge.no has no use for, and with traffic sources grouped for the public sector audience. It reads what Cloudflare already logs, and sets no cookies. See [web-statistics.md](../web-statistics.md).

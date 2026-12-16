@@ -1,5 +1,6 @@
-import { parquetWriteBuffer } from 'hyparquet-writer/src/write.js';
-import type { SchemaElement } from 'hyparquet-writer';
+// The open datasets on /data: their types, and the files in Parquet, JSON and
+// JSON Lines, made on request from the same rows. See docs/open-data.md.
+import { parquetWriteBuffer, type SchemaElement } from 'hyparquet-writer';
 
 export type ColumnType = 'string' | 'int' | 'date' | 'timestamp' | 'string[]';
 
@@ -46,8 +47,10 @@ export function toJsonLines(rows: Row[]): string {
   return rows.map((row) => JSON.stringify(row) + '\n').join('');
 }
 
-// Cache-Control is left to src/middleware.ts, which gives every answer the
-// site-wide policy.
+/**
+ * Cache-Control is left to src/middleware.ts, which gives every answer the
+ * site-wide policy.
+ */
 export async function fileResponse(dataset: Dataset, format: FileFormat): Promise<Response> {
   let body: BodyInit;
   try {

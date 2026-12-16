@@ -5,8 +5,10 @@ export interface DatasetSummary {
   lastUpdated?: Date;
 }
 
-// The newest value in the dataset's date and timestamp columns, so the page
-// says when the content last changed rather than when the file was built.
+/**
+ * The newest value in the dataset's date and timestamp columns, so the page
+ * says when the content last changed rather than when the file was built.
+ */
 export async function summarizeDataset(dataset: Dataset): Promise<DatasetSummary> {
   const rows = await dataset.getRows();
   const timeColumns = dataset.columns
@@ -26,7 +28,7 @@ function toTime(value: unknown): number {
   return Number.NaN;
 }
 
-// null stands for a dataset that could not be read: the page must not be cached as missing it.
+/** null stands for a dataset that could not be read: the page must not be cached as missing it. */
 export function pageCacheControl(summaries: (DatasetSummary | null)[]): string | undefined {
   return summaries.includes(null) ? 'private, no-store' : undefined;
 }

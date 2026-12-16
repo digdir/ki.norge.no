@@ -2,14 +2,15 @@
 import Layout from '../../components/layout/Layout.astro';
 import DatasetCard from '../../components/open-data/DatasetCard.astro';
 import { allDatasets } from '../../lib/open-data-list';
-import { CONTACT, PUBLISHER } from '../../lib/open-data';
+import { CONTACT, PUBLISHER, type Dataset } from '../../lib/open-data';
 import { pageCacheControl, summarizeDataset, type DatasetSummary } from '../../lib/open-data-summary';
+import { ordlengde } from '../../lib/text';
 
 const summaries = await Promise.all(allDatasets.map(summarizeOrNull));
 const cacheControl = pageCacheControl(summaries);
 if (cacheControl) Astro.response.headers.set('Cache-Control', cacheControl);
 
-async function summarizeOrNull(dataset: (typeof allDatasets)[number]): Promise<DatasetSummary | null> {
+async function summarizeOrNull(dataset: Dataset): Promise<DatasetSummary | null> {
   try {
     return await summarizeDataset(dataset);
   } catch (error) {
@@ -24,7 +25,7 @@ const description = 'Innhold fra ki.norge.no som åpne datasett du kan laste ned
 
 <Layout title={title} description={description}>
   <div class="open-data-page" data-layout-block="content">
-    <h1 class="ds-heading" data-size="xl">{title}</h1>
+    <h1 class="ds-heading" data-size="xl" style={ordlengde(title)}>{title}</h1>
     <p class="ds-paragraph" data-size="lg">
       KI Norge gjør innhold fra ki.norge.no tilgjengelig som åpne datasett. Du kan laste dem ned,
       bruke dem i egne tjenester og bygge videre på dem.

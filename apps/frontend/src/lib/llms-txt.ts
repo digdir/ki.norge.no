@@ -171,7 +171,7 @@ async function generateUncached(baseUrl: string): Promise<string> {
 
 const FORMAT_NAMES: Record<FileFormat, string> = { parquet: 'Parquet', jsonl: 'JSON Lines', json: 'JSON' };
 
-// Built from the published datasets, so the line never promises one that is not out yet.
+/** Built from the published datasets, so the line never promises one that is not out yet. */
 export function openDataEntry(datasets: Dataset[], baseUrl: string): string | undefined {
   if (datasets.length === 0) return undefined;
   const names = datasets.map((d) => `${d.title} (${d.formats.map((f) => FORMAT_NAMES[f]).join(', ')})`);

@@ -8,7 +8,7 @@ Astro in server mode, React islands, `@digdir/designsystemet-react` and `@digdir
 
 **Pages** in `apps/frontend/src/pages/`
 
-- The front page, articles, examples, calendar, guidance (guide and steps), ki-tiltak, sandkasse and om-oss.
+- The front page, articles, examples, calendar, guidance (guide and steps), ki-tiltak, sandkasse, om-oss and open data (`data/`).
 - Dynamic routes: `artikler/[slug]`, `eksempler/[slug]`, `kalender/[slug]`, `veiledning/[guide]`, `veiledning/[guide]/[step]`, `veiledning/[guide]/[step]/[stegartikkel]` and top-level `[slug]` for CMS nodes of type `side`.
 
 **Key files** in `apps/frontend/`
@@ -18,6 +18,7 @@ Astro in server mode, React islands, `@digdir/designsystemet-react` and `@digdir
 - `src/lib/seo.ts` produces JSON-LD.
 - `src/middleware.ts` handles caching, preview, markdown variants and security headers.
 - `src/pages/media/[...path].ts` serves CMS media (`/media/...`) on the portal address, fetched from `UMBRACO_URL`. Logic in `src/lib/media-proxy.ts`.
+- `src/lib/open-data.ts` writes the /data files (Parquet, JSON, JSON Lines), and `src/lib/open-data-list.ts` lists the published datasets. See [open-data.md](open-data.md).
 - `src/lib/csp.ts` is the CSP. Astro sets it on the pages via `astro.config.mjs`, and middleware sets it on responses that lack it.
 - `src/components/shared/ArticleBlocksRenderer.astro` is the only place article modules are rendered. It is used by articles, examples, calendar, guidance, sandkasse, om-oss and top-level `[slug]`. The CSS is in `src/styles/article-blocks.css`.
 - `src/components/shared/AkselIcon.astro` renders an Aksel icon by name.
