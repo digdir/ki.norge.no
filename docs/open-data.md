@@ -1,0 +1,42 @@
+# Open data at /data
+
+`ki.norge.no/data` publishes content from the site as open datasets that can be downloaded. The page has one card per dataset: description, row count, last updated, how often it is updated, licence, file links and the columns.
+
+The files are made by the frontend on request, like `/llms.txt`. There is no build step and no file in the repo.
+
+## Where things are
+
+- `apps/frontend/src/lib/open-data.ts`: the `Dataset` and `Column` types, and the writers for Parquet, JSON and JSON Lines.
+- `apps/frontend/src/lib/open-data-list.ts`: `allDatasets`, the datasets that are published. The page, the card and the line in `/llms.txt` are built from this list. A dataset that is not in it is not on the site.
+- `apps/frontend/src/pages/data/index.astro` and `src/components/open-data/DatasetCard.astro`: the page.
+- `/data` is in the sitemap (`STATIC_ROUTES` in `src/lib/sitemap.ts`). The line in `/llms.txt` is left out while `allDatasets` is empty.
+
+## Adding a dataset
+
+1. Write a module `src/lib/open-data-<id>.ts` that exports a `Dataset`: title, description and update text in Norwegian, the columns with type, description and an example, the formats, and `getRows()`.
+2. Add the id to `Dataset['id']` in `open-data.ts`.
+3. Add one route per format in `src/pages/data/`, for example `<id>.parquet.ts`:
+   `export const GET: APIRoute = () => fileResponse(dataset, 'parquet');`
+4. Add the dataset to `allDatasets`.
+5. If the rows come from the CMS, purge `/data` and the files on publish in `apps/cms-umbraco/CachePurge/FrontendUrlResolver.cs`, see [cloudflare-cache-purge.md](cloudflare-cache-purge.md).
+
+## Rules every file follows
+
+- Only the declared columns, in every format. A missing value is `null`, and fields that are not columns are dropped.
+- Column types: `string`, `int`, `string[]`, `date` and `timestamp`. A value of the wrong type fails the file.
+- `date` is `YYYY-MM-DD`. A time is turned into its day in Oslo.
+- `timestamp` is UTC with millisecond precision, an ISO string in JSON.
+- An empty or unreadable date or timestamp is `null`.
+- Parquet is compressed with Snappy.
+- If `getRows()` throws, or a file cannot be written, the answer is 502 with `Cache-Control: private, no-store`, never an empty file.
+- The files are answered with `Access-Control-Allow-Origin: *`, so tools in the browser on other sites can read them.
+- If a dataset cannot be read, `/data` is answered with `private, no-store`, so the page is not cached without it.
+
+## Caching
+
+- `src/middleware.ts` gives the page and the files the site-wide policy: ten minutes at the edge.
+- The CMS purges `/data` and a dataset's files on publish only when their paths are in `FrontendUrlResolver.cs` (step 5 above). Otherwise a change shows within the ten minutes.
+
+## Not decided yet
+
+- The licence (`LICENCE`) and the contact address (`CONTACT`) in `open-data.ts` are placeholders.

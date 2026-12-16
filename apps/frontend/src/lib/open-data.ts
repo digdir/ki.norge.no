@@ -65,7 +65,7 @@ export async function fileResponse(dataset: Dataset, format: FileFormat): Promis
     headers: {
       'Content-Type': CONTENT_TYPES[format],
       'Content-Disposition': `attachment; filename="${dataset.id}.${format}"`,
-      // Open data: browser tools on other sites may read the files.
+      // So that browser tools on other sites can read the files.
       'Access-Control-Allow-Origin': '*',
     },
   });
@@ -106,8 +106,7 @@ const OSLO_DAY = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
-// A plain YYYY-MM-DD is kept as it is; a time is turned into its day in Oslo,
-// the day the site shows. Empty or unreadable gives null.
+// A time becomes its day in Oslo, the day the site shows, not its day in UTC.
 function toDay(value: unknown): string | null {
   const plain = typeof value === 'string' ? value.trim() : undefined;
   if (plain && /^\d{4}-\d{2}-\d{2}$/.test(plain)) return isRealDay(plain) ? plain : null;
@@ -121,7 +120,12 @@ function toInstant(value: unknown): string | null {
 }
 
 function timeOf(value: unknown): number | null {
-  const time = value instanceof Date ? value.getTime() : typeof value === 'string' ? Date.parse(value) : NaN;
+  if (value instanceof Date) return validTime(value.getTime());
+  if (typeof value === 'string') return validTime(Date.parse(value));
+  return null;
+}
+
+function validTime(time: number): number | null {
   return Number.isNaN(time) ? null : time;
 }
 
@@ -163,8 +167,8 @@ function schemaElements({ name, type }: Column): SchemaElement[] {
   return [{ name, type: 'BYTE_ARRAY', converted_type: 'UTF8', repetition_type: 'OPTIONAL' }];
 }
 
-// The projected date (YYYY-MM-DD, read as UTC midnight) and timestamp strings
-// become the Date values the writer turns into DATE and TIMESTAMP_MILLIS.
+// The writer takes DATE and TIMESTAMP_MILLIS values as Date objects. A YYYY-MM-DD
+// string is read as UTC midnight, which keeps its day.
 function parquetValue(value: unknown, type: ColumnType): unknown {
   if (value === null) return null;
   if (type === 'date' || type === 'timestamp') return new Date(value as string);
