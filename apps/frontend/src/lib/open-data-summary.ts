@@ -25,3 +25,8 @@ function toTime(value: unknown): number {
   if (typeof value === 'string') return Date.parse(value);
   return Number.NaN;
 }
+
+// null stands for a dataset that could not be read: the page must not be cached as missing it.
+export function pageCacheControl(summaries: (DatasetSummary | null)[]): string | undefined {
+  return summaries.includes(null) ? 'private, no-store' : undefined;
+}

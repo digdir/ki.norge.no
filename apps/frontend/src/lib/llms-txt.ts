@@ -12,6 +12,8 @@ import {
   type RawContentNode,
 } from './umbraco';
 import { isExcludedPath } from './sitemap';
+import type { Dataset, FileFormat } from './open-data';
+import { allDatasets } from './open-data-list';
 
 type Entry = {
   path: string;
@@ -137,6 +139,7 @@ async function generateUncached(baseUrl: string): Promise<string> {
     .filter((heading) => byHeading.get(heading)?.length)
     .map((heading) => renderSection(heading, byHeading.get(heading)!, baseUrl));
 
+  const openData = openDataEntry(allDatasets, baseUrl);
   return [
     '# KI Norge',
     '',
@@ -160,10 +163,19 @@ async function generateUncached(baseUrl: string): Promise<string> {
     '',
     `- [Sitemap](${new URL('/sitemap.xml', baseUrl)}): alle publiserte URL-er med lastmod`,
     `- [robots.txt](${new URL('/robots.txt', baseUrl)}): crawl-regler og innholdssignaler`,
-    `- [Åpne data](${new URL('/data', baseUrl)}): veiledningene og KI-tiltakene som datasett i Parquet og JSON`,
+    ...(openData ? [openData] : []),
     `- [Agent skills](${new URL('/.well-known/agent-skills/index.json', baseUrl)}): veiledningene som maskinlesbare skills`,
     '',
   ].join('\n');
+}
+
+const FORMAT_NAMES: Record<FileFormat, string> = { parquet: 'Parquet', jsonl: 'JSON Lines', json: 'JSON' };
+
+// Built from the published datasets, so the line never promises one that is not out yet.
+export function openDataEntry(datasets: Dataset[], baseUrl: string): string | undefined {
+  if (datasets.length === 0) return undefined;
+  const names = datasets.map((d) => `${d.title} (${d.formats.map((f) => FORMAT_NAMES[f]).join(', ')})`);
+  return `- [Åpne data](${new URL('/data', baseUrl)}): ${names.join(', ')} som åpne datasett`;
 }
 
 export async function generateLlmsTxt(baseUrl: string): Promise<string> {

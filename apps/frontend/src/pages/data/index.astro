@@ -3,11 +3,11 @@ import Layout from '../../components/layout/Layout.astro';
 import DatasetCard from '../../components/open-data/DatasetCard.astro';
 import { allDatasets } from '../../lib/open-data-list';
 import { CONTACT, PUBLISHER } from '../../lib/open-data';
-import { summarizeDataset, type DatasetSummary } from '../../lib/open-data-summary';
+import { pageCacheControl, summarizeDataset, type DatasetSummary } from '../../lib/open-data-summary';
 
 const summaries = await Promise.all(allDatasets.map(summarizeOrNull));
-// A dataset that could not be read must not be cached as missing.
-if (summaries.includes(null)) Astro.response.headers.set('Cache-Control', 'private, no-store');
+const cacheControl = pageCacheControl(summaries);
+if (cacheControl) Astro.response.headers.set('Cache-Control', cacheControl);
 
 async function summarizeOrNull(dataset: (typeof allDatasets)[number]): Promise<DatasetSummary | null> {
   try {
@@ -19,16 +19,15 @@ async function summarizeOrNull(dataset: (typeof allDatasets)[number]): Promise<D
 }
 
 const title = 'Åpne data fra KI Norge';
-const description =
-  'Veiledningene og oversikten over offentlige KI-tiltak som åpne datasett, i Parquet og JSON.';
+const description = 'Innhold fra ki.norge.no som åpne datasett du kan laste ned og bruke, i Parquet og JSON.';
 ---
 
 <Layout title={title} description={description}>
   <div class="open-data-page" data-layout-block="content">
     <h1 class="ds-heading" data-size="xl">{title}</h1>
     <p class="ds-paragraph" data-size="lg">
-      Innholdet på ki.norge.no finnes også som åpne datasett. Du kan laste dem ned, bruke dem i
-      egne tjenester og bygge videre på dem.
+      KI Norge gjør innhold fra ki.norge.no tilgjengelig som åpne datasett. Du kan laste dem ned,
+      bruke dem i egne tjenester og bygge videre på dem.
     </p>
 
     {allDatasets.map((dataset, index) => <DatasetCard dataset={dataset} summary={summaries[index]} />)}
@@ -39,7 +38,7 @@ const description =
         <strong>Parquet</strong> er for dataverktøy og KI-tjenester. Kolonnetypene er med, så lister
         forblir lister og datoer forblir datoer.
       </li>
-      <li><strong>JSON</strong> er for utviklere.</li>
+      <li><strong>JSON</strong> og <strong>JSON Lines</strong> (én rad per linje) er for utviklere.</li>
       <li>Adressene til filene endres ikke. Hent dem på nytt for å få siste versjon.</li>
       <li>Oppgi {PUBLISHER} som kilde.</li>
     </ul>
