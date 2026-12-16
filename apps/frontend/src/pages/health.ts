@@ -5,7 +5,6 @@ const config: HealthConfig = {
   umbracoUrl: (process.env.UMBRACO_URL || import.meta.env.UMBRACO_URL || 'http://localhost:5000').replace(/\/$/, ''),
   esEndpoint: (process.env.ES_ENDPOINT || import.meta.env.ES_ENDPOINT || '').replace(/\/$/, ''),
   esApiKey: process.env.ES_API_KEY || import.meta.env.ES_API_KEY || '',
-  esIndex: process.env.KI_INDEX || import.meta.env.KI_INDEX || 'ki-content',
 };
 
 const report = memoize(() => runHealthChecks(config, { fetch: (input, init) => fetch(input, init), now: () => Date.now() }), Date.now, 15_000);
