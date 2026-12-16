@@ -135,4 +135,9 @@ describe('generateLlmsTxt', () => {
     expect(text).toContain(`${base}/sitemap.xml`);
     expect(text).toContain(`${base}/robots.txt`);
   });
+
+  test('the endpoint section links to the open data page', async () => {
+    const { text, base } = await llmsFor([]);
+    expect(text).toContain(`- [Åpne data](${base}/data)`);
+  });
 });
