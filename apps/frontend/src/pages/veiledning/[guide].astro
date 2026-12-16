@@ -11,6 +11,7 @@ import {
   getPlainText,
   getMediaUrl,
   MEDIA_WIDTH,
+  partTitle,
 } from '../../lib/umbraco';
 import { articleSchema, breadcrumbSchema } from '../../lib/seo';
 import { ordlengde } from '../../lib/text';
@@ -76,18 +77,12 @@ if (guideData) {
     stepMap.get(step.steg)!.substeps.push({ title: step.tittel, slug: step.slug });
   }
 
-  const stepGroupTitles: Record<number, string> = {};
-  (guideData.stegGruppeTittler || '').split('\n').forEach((line, i) => {
-    const trimmed = line.trim();
-    if (trimmed) stepGroupTitles[i + 1] = trimmed;
-  });
-
   guideCtx = {
     seoTitle: guideData.seoTittel || guideData.tittel,
     seoDesc: guideData.seoBeskrivelse || guideData.ingress || getPlainText(guideData.innholdBlokker, 200),
     steps: Array.from(stepMap.entries()).map(([num, data]) => ({
       number: num,
-      title: stepGroupTitles[num] || `Steg ${num}`,
+      title: partTitle(guideData, num),
       substeps: data.substeps,
     })),
   };

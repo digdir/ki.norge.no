@@ -5,10 +5,13 @@ import type { UmbracoBlock } from './umbraco';
 
 export type BlockKind = 'guidance' | 'article';
 
-// The same components the guidance pages render their blocks with, so the text
-// in the dataset is the text on the page.
 let container: Promise<AstroContainer> | undefined;
 
+/**
+ * Renders a page's blocks with the same components the guidance pages use, so
+ * the text in the dataset is the text on the page. Article blocks get the page
+ * date for a byline without its own.
+ */
 export async function renderBlocksHtml(
   kind: BlockKind,
   blocks: UmbracoBlock[] | undefined,

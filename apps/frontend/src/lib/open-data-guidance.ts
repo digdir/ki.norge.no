@@ -3,6 +3,7 @@ import {
   buildUrlForContent,
   fetchAncestorsStrictly,
   fetchEveryItem,
+  partTitle,
   resolveInternalLinksStrictly,
   sortSteps,
   type Artikkel,
@@ -42,6 +43,7 @@ const columns: Column[] = [
   { name: 'endret', type: 'timestamp', description: 'Når siden sist ble endret (UTC).' },
 ];
 
+/** The Veiledninger dataset on /data: every guidance page with its full text. */
 export const guidanceDataset: Dataset = {
   id: 'veiledninger',
   title: 'Veiledninger',
@@ -68,9 +70,11 @@ interface PlacedArticle {
   path: string;
 }
 
-// For each guide, by title: its overview, then its steps in order, each followed
-// by its step articles. Then the single pages. Any failed read throws, and the
-// file answers 502 rather than being cached incomplete.
+/**
+ * One row per guidance page. For each guide, by title: its overview, then its
+ * steps in order, each followed by its step articles. Then the single pages.
+ * Any failed read throws, and the file answers 502 rather than being cached incomplete.
+ */
 export async function getGuidanceRows(): Promise<Row[]> {
   const content = await fetchGuidanceContent();
   const guideRows = await Promise.all(content.guides.map((guide) => rowsOfGuide(guide, content)));
@@ -222,12 +226,6 @@ async function blocksToMarkdown(kind: BlockKind, blocks: UmbracoBlock[] | undefi
   if (!page) return '';
   const frontMatterEnd = page.markdown.indexOf('\n---\n') + '\n---\n'.length;
   return page.markdown.slice(frontMatterEnd).trim();
-}
-
-// The same part titles and fallback as the step page.
-function partTitle(guide: VeiledningGuide, part: number): string {
-  const titles = (guide.stegGruppeTittler || '').split('\n').map((line) => line.trim());
-  return titles[part - 1] || `Steg ${part}`;
 }
 
 function stepUrl(guide: VeiledningGuide, step: VeiledningSteg): string {

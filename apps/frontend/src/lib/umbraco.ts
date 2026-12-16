@@ -1145,6 +1145,7 @@ export async function enrichBlocksInternalLinks(
 
 const PAGE_SIZE = 100;
 
+/** Every published item of a content type, read page by page. Throws when Umbraco gives fewer than it reports. */
 export async function fetchEveryItem<T>(contentType: string): Promise<T[]> {
   const items: T[] = [];
   for (;;) {
@@ -1156,6 +1157,7 @@ export async function fetchEveryItem<T>(contentType: string): Promise<T[]> {
   }
 }
 
+/** The ancestors of a content item, nearest last as the Delivery API gives them. Throws on any failure. */
 export async function fetchAncestorsStrictly(id: string): Promise<ResolvedContentItem[]> {
   const data = await strictDeliveryApiFetch<UmbracoResponse<ResolvedContentItem>>(`?fetch=ancestors:${id}`);
   if (!data) throw new Error(`Umbraco found no ancestors for ${id}`);
@@ -2281,6 +2283,15 @@ export async function getVeiledningGuider(options: FetchOptions = {}) {
 
 export async function getVeiledningGuide(slug: string, options: FetchOptions = {}) {
   return fetchBySlug<VeiledningGuide>('veiledningGuide', slug, options);
+}
+
+/**
+ * The title of part `part` (1-based) of a guide: its line in the editor's
+ * stegGruppeTittler, or "Steg n" when that line is missing or empty.
+ */
+export function partTitle(guide: Pick<VeiledningGuide, 'stegGruppeTittler'>, part: number): string {
+  const titles = (guide.stegGruppeTittler || '').split('\n').map((line) => line.trim());
+  return titles[part - 1] || `Steg ${part}`;
 }
 
 /** A guide's steps in the order the site shows them: by steg, then understeg. */
