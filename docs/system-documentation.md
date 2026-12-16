@@ -196,7 +196,7 @@ Three checks sit behind it, the same in prod and tt02, so one rule in the watch 
 
 - **`umbraco`** calls the Delivery API the way the pages do. It is also counted as down when the API responds 200 with an empty list, because that is what it looks like when an upgrade skips the migrations. It is the only one that gives `Unhealthy`.
 - **`backoffice`** calls `/umbraco/management/api/v1/server/status`, which is open without login. It is green only when Umbraco responds `Run`, meaning it is not waiting for install or upgrade. The site works without the backoffice, so a fault here gives `Degraded`.
-- **`elasticsearch`** runs an empty search with the same key search uses. If the key is missing, it gives `Degraded` without calling anything, because search then falls back to Umbraco's simple search.
+- **`elasticsearch`** calls `GET /_security/_authenticate` with the same key search uses. That shows the project answers and accepts the key, without running a search. Every query loads the search tier, which Elastic Serverless scales and bills by query load, and the monitors probe about every 10 seconds per environment, which was nearly all the search load before December 2026. `GET /` is not used, as it needs the `monitor` privilege, which the read-only search key does not have. The probe does not show whether the index has content or gives hits. If the key is missing, it gives `Degraded` without calling anything, because search then falls back to Umbraco's simple search.
 
 The response shows only status and time, never addresses or error messages.
 

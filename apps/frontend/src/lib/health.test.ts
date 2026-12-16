@@ -13,8 +13,9 @@ const CONFIG: HealthConfig = {
   umbracoUrl: 'https://cms.intern.example',
   esEndpoint: 'https://es.intern.example',
   esApiKey: 'hemmelig-nokkel-123',
-  esIndex: 'ki-content',
 };
+
+const authenticated = () => json({ username: 'ki-norge-frontend', authentication_type: 'api_key' });
 
 type Handler = (url: string, init?: RequestInit) => Promise<Response>;
 
@@ -33,7 +34,7 @@ function fakeFetch(handlers: Handlers): typeof fetch {
       return (handlers.status ?? statusRun)(url, init);
     }
     if (url.startsWith(CONFIG.umbracoUrl)) return (handlers.umbraco ?? (async () => json({ total: 3 })))(url, init);
-    if (url.startsWith(CONFIG.esEndpoint)) return (handlers.es ?? (async () => json({ hits: {} })))(url, init);
+    if (url.startsWith(CONFIG.esEndpoint)) return (handlers.es ?? (async () => authenticated()))(url, init);
     throw new Error(`unexpected url ${url}`);
   }) as typeof fetch;
 }
@@ -184,15 +185,24 @@ describe('runHealthChecks', () => {
     expect(JSON.stringify(headers)).not.toMatch(/api-key/i);
   });
 
-  // The key only has read access. An index lookup would fail on permissions
-  // and give Degraded forever.
-  test('search is checked with a read call with size 0, with ApiKey', async () => {
-    let seen: { url: string; init?: RequestInit } | null = null;
-    await run({ es: async (url, init) => { seen = { url, init }; return json({ hits: {} }); } });
-    expect(seen!.url).toBe('https://es.intern.example/ki-content/_search');
-    expect(seen!.init?.method).toBe('POST');
-    expect(JSON.parse(String(seen!.init?.body))).toMatchObject({ size: 0 });
-    expect(JSON.stringify(seen!.init?.headers)).toContain('ApiKey hemmelig-nokkel-123');
+  // Every probe that searched loaded the search tier, which is what Serverless bills.
+  test('search is checked by authenticating the key, never by searching', async () => {
+    const seen: { url: string; init?: RequestInit }[] = [];
+    await run({ es: async (url, init) => { seen.push({ url, init }); return authenticated(); } });
+    expect(seen.map((s) => s.url)).toEqual(['https://es.intern.example/_security/_authenticate']);
+    expect(seen[0].init?.method ?? 'GET').toBe('GET');
+    expect(seen[0].init?.body).toBeUndefined();
+    expect(JSON.stringify(seen[0].init?.headers)).toContain('ApiKey hemmelig-nokkel-123');
+  });
+
+  test('a key the cluster rejects gives Degraded', async () => {
+    const r = await run({ es: async () => json({ error: { type: 'security_exception' } }, 401) });
+    expect(r.entries.elasticsearch.status).toBe('Degraded');
+  });
+
+  test('a 200 without an authenticated user gives Degraded, as from a proxy page', async () => {
+    const r = await run({ es: async () => new Response('<html>ok</html>', { status: 200 }) });
+    expect(r.entries.elasticsearch.status).toBe('Degraded');
   });
 
   test('the response reveals neither addresses, keys nor error messages', async () => {
