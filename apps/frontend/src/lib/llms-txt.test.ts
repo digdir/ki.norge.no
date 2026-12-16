@@ -137,9 +137,9 @@ describe('generateLlmsTxt', () => {
     expect(text).toContain(`${base}/robots.txt`);
   });
 
-  test('leaves /data out while no dataset is published', async () => {
+  test('lists /data with the published Veiledninger dataset', async () => {
     const { text, base } = await llmsFor([]);
-    expect(text).not.toContain(`${base}/data`);
+    expect(text).toContain(`- [Åpne data](${base}/data): Veiledninger (Parquet, JSON Lines) som åpne datasett`);
   });
 });
 
