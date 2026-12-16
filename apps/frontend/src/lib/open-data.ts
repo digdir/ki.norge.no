@@ -30,6 +30,8 @@ export const LICENCE: { name: string; url: string } = {
 export const PUBLISHER = 'KI Norge, Digitaliseringsdirektoratet';
 export const CONTACT = 'ikke-valgt@ki.norge.no';
 
+// Same as llms.txt. src/middleware.ts replaces it with the site-wide policy, ten
+// minutes at the edge, and the CMS purges /data and the files on publish.
 const CACHE_CONTROL = 'public, max-age=3600, s-maxage=86400';
 
 const CONTENT_TYPES: Record<FileFormat, string> = {
