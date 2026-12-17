@@ -18,6 +18,13 @@ function stringsIn(value: unknown): string[] {
   return [];
 }
 
+// Names the initiative and the column, so a failure says where the address is.
+function emailsIn(row: Record<string, unknown>): string[] {
+  return Object.entries(row)
+    .filter(([, value]) => stringsIn(value).some((text) => EMAIL.test(text)))
+    .map(([column]) => `${column} on ${String(row.navn)}`);
+}
+
 async function readFile(format: 'parquet' | 'jsonl'): Promise<Record<string, unknown>[]> {
   const response = await fileResponse(aiInitiativesDataset, format);
   expect(response.status).toBe(200);
@@ -52,11 +59,8 @@ describe('aiInitiativesDataset', () => {
 
   test('holds no email address in any column of either file', async () => {
     for (const format of ['parquet', 'jsonl'] as const) {
-      for (const row of await readFile(format)) {
-        for (const value of Object.values(row)) {
-          for (const text of stringsIn(value)) expect(text).not.toMatch(EMAIL);
-        }
-      }
+      const found = (await readFile(format)).flatMap(emailsIn);
+      expect(found, `email address in ki-tiltak.${format}`).toEqual([]);
     }
   });
 
@@ -71,9 +75,12 @@ describe('aiInitiativesDataset', () => {
   });
 
   test('gives the free text for Annet in kiType and leveranse, as the page does', () => {
-    const row = toRow(initiative({ kiType: ['Annet'], kiTypeAnnet: 'Regelmotor', leveranse: ['Annet'] }));
+    const row = toRow(
+      initiative({ kiType: ['Annet'], kiTypeAnnet: 'Regelmotor', leveranse: ['Annet'], leveranseAnnet: 'Dashbord' }),
+    );
     expect(row.kiType).toEqual(['Regelmotor']);
-    expect(row.leveranse).toEqual(['Annet']);
+    expect(row.leveranse).toEqual(['Dashbord']);
+    expect(toRow(initiative({ leveranse: ['Annet'] })).leveranse).toEqual(['Annet']);
   });
 
   test('keeps avslutning only for an initiative that has ended', () => {
@@ -96,26 +103,29 @@ describe('aiInitiativesDataset', () => {
     expect(row).toMatchObject({ fagomrade: [], beskrivelse: null, fase: null, kiType: [], leveranse: [], opprettet: null });
   });
 
-  test('writes a tekst that makes sense alone: name, agencies, topics, phase and description', () => {
+  test('writes a tekst that makes sense alone: what it is, name, agencies, topics, phase, AI, delivery and description', () => {
     const row = toRow(
       initiative({
         navn: 'Chatbot for skatt',
         virksomhet: ['Skatteetaten', 'Digdir'],
         orgnr: ['974761076', '991825827'],
         fagomrade: ['Skatt og avgift'],
-        fase: 'I drift',
+        fase: 'Avsluttet',
+        avslutning: AVSLUTNINGER[1],
         kiType: ['Generativ KI'],
+        leveranse: ['Pilot'],
         beskrivelse: 'Svarer på spørsmål om skattemeldingen.',
       }),
     );
     expect(row.tekst).toBe(
       [
-        'Chatbot for skatt',
+        'KI-tiltak i offentlig sektor: Chatbot for skatt',
         '',
         'Virksomhet: Skatteetaten og Digdir',
         'Tema: Skatt og avgift',
-        'Fase: I drift',
+        `Fase: Avsluttet (${AVSLUTNINGER[1]})`,
         'Type KI: Generativ KI',
+        'Leveranse: Pilot',
         '',
         'Svarer på spørsmål om skattemeldingen.',
       ].join('\n'),
@@ -123,7 +133,26 @@ describe('aiInitiativesDataset', () => {
   });
 
   test('leaves a line out of tekst when its field is empty', () => {
-    expect(toRow(initiative({ navn: 'Bare navn', virksomhet: null, orgnr: null })).tekst).toBe('Bare navn');
+    expect(toRow(initiative({ navn: 'Bare navn', virksomhet: null, orgnr: null })).tekst).toBe(
+      'KI-tiltak i offentlig sektor: Bare navn',
+    );
+  });
+
+  test('turns Windows line breaks in beskrivelse into plain line breaks, in beskrivelse and tekst', () => {
+    const row = toRow(initiative({ navn: 'X', virksomhet: null, orgnr: null, beskrivelse: 'Første linje.\r\n- punkt' }));
+    expect(row.beskrivelse).toBe('Første linje.\n- punkt');
+    expect(row.tekst).toBe('KI-tiltak i offentlig sektor: X\n\nFørste linje.\n- punkt');
+  });
+
+  test('answers each route in its own format', async () => {
+    const routes = {
+      parquet: await import('../pages/data/ki-tiltak.parquet'),
+      jsonl: await import('../pages/data/ki-tiltak.jsonl'),
+    };
+    for (const [format, route] of Object.entries(routes)) {
+      const response = await route.GET({} as Parameters<typeof route.GET>[0]);
+      expect(response.headers.get('Content-Disposition')).toBe(`attachment; filename="ki-tiltak.${format}"`);
+    }
   });
 
   test('gives every declared column in both files, opprettet as a date', async () => {
@@ -134,9 +163,13 @@ describe('aiInitiativesDataset', () => {
       for (const row of rows) expect(Object.keys(row)).toEqual(names);
     }
     const jsonRows = await readFile('jsonl');
+    expect(jsonRows.some((row) => row.opprettet !== null)).toBe(true);
     for (const row of jsonRows) {
       if (row.opprettet !== null) expect(row.opprettet).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       for (const name of LIST_COLUMNS) expect(Array.isArray(row[name])).toBe(true);
     }
+    const parquetDates = (await readFile('parquet')).map((row) => row.opprettet).filter((value) => value !== null);
+    expect(parquetDates.length).toBeGreaterThan(0);
+    for (const value of parquetDates) expect(value).toBeInstanceOf(Date);
   });
 });
