@@ -4,9 +4,9 @@ import { bindings, defineConfig } from 'cf/config';
 // Without a mode, Astro uses `development` for dev and `production` for a plain build. Both get the
 // base Worker, which has no vars and is only used locally and in CI.
 //
-// Secrets are not declared here. They are set on each Worker with
+// Secrets are not declared here, and a deploy keeps those already on the Worker. List and set them with
+//   pnpm exec cf workers secrets list --worker ki-norge-frontend-<environment>
 //   pnpm exec cf workers secrets update <NAME> --worker ki-norge-frontend-<environment> --type secret_text
-// and a deploy keeps them: ES_API_KEY, GRAPH_CLIENT_SECRET and TURNSTILE_SECRET_KEY.
 
 const ACCOUNT_ID = '4c4f444ed739a1c06fe2f2aa5195a8a8';
 const WORKER_NAME = 'ki-norge-frontend';
