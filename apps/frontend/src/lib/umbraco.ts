@@ -714,7 +714,7 @@ async function fetchCollection<T>(
   contentType: string,
   options: FetchOptions & {
     filter?: string;
-    sort?: string;
+    sort?: string | string[];
     skip?: number;
     take?: number;
   } = {}
@@ -739,8 +739,8 @@ async function fetchCollection<T>(
   if (options.filter) {
     params.append('filter', options.filter);
   }
-  if (options.sort) {
-    params.set('sort', options.sort);
+  for (const sort of [options.sort ?? []].flat()) {
+    params.append('sort', sort);
   }
   // The Delivery API returns only 10 items when take is omitted. The pages use
   // these collections as a lookup pool for editor-selected pickers, so a low
@@ -1144,16 +1144,26 @@ export async function enrichBlocksInternalLinks(
 // and read a content type to the end instead of stopping at one page.
 
 const PAGE_SIZE = 100;
+// Without a sort the order may change between pages. Creation date keeps it
+// when an item is published during the read; the name breaks ties.
+const STABLE_ORDER = ['createDate:asc', 'name:asc'];
 
-/** Every published item of a content type, read page by page. Throws when Umbraco gives fewer than it reports. */
-export async function fetchEveryItem<T>(contentType: string): Promise<T[]> {
-  const items: T[] = [];
+/**
+ * Every published item of a content type, read page by page. Throws when the
+ * pages repeat an item, or give fewer distinct items than Umbraco reports, as
+ * when content changes during the read.
+ */
+export async function fetchEveryItem<T extends { id: string }>(contentType: string): Promise<T[]> {
+  const items = new Map<string, T>();
+  let read = 0;
   for (;;) {
-    const page = await fetchCollection<T>(contentType, { skip: items.length, take: PAGE_SIZE });
-    items.push(...page.data);
+    const page = await fetchCollection<T>(contentType, { skip: read, take: PAGE_SIZE, sort: STABLE_ORDER });
+    read += page.data.length;
+    for (const item of page.data) items.set(item.id, item);
     const total = page.meta.pagination.total;
-    if (items.length >= total) return items;
-    if (page.data.length === 0) throw new Error(`Umbraco gave ${items.length} of ${total} ${contentType}`);
+    if (items.size !== read) throw new Error(`Umbraco repeated a ${contentType} between pages`);
+    if (read >= total) return [...items.values()];
+    if (page.data.length === 0) throw new Error(`Umbraco gave ${read} of ${total} ${contentType}`);
   }
 }
 

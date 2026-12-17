@@ -18,6 +18,8 @@ let calls: URL[] = [];
 // '/item/<id>' or 'ancestors:<id>' that answer with this status.
 let failures = new Map<string, number>();
 let reportedTotal: number | undefined;
+// Pages after the first start this many items earlier, as when an item is published during the read.
+let laterPagesShift = 0;
 
 function fakeDeliveryApi(input: RequestInfo | URL): Promise<Response> {
   const url = new URL(String(input));
@@ -45,7 +47,8 @@ function itemResponse(id: string): Promise<Response> {
 function pageOf(matching: FakeNode[], url: URL) {
   const skip = Number(url.searchParams.get('skip') ?? 0);
   const take = Number(url.searchParams.get('take') ?? 10);
-  return { total: reportedTotal ?? matching.length, items: matching.slice(skip, skip + take).map(raw) };
+  const start = skip > 0 ? skip - laterPagesShift : skip;
+  return { total: reportedTotal ?? matching.length, items: matching.slice(start, start + take).map(raw) };
 }
 
 function listOf(list: FakeNode[]) {
@@ -140,6 +143,7 @@ beforeEach(() => {
   calls = [];
   failures = new Map();
   reportedTotal = undefined;
+  laterPagesShift = 0;
   vi.spyOn(globalThis, 'fetch').mockImplementation(fakeDeliveryApi as typeof fetch);
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -380,6 +384,25 @@ describe('guidance files', () => {
     reportedTotal = 101;
 
     expect((await fileResponse(guidanceDataset, 'jsonl')).status).toBe(502);
+  });
+
+  test('answer 502 when a later page repeats an item, even though the count matches', async () => {
+    const a = guide('ga', 'A', 'a');
+    nodes = [root, a, ...Array.from({ length: 101 }, (_, i) => step(`s${i}`, a, 1, i + 1))];
+    laterPagesShift = 1;
+
+    expect((await fileResponse(guidanceDataset, 'jsonl')).status).toBe(502);
+  });
+
+  test('read every content type in a stable order: by creation date, then name', async () => {
+    const a = guide('ga', 'A', 'a');
+    nodes = [root, a, step('a1', a, 1, 1)];
+
+    await getGuidanceRows();
+
+    const collections = calls.filter((url) => url.searchParams.getAll('filter').some((f) => f.startsWith('contentType:')));
+    expect(collections.length).toBeGreaterThan(0);
+    for (const url of collections) expect(url.searchParams.getAll('sort')).toEqual(['createDate:asc', 'name:asc']);
   });
 
   test('fetch the steps once for all guides', async () => {
