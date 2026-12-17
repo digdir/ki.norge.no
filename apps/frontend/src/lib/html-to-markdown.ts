@@ -122,6 +122,7 @@ function inlineOf(el: Element, ctx: Ctx): string {
  * Breaks at the ends are dropped, where a backslash would show as text. A line
  * after a break that starts like a list, heading or quote is escaped, or markdown
  * would read the break as the end of the paragraph and the backslash as text.
+ * A star needs nothing here: escapeInline escapes every star in text.
  */
 function finishInline(text: string): string {
   return text

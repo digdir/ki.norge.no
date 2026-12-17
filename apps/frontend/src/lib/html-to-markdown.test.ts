@@ -106,6 +106,10 @@ describe('htmlToMarkdown', () => {
     );
   });
 
+  test('a line after a line break that starts with a star list marker stays text', () => {
+    expect(bodyOf(page('<p>Slik:<br>* Les<br>* Skriv</p>'))).toBe('Slik:\\\n\\* Les\\\n\\* Skriv');
+  });
+
   test('a paragraph made by a double line break that starts like a list stays text', () => {
     expect(bodyOf(page('<p>Slik:<br><br>1. Les</p>'))).toBe('Slik:\n\n1\\. Les');
   });
