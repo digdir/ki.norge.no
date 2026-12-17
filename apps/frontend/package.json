@@ -19,7 +19,7 @@
     "generate-types": "wrangler types"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/node": "11.2.0",
     "@astrojs/react": "7.1.10",
     "@digdir/designsystemet-css": "^1.15.0",
