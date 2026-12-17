@@ -1,6 +1,7 @@
 // The open datasets on /data: their types, and the files in Parquet, JSON and
 // JSON Lines, made on request from the same rows. See docs/open-data.md.
 import { parquetWriteBuffer, type SchemaElement } from 'hyparquet-writer';
+import { isRealDate, osloDay } from './oslo-date';
 
 export type ColumnType = 'string' | 'int' | 'date' | 'timestamp' | 'string[]';
 
@@ -102,19 +103,12 @@ function fitsType(value: unknown, type: ColumnType): boolean {
   return typeof value === 'string';
 }
 
-const OSLO_DAY = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Europe/Oslo',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
-
 // A time becomes its day in Oslo, the day the site shows, not its day in UTC.
 function toDay(value: unknown): string | null {
   const plain = typeof value === 'string' ? value.trim() : undefined;
-  if (plain && /^\d{4}-\d{2}-\d{2}$/.test(plain)) return isRealDay(plain) ? plain : null;
+  if (plain && /^\d{4}-\d{2}-\d{2}$/.test(plain)) return isRealDate(plain) ? plain : null;
   const time = timeOf(value);
-  return time === null ? null : OSLO_DAY.format(time);
+  return time === null ? null : osloDay(time);
 }
 
 function toInstant(value: unknown): string | null {
@@ -130,11 +124,6 @@ function timeOf(value: unknown): number | null {
 
 function validTime(time: number): number | null {
   return Number.isNaN(time) ? null : time;
-}
-
-function isRealDay(day: string): boolean {
-  const date = new Date(`${day}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day);
 }
 
 function writeParquet(table: Row[], columns: Column[]): Uint8Array<ArrayBuffer> {

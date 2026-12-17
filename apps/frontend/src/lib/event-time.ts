@@ -1,3 +1,5 @@
+import { isRealDate } from './oslo-date';
+
 const EVENT_TIME_ZONE = 'Europe/Oslo';
 
 function localDateTime(date: Date): string {
@@ -16,9 +18,7 @@ function localDateTime(date: Date): string {
 
 function eventDate(date: string | undefined): string | undefined {
   const value = date?.match(/^(\d{4}-\d{2}-\d{2})/)?.[1];
-  const parsed = value ? new Date(`${value}T00:00:00Z`) : undefined;
-  if (!value || !parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) return undefined;
-  return value;
+  return value && isRealDate(value) ? value : undefined;
 }
 
 function endTime(time: string | undefined): string | undefined {
