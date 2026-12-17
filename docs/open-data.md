@@ -25,7 +25,7 @@ The files are made by the frontend on request, like `/llms.txt`. There is no bui
 - Only the declared columns, in every format. A missing value is `null`, and fields that are not columns are dropped.
 - Column types: `string`, `int`, `string[]`, `date` and `timestamp`. A value of the wrong type fails the file.
 - `date` is `YYYY-MM-DD`. A time is turned into its day in Oslo.
-- `timestamp` is UTC with millisecond precision, an ISO string in JSON.
+- `timestamp` is UTC with millisecond precision, an ISO string in JSON Lines.
 - An empty or unreadable date or timestamp is `null`.
 - Parquet is compressed with Snappy.
 - If `getRows()` throws, or a file cannot be written, the answer is 502 with `Cache-Control: private, no-store`, never an empty file.

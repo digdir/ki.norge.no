@@ -64,7 +64,7 @@ Generated from the whole published content tree.
 Site overview for language models, generated from the CMS.
 
 ### /data
-Open data: one card per published dataset, with its files in Parquet and JSON.
+Open data: one card per published dataset, with its files in Parquet and JSON Lines.
 
 ## 404 test
 - GET /__does_not_exist__ -> 404

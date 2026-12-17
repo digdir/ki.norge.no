@@ -20,7 +20,7 @@ async function summarizeOrNull(dataset: Dataset): Promise<DatasetSummary | null>
 }
 
 const title = 'Åpne data fra KI Norge';
-const description = 'Innhold fra ki.norge.no som åpne datasett du kan laste ned og bruke, i Parquet og JSON.';
+const description = 'Innhold fra ki.norge.no som åpne datasett du kan laste ned og bruke, i Parquet og JSON Lines.';
 ---
 
 <Layout title={title} description={description}>
@@ -36,10 +36,10 @@ const description = 'Innhold fra ki.norge.no som åpne datasett du kan laste ned
     <h2 class="ds-heading" data-size="md">Bruk av dataene</h2>
     <ul class="ds-list">
       <li>
-        <strong>Parquet</strong> er for dataverktøy og KI-tjenester. Kolonnetypene er med, så lister
-        forblir lister og datoer forblir datoer.
+        <strong>Parquet</strong> er for dataverktøy og KI-tjenester. Kolonnetypene følger med i filen,
+        så verktøyet ditt vet hva hver kolonne inneholder.
       </li>
-      <li><strong>JSON</strong> og <strong>JSON Lines</strong> (én rad per linje) er for utviklere.</li>
+      <li><strong>JSON Lines</strong> (én rad per linje) er for utviklere.</li>
       <li>Adressene til filene endres ikke. Hent dem på nytt for å få siste versjon.</li>
       <li>Oppgi {PUBLISHER} som kilde.</li>
     </ul>
