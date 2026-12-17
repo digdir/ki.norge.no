@@ -10,6 +10,7 @@
 ## Start
 
 - [AGENTS.md](../AGENTS.md): the guidelines for people and agents, with the checks, code style, frontend UI, the schema flow, the uSync guard, deploy, what goes in docs, and pull requests and issues. CLAUDE.md only imports it.
+- [REVIEW.md](../REVIEW.md): what a code review should report and leave out, where to look harder, and how to present the review.
 - [Entry for humans](README.md): a short page with the documents someone in operations needs.
 - [Development](development.md): code map, key files in frontend and CMS, addresses and links.
 - [Root README](../README.md): points on to docs and CONTRIBUTING.
