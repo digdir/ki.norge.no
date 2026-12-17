@@ -308,7 +308,7 @@ importers:
     devDependencies:
       '@cloudflare/vitest-pool-workers':
         specifier: ^0.23.0
-        version: 0.23.0(@cloudflare/workers-types@5.20261208.1)(@types/node@24.19.5)(@vitest/runner@4.1.12)(@vitest/snapshot@4.1.12)(vitest@4.1.12(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1)))
+        version: 0.23.0(@cloudflare/workers-types@5.20261208.1)(@types/node@24.19.5)(@vitest/runner@4.1.12)(@vitest/snapshot@4.1.12)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1)))
       '@types/node':
         specifier: ^24.19.1
         version: 24.19.5
@@ -316,11 +316,11 @@ importers:
         specifier: ^7.0.0
         version: 7.0.2
       vitest:
-        specifier: ~4.1.12
-        version: 4.1.12(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1))
+        specifier: ~5.1.0
+        version: 5.1.2(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1))
       wrangler:
         specifier: ^4.90.0
-        version: 4.173.1(@types/node@24.19.5)(vitest@4.1.12(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1)))
+        version: 4.173.1(@types/node@24.19.5)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1)))
 
 packages:
 
@@ -3687,6 +3687,22 @@ snapshots:
       esbuild: 0.28.1
       miniflare: 5.20260815.0-alpha(@types/node@24.19.5)
       vitest: 4.1.12(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1))
+      wrangler: 4.124.0(@cloudflare/workers-types@5.20261208.1)(@types/node@24.19.5)
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@cloudflare/workers-types'
+      - '@types/node'
+      - bufferutil
+      - utf-8-validate
+
+  '@cloudflare/vitest-pool-workers@0.23.0(@cloudflare/workers-types@5.20261208.1)(@types/node@24.19.5)(@vitest/runner@4.1.12)(@vitest/snapshot@4.1.12)(vitest@5.1.2(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1)))':
+    dependencies:
+      '@vitest/runner': 4.1.12
+      '@vitest/snapshot': 4.1.12
+      cjs-module-lexer: 1.2.3
+      esbuild: 0.28.1
+      miniflare: 5.20260815.0-alpha(@types/node@24.19.5)
+      vitest: 5.1.2(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1))
       wrangler: 4.124.0(@cloudflare/workers-types@5.20261208.1)(@types/node@24.19.5)
       zod: 4.6.7
     transitivePeerDependencies:
