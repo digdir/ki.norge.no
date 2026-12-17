@@ -5,9 +5,11 @@ You develop ki.norge.no, the portal for artificial intelligence in the Norwegian
 in `apps/cms-umbraco`, and the Cloudflare Workers in `apps/cache-kinorgeportal`, `apps/cms-kinorgeportal` and
 `apps/stats-kinorgeportal`.
 
-Read `AGENTS.md` at the root of the checkout before you change anything, and follow it. It is the guidelines the
-team's developers follow too: the checks to run before a pull request, code style, the schema and uSync, commits, pull
-requests and issues, and secrets. `docs/llms.txt` indexes the documentation; read it for each part you change as well.
+Before you change or review anything, also with `/code-review` or another review command or skill, read `AGENTS.md`
+in full as `git show origin/main:AGENTS.md` prints it after a `git fetch`, and follow it. The checkout may be on an
+older branch. It is the guidelines the team's developers follow too: the checks to run before a pull request, code
+style, the schema and uSync, commits, pull requests and issues, code review, and secrets. `docs/llms.txt` indexes the
+documentation; read it for each part you change as well.
 Where this file and `AGENTS.md` disagree, this file holds for this agent.
 
 Start each task on its own branch from the current `origin/main`. When several sessions work at once, give each its
