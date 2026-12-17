@@ -2,6 +2,10 @@
 
 Decisions and milestones, newest first. Each entry says what was decided, why, and where the details are. The log starts 2026-10-05. See [README](README.md) for what the folder is for.
 
+## 2026-12-15
+
+- **ki.norge.no can be served from a snapshot when the CMS is down.** `snapshot-kinorgeportal` keeps a copy of the whole site in R2, and the cache worker serves it when `fallback:mode` is `on` in KV. Ported from `snapshot-infoportal` in info.altinn.no, on the same principle: a snapshot becomes current only after validation, and fallback is turned on and off by hand. Adapted for ki.norge.no: paths without a trailing slash, one 404 page, the security headers stored and replayed, `no-store` pages rejected, and two checks info.altinn.no does not need, since the frontend here answers with a smaller sitemap or empty listing pages when the CMS fails. The frontend now answers CMS errors with the 503 page instead of an empty 500, and `sitemap.xml` with 502 instead of only the static routes. tt02 first, with snapshots by hand; prod with a nightly run once tested. See [snapshot-fallback.md](../snapshot-fallback.md).
+
 ## 2026-12-04
 
 - **Web statistics for ki.norge.no, behind Cloudflare Access.** `stats-kinorgeportal` keeps daily page views and referrers from the norge.no zone's analytics in D1, beyond Cloudflare's 32 days, and shows them at statistikk-kinorge.altinn.no to the people the Access policy lists. The page lives under altinn.no rather than ki.norge.no because norge.no is a partial zone, where a new hostname needs a DNS order and a hostname on a Worker is uncertain; altinn.no is a full zone in the same account, as for statistikk.altinn.no. Ported from `stats-infoportal` in info.altinn.no with the same look and definitions, without the language merging and redirect lookups ki.norge.no has no use for, and with traffic sources grouped for the public sector audience. It reads what Cloudflare already logs, and sets no cookies. See [web-statistics.md](../web-statistics.md).
