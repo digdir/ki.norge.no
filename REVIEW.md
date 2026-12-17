@@ -150,8 +150,8 @@ Write each finding like this:
 **What goes wrong:** When the call to Umbraco fails, the page renders with an empty list and without `no-store`,
 so the edge serves `/kalender` without events to every visitor until the TTL ends.
 
-**Suggested change:** Set `Cache-Control: private, no-store` in the `catch`, as `artikler/index.astro` does, and add a test
-that fails without it.
+**Suggested change:** Set `Cache-Control: private, no-store` in the `catch`, as `artikler/index.astro` does, and
+add a test that fails without it.
 
 ### 2. Nit: `getEvents` returns one event
 
