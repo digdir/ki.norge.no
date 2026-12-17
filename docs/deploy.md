@@ -24,9 +24,11 @@ pnpm run frontend:deploy:tt02
 pnpm run frontend:deploy:prod
 ```
 
-The script builds, deploys and purges the Cloudflare cache for the environment. You do not need to purge manually.
+The script builds with `astro build --mode <environment>`, deploys the build with `cf deploy --prebuilt` and purges the Cloudflare cache for the environment. You do not need to purge manually.
 
-If you are not logged in to the Digitaliseringsdirektoratet Cloudflare account, you will be asked to.
+The frontend is deployed with Cloudflare's `cf` CLI, not Wrangler, and its config is `apps/frontend/cloudflare.config.ts`. The mode picks the environment and the Worker (`ki-norge-frontend-tt02` or `-prod`). An unknown mode stops the build. Log in once with `pnpm exec cf auth login` in `apps/frontend`, to the Digitaliseringsdirektoratet Cloudflare account. The workers below still use Wrangler and its own login.
+
+A deploy keeps the secrets already set on the Worker. Set or change one with `pnpm exec cf workers secrets update <NAME> --worker ki-norge-frontend-<environment> --type secret_text`, which asks for the value.
 
 Deploy to tt02 first when the change is visible to users. Both environments are open, so a fault in prod is a fault the public sees.
 

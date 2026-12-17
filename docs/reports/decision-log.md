@@ -2,6 +2,10 @@
 
 Decisions and milestones, newest first. Each entry says what was decided, why, and where the details are. The log starts 2026-10-05. See [README](README.md) for what the folder is for.
 
+## 2026-12-17
+
+- **The frontend is built and deployed with Cloudflare's `cf` CLI.** `@astrojs/cloudflare` 15 dropped Wrangler config: the frontend's config moved from `wrangler.jsonc` to `cloudflare.config.ts`, the environment is chosen with `--mode` instead of `CLOUDFLARE_ENV`, and `cf deploy` and `cf workers versions create` replace `wrangler deploy` and `wrangler versions upload`. The Worker names, bindings and secrets are unchanged. The cache, CMS and statistics workers keep Wrangler. See [deploy.md](../deploy.md#frontend-ki-norge-frontend).
+
 ## 2026-12-04
 
 - **Web statistics for ki.norge.no, behind Cloudflare Access.** `stats-kinorgeportal` keeps daily page views and referrers from the norge.no zone's analytics in D1, beyond Cloudflare's 32 days, and shows them at statistikk-kinorge.altinn.no to the people the Access policy lists. The page lives under altinn.no rather than ki.norge.no because norge.no is a partial zone, where a new hostname needs a DNS order and a hostname on a Worker is uncertain; altinn.no is a full zone in the same account, as for statistikk.altinn.no. Ported from `stats-infoportal` in info.altinn.no with the same look and definitions, without the language merging and redirect lookups ki.norge.no has no use for, and with traffic sources grouped for the public sector audience. It reads what Cloudflare already logs, and sets no cookies. See [web-statistics.md](../web-statistics.md).
