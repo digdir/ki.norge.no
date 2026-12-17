@@ -66,6 +66,12 @@ Site overview for language models, generated from the CMS.
 ### /data
 Open data: one card per published dataset, with its files in Parquet and JSON Lines.
 
+### /data/ki-tiltak.parquet
+The public AI initiatives on /ki-tiltak as Parquet, from `src/data/ki-tiltak.json`.
+
+### /data/ki-tiltak.jsonl
+The same rows as JSON Lines.
+
 ## 404 test
 - GET /__does_not_exist__ -> 404
 - GET /personvern -> 404 (not implemented)

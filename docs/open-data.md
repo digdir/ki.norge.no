@@ -48,6 +48,16 @@ The files are made by the frontend on request, like `/llms.txt`. There is no bui
 - **Cost:** about 25 Delivery API requests per file with today's content: 4 lists, one lookup per internal link target, and one ancestor lookup per step article or nested link target.
 - **Purge:** publishing a `veiledningGuide`, `veiledningSteg`, `stegartikkel` or `enkelVeiledning` purges `/data` and both files.
 
+## KI-tiltak
+
+`src/lib/open-data-ai-initiatives.ts`, served as `/data/ki-tiltak.parquet` and `/data/ki-tiltak.jsonl`.
+
+- **A row is an initiative** on `/ki-tiltak`, in the page's order (by name). The rows are built from `kiTiltak` in `src/lib/ki-tiltak.ts`, so the agency names, the empty markers (NA, ikke oppgitt) and the free text for Annet are the page's.
+- **Source:** `src/data/ki-tiltak.json` in the repo. The files change when that file changes and the site deploys. The CMS is not involved, so nothing is purged on publish.
+- **Left out:** `kontaktinfo`, an email address that is not open data, and `utfall`, which the site never shows. A test checks that no column in either file holds an email address.
+- **`url`:** the initiative on the page, `https://ki.norge.no/ki-tiltak?tiltak=<id>`, which opens its details.
+- **`tekst`:** name, agencies, topics, phase, type of AI and description as one text that makes sense without the other columns, for search and language models.
+
 ## Not decided yet
 
 - The licence (`LICENCE`) and the contact address (`CONTACT`) in `open-data.ts` are placeholders.
