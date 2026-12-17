@@ -422,6 +422,11 @@ body:has(.tiltak-hero) .header .header-container .ds-button:hover {
   color: var(--ds-color-accent-text-default);
 }
 
+/* Designsystemet sets margin-block: 0 on .ds-paragraph, so without this the paragraphs editors separate with \n run together. */
+.tiltak-detalj-felt > :is(.ds-paragraph, .tiltak-detalj-liste) + .ds-paragraph {
+  margin-block-start: var(--ds-size-3);
+}
+
 .tiltak-detalj-liste {
   margin: var(--ds-size-2) 0 0;
   padding-left: var(--ds-size-5);
