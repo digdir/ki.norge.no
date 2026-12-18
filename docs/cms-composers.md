@@ -27,7 +27,6 @@ Key Vault is read only at startup, so a new or changed value requires a new pod.
 | `NorwegianIdentityErrorDescriberComposer` | `Composers/` | Yes | Yes | Always. Applies to local passwords |
 | `HeadlessPreviewComposer` | `Composers/` | Yes | Yes | `HeadlessPreview:FrontendUrl` and `HeadlessPreview:PreviewSecret` |
 | `AzureBlobMediaComposer` | `Composers/` | Yes | Yes | `Umbraco:Storage:AzureBlob:Media:ConnectionString` |
-| `ImagingComposer` | `Imaging/` | Yes | Yes | Always |
 | `MicrosoftEntraIdBackOfficeExternalLoginComposer` | `CustomAuthentication/` | Yes | Yes | Four `MicrosoftEntraId` values, or `MicrosoftEntraId:Enabled` |
 | `CachePurgeComposer` | `CachePurge/` | Yes | See below | `Cloudflare:ApiToken`, `Cloudflare:ZoneId` and `Cloudflare:SiteBaseUrl` |
 | `SearchComposer` | `Search/` | Yes | No, on purpose | `Elasticsearch:Endpoint` |
@@ -240,19 +239,6 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 
 - If `ConnectionString` is removed, the CMS puts media on disk in the pod without an error message. The line `[Media] Storage: …` at startup says which storage is used.
 - Which source serves a file can be seen from `last-modified`, see "Media files" in [system-documentation.md](system-documentation.md#media-files).
-
-### ImagingComposer
-
-`Imaging/ImagingComposer.cs`
-
-**Does.** Removes image commands on `/media` requests that ImageSharp cannot parse, such as `quality=80%201200w` from a client that copies a srcset candidate with its width descriptor. The image is served as if the command were missing. Without this, ImageSharp throws, the request gets a 500 and the log an unhandled exception at Error level. Umbraco already does the same for `width` and `height`, and the composer wraps Umbraco's `OnParseCommandsAsync` rather than replacing it.
-
-**In production.** Yes in both environments.
-
-**Traps.**
-
-- `appsettings.Development.json` sets `Umbraco:CMS:Imaging:HMACSecretKey`, and then every unsigned request with commands gets a 400 before the commands are parsed. To test image commands locally as prod handles them, set the key to empty, and restore `appsettings.json` afterwards, since Umbraco writes a generated key into it.
-- A new ImageSharp processor whose values are parsed as numbers, booleans or colors needs its command added to `InvalidImageCommandFilter`.
 
 ### CachePurgeComposer
 
