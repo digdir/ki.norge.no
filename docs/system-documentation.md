@@ -52,7 +52,7 @@ The hostnames are bound to workers, and SSL termination happens before the reque
 
 Cloudflare provides automatic DDoS protection. Security headers (CSP, HSTS and the rest) are set by the frontend itself in `apps/frontend/src/middleware.ts`, not in Cloudflare.
 
-Two rate limits are configured in `wrangler.jsonc`:
+Two rate limits are configured in `apps/frontend/cloudflare.config.ts`:
 
 - `TILTAK_LIMIT`: 5 requests per 60 seconds
 - `SEARCH_LIMIT`: 60 requests per 60 seconds
@@ -178,10 +178,10 @@ We use Elastic Cloud via Microsoft Azure. The index is called `ki-content`.
 
 **Prod and tt02 share the same cluster and index**, and it holds prod content. This is a deliberate choice, not a misconfiguration, but it is worth knowing: a reindex affects both environments.
 
-`ES_API_KEY` is set as a worker secret, not in `wrangler.jsonc`:
+`ES_API_KEY` is set as a worker secret, not in `cloudflare.config.ts`. From `apps/frontend`:
 
 ```
-wrangler secret put ES_API_KEY --env prod
+pnpm exec cf workers secrets update ES_API_KEY --worker ki-norge-frontend-prod --type secret_text
 ```
 
 ## Health check

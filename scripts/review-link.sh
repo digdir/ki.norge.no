@@ -9,7 +9,7 @@
 # indexed (tt02 robots.txt), and the KI-tiltak form cannot be sent from it
 # (Turnstile is bound to the real hostnames).
 #
-# Locally this uses your wrangler login. In CI it uses CLOUDFLARE_API_TOKEN.
+# Locally this uses your cf login (pnpm exec cf auth login). In CI it uses CLOUDFLARE_API_TOKEN.
 
 set -euo pipefail
 
@@ -38,10 +38,10 @@ fi
 
 cd "$ROOT/apps/frontend"
 echo "Building $(git rev-parse --short HEAD) for tt02..."
-CLOUDFLARE_ENV=tt02 pnpm exec astro build >/dev/null
+pnpm exec astro build --mode tt02 >/dev/null
 
 echo "Uploading as alias $ALIAS (tt02 keeps its current version)..."
-OUT="$(pnpm exec wrangler versions upload --env tt02 --preview-alias "$ALIAS" --message "$MESSAGE" 2>&1)" || { echo "$OUT" >&2; fail "Upload failed."; }
+OUT="$(pnpm exec cf workers versions create --prebuilt --preview-alias "$ALIAS" --message "$MESSAGE" 2>&1)" || { echo "$OUT" >&2; fail "Upload failed."; }
 
 URL="$(echo "$OUT" | grep -oE 'Version Preview Alias URL: https://[^ ]+' | awk '{print $NF}')"
 [ -n "$URL" ] || { echo "$OUT" >&2; fail "Upload finished, but no alias URL was printed."; }

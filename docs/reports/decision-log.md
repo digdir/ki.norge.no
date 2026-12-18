@@ -2,6 +2,10 @@
 
 Decisions and milestones, newest first. Each entry says what was decided, why, and where the details are. The log starts 2026-10-05. See [README](README.md) for what the folder is for.
 
+## 2026-12-17
+
+- **The frontend is built and deployed with Cloudflare's `cf` CLI.** `@astrojs/cloudflare` 15 dropped Wrangler config: the frontend's config moved from `wrangler.jsonc` to `cloudflare.config.ts`, the environment is chosen with `--mode` instead of `CLOUDFLARE_ENV`, and `cf deploy` and `cf workers versions create` replace `wrangler deploy` and `wrangler versions upload`. The Worker names, bindings and secrets are unchanged. The cache, CMS and statistics workers keep Wrangler. See [deploy.md](../deploy.md#frontend-ki-norge-frontend).
+
 ## 2026-12-16
 
 - **KI Norge publishes its content as open datasets at `/data`.** Each dataset comes as Parquet, for data tools and AI services, and as JSON Lines, for developers. The datasets are added one per pull request, Veiledninger first. The licence and the contact address are not chosen yet, and must be before the page goes live. See [open-data.md](../open-data.md).

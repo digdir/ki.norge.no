@@ -17,7 +17,7 @@ Last reviewed 2026-10-05 (round 2).
 | Base image | `apps/cms-umbraco/Dockerfile` (`dotnet/aspnet` and `dotnet/sdk` 10.0, pinned by digest) | Renovate (digest PR) | New CMS image |
 | GitHub Actions | `.github/workflows/*.yml` (pinned by SHA) | Renovate and Dependabot, both (see phase 4) | Immediately on merge |
 | Toolchain | Node 24 (`setup-node`), .NET SDK 10.0.x (`setup-dotnet`), `ubuntu-latest` | By hand | Immediately |
-| Workers runtime | `compatibility_date` in each `wrangler.jsonc` | By hand | On deploy of that worker |
+| Workers runtime | `compatibility_date` in each worker's `wrangler.jsonc`, and in `apps/frontend/cloudflare.config.ts` | By hand | On deploy of that worker |
 
 ## 2. How it works today
 
@@ -38,6 +38,7 @@ None of them do this:
 ## 3. Traps from earlier rounds
 
 - **An Astro major arrives incomplete from the bot.** `astro`, `@astrojs/cloudflare`, `@astrojs/node` and `@astrojs/react` must be moved together, and the Node requirement checked (#618).
+- **The frontend is built and deployed with `cf`, not Wrangler.** `@astrojs/cloudflare` 15 reads only `apps/frontend/cloudflare.config.ts`, writes the build to `apps/frontend/.cloudflare/output/v1/`, and stops when a `wrangler.jsonc` sits next to it. `wrangler deploy` cannot deploy that output. Check `cf` and the adapter together, with `pnpm exec cf deploy --prebuilt --dry-run` after `pnpm run build:tt02` in `apps/frontend`. The workers still use Wrangler.
 - **An Astro patch can raise floors that overrides hide.** 7.2.9 required `sharp ^0.35.4`, and our override would have won silently. `@cloudflare/vite-plugin` checks the wrangler version at build, not at install (#728).
 - **pnpm 12 stops on unknown keys in `pnpm-workspace.yaml`** (`ERR_PNPM_UNRECOGNIZED_WORKSPACE_SETTINGS`), so a typo in a setting now fails instead of being ignored.
 - **Overrides are read only from `pnpm-workspace.yaml`, and win silently over every package's version requirement.** Still true in pnpm 12. An override is removed only when the resolved version has been measured before and after (#791 nanoid). Major bumps of overrides are turned off in `renovate.json`.
