@@ -92,7 +92,7 @@ function titleNamesType(title: string, typeLabel: string): boolean {
         <div class="veiledning-modul-head">
           {tittel ? (
             <h3 class="ds-heading veiledning-modul-tittel" data-size="xs">
-              <AkselIcon name={ikon} class="veiledning-modul-ikon" />{hiddenTypeLabel && <span class="ds-sr-only">{hiddenTypeLabel}</span>}{tittel}
+              <AkselIcon name={ikon} class="veiledning-modul-ikon" />{hiddenTypeLabel && <span class="ds-sr-only">{hiddenTypeLabel}, </span>}{tittel}
             </h3>
           ) : (
             <>
