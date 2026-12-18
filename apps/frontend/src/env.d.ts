@@ -6,3 +6,9 @@ declare namespace App {
     lang?: import('./lib/lang').Lang;
   }
 }
+
+// tsc alone cannot resolve .astro files, which tests import to render them with the container API.
+declare module '*.astro' {
+  const component: import('astro/runtime/server/index.js').AstroComponentFactory;
+  export default component;
+}

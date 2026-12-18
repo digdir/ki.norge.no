@@ -1,0 +1,63 @@
+---
+import Layout from '../../components/layout/Layout.astro';
+import DatasetCard from '../../components/open-data/DatasetCard.astro';
+import { allDatasets } from '../../lib/open-data-list';
+import { CONTACT, PUBLISHER, type Dataset } from '../../lib/open-data';
+import { pageCacheControl, summarizeDataset, type DatasetSummary } from '../../lib/open-data-summary';
+import { ordlengde } from '../../lib/text';
+
+const summaries = await Promise.all(allDatasets.map(summarizeOrNull));
+const cacheControl = pageCacheControl(summaries);
+if (cacheControl) Astro.response.headers.set('Cache-Control', cacheControl);
+
+async function summarizeOrNull(dataset: Dataset): Promise<DatasetSummary | null> {
+  try {
+    return await summarizeDataset(dataset);
+  } catch (error) {
+    console.error(`[data] could not summarize ${dataset.id}`, error);
+    return null;
+  }
+}
+
+const title = 'Åpne data fra KI Norge';
+const description = 'Innhold fra ki.norge.no som åpne datasett du kan laste ned og bruke, i Parquet og JSON Lines.';
+---
+
+<Layout title={title} description={description}>
+  <div class="open-data-page" data-layout-block="content">
+    <h1 class="ds-heading" data-size="xl" style={ordlengde(title)}>{title}</h1>
+    <p class="ds-paragraph" data-size="lg">
+      KI Norge gjør innhold fra ki.norge.no tilgjengelig som åpne datasett. Du kan laste dem ned,
+      bruke dem i egne tjenester og bygge videre på dem.
+    </p>
+
+    {allDatasets.map((dataset, index) => <DatasetCard dataset={dataset} summary={summaries[index]} />)}
+
+    <h2 class="ds-heading" data-size="md">Bruk av dataene</h2>
+    <ul class="ds-list">
+      <li>
+        <strong>Parquet</strong> er for dataverktøy og KI-tjenester. Kolonnetypene følger med i filen,
+        så verktøyet ditt vet hva hver kolonne inneholder.
+      </li>
+      <li><strong>JSON Lines</strong> (én rad per linje) er for utviklere.</li>
+      <li>Adressene til filene endres ikke. Hent dem på nytt for å få siste versjon.</li>
+      <li>Oppgi {PUBLISHER} som kilde.</li>
+    </ul>
+
+    <h2 class="ds-heading" data-size="md">Kontakt</h2>
+    <p class="ds-paragraph">
+      Spørsmål om dataene: <a class="ds-link" href={`mailto:${CONTACT}`}>{CONTACT}</a>
+    </p>
+  </div>
+</Layout>
+
+<style>
+  .open-data-page {
+    max-width: calc(860px + 2 * var(--layout-content-padding));
+    padding-block: var(--ds-size-10) var(--ds-size-18);
+
+    & h2 {
+      margin-block: var(--ds-size-10) var(--ds-size-3);
+    }
+  }
+</style>

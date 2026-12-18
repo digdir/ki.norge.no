@@ -80,7 +80,9 @@ function renderInline(node: Node, ctx: Ctx): string {
 
   switch (el.tagName) {
     case 'BR':
-      return '  \n';
+      // A bare newline is whitespace, so emphasis markers stay outside it. finishInline
+      // turns it into a hard line break or a paragraph break.
+      return '\n';
     case 'A': {
       const href = absolutize(el.getAttribute('href') ?? '', ctx.baseUrl);
       const text = children().trim();
@@ -111,7 +113,31 @@ function renderInline(node: Node, ctx: Ctx): string {
 }
 
 function inlineOf(el: Element, ctx: Ctx): string {
-  return renderInline(el, ctx).replace(/[ \t]+/g, ' ').replace(/ +\n/g, '\n').trim();
+  return finishInline(renderInline(el, ctx));
+}
+
+/**
+ * Collapses spaces and turns the newlines left by <br> into markdown: two or more
+ * make a paragraph break, one makes a hard line break (backslash and newline).
+ * Breaks at the ends are dropped, where a backslash would show as text. A line
+ * after a break that starts like a list, heading or quote is escaped, or markdown
+ * would read the break as the end of the paragraph and the backslash as text.
+ * A star needs nothing here: escapeInline escapes every star in text.
+ */
+function finishInline(text: string): string {
+  return text
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .trim()
+    .replace(/\n{2,}/g, '\n\n')
+    .replace(/(?<!\n)\n(?!\n)/g, '\\\n')
+    .replace(/\n(\d+)([.)])/g, '\n$1\\$2')
+    .replace(/\n([-+#>])/g, '\n\\$1');
+}
+
+// For headings, table cells and accordion titles, which must stay on one line.
+function singleLine(text: string): string {
+  return text.replace(/\s*\\?\n\s*/g, ' ');
 }
 
 function renderList(el: Element, ctx: Ctx, depth: number): string {
@@ -156,7 +182,7 @@ function renderTable(el: Element, ctx: Ctx): string {
     [...row.children]
       .filter((c) => c.tagName === 'TD' || c.tagName === 'TH')
       // Pipe characters would split the column in two.
-      .map((c) => inlineOf(c, ctx).replace(/\n/g, ' ').replaceAll('|', '\\|'));
+      .map((c) => singleLine(inlineOf(c, ctx)).replaceAll('|', '\\|'));
 
   const table = rows.map(cellsOf).filter((r) => r.length);
   if (!table.length) return '';
@@ -178,7 +204,7 @@ function renderBlock(el: Element, ctx: Ctx): string {
 
   const level = HEADING_LEVELS[el.tagName];
   if (level) {
-    const text = inlineOf(el, ctx).replace(/\n/g, ' ');
+    const text = singleLine(inlineOf(el, ctx));
     return text ? `${'#'.repeat(level)} ${text}` : '';
   }
 
@@ -210,6 +236,11 @@ function renderBlock(el: Element, ctx: Ctx): string {
       const text = inlineOf(el, ctx);
       return text ? `*${text}*` : '';
     }
+    case 'SUMMARY': {
+      // An accordion's title. As a plain paragraph it read as the first line of its answer.
+      const text = singleLine(inlineOf(el, ctx));
+      return text ? `**${text}**` : '';
+    }
     case 'IMG':
     case 'A':
     case 'CODE':
@@ -228,7 +259,7 @@ function renderChildren(el: Element, ctx: Ctx): string {
   let inlineRun = '';
 
   const flush = () => {
-    const text = inlineRun.replace(/[ \t]+/g, ' ').trim();
+    const text = finishInline(inlineRun);
     if (text) blocks.push(text);
     inlineRun = '';
   };

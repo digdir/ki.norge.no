@@ -11,7 +11,9 @@ waiting for the edge TTL (`s-maxage`, 10 min) to expire.
   `ContentPublished` / `ContentUnpublished` / `ContentMovedToRecycleBin`.
 - `FrontendUrlResolver` maps the content node to the public frontend URLs it
   affects (its own URL from `slug` + listing page + the front page where the content is featured). The frontend
-  routes on the `slug` field, not Umbraco's tree URL, hence an explicit type→route table.
+  routes on the `slug` field, not Umbraco's tree URL, hence an explicit type→route table. Guidance pages
+  (`veiledningGuide`, `veiledningSteg`, `stegartikkel`, `enkelVeiledning`) also purge `/data`,
+  `/data/veiledninger.parquet` and `/data/veiledninger.jsonl`, which are built from them.
 - `CachePurgeDispatcher` collects the URLs and purges them **fire-and-forget** (does not block
   the "Lagrer…" spinner). If a purge is lost (pod restart), `s-maxage` covers it within 10 min.
 - `CloudflareCachePurgeService` purges **per URL** (`files`), which works on the Business plan.
