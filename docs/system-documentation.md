@@ -168,6 +168,8 @@ Until September 2026 media was served from an Azure Files PVC mounted at `/app/w
 
 The browser fetches media from the portal address, `ki.norge.no/media/...`. The page HTML has relative `/media/` URLs, and the frontend route `apps/frontend/src/pages/media/[...path].ts` fetches the file from `UMBRACO_URL` server side, with the same query (ImageSharp resizing). It sets `Cache-Control: public, max-age=604800`, so the cache worker in front keeps the file at the edge. Errors from the CMS are `no-store`. Until #962 the browser fetched media from a CMS host, set in `UMBRACO_PUBLIC_URL`, which has been removed.
 
+A malformed image command, such as `quality=80%201200w` from a client that copies a whole srcset into one URL, makes ImageSharp throw. A middleware in `Program.cs` turns that into a 400 and a warning, `Invalid image command in ...`, rather than a 500 and an unhandled exception at Error level. The frontend proxy passes any CMS error other than 404 on as a 502. To try image commands locally as prod handles them, set `Umbraco__CMS__Imaging__HMACSecretKey` to empty, since with the key from `appsettings.Development.json` every unsigned request with commands gets a 400 before the commands are parsed. Umbraco then writes a generated key into `appsettings.json`, so restore that file afterwards.
+
 If you want to know which source actually serves a file, look at `last-modified` in the response. The byte size is no good, because the two copies can be bit-identical.
 
 ## ElasticSearch
