@@ -27,6 +27,7 @@
     "@navikt/aksel-icons": "^8.11.0",
     "astro": "7.5.1",
     "clsx": "^2.1.1",
+    "hyparquet-writer": "^0.18.9",
     "linkedom": "^0.18.12",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
@@ -39,6 +40,7 @@
     "@types/node": "^24.19.1",
     "@types/react": "^19.2.15",
     "@types/react-dom": "^19.2.3",
+    "hyparquet": "1.35.1",
     "postcss-nesting": "^14.0.0",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"

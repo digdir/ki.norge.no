@@ -1,6 +1,7 @@
 import data from '../data/ki-tiltak.json';
 import virksomhetsnavn from '../data/ki-tiltak-virksomhetsnavn.json';
 import { AVSLUTNINGER, AVSLUTTET, FAGOMRADER, FASER, KI_TYPER, LEVERANSER } from './ki-tiltak-verdier';
+import { isRealDate, osloDay } from './oslo-date';
 
 /**
  * `fase` comes from the form's "Hvilken fase er tiltaket i?" and only exists on
@@ -113,13 +114,6 @@ function toAvslutning(value: Tekst, fase: Tekst, navn: string): string | undefin
   return matches;
 }
 
-const OSLO_DATE = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' });
-
-function isRealDate(year: number, month: number, day: number): boolean {
-  const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-}
-
 /**
  * The register had no creation date when this was written, so the format is a guess. Takes
  * 2025-12-13, 13.12.2025 and a full timestamp, which becomes the date in Oslo. Anything else
@@ -129,16 +123,15 @@ export function toRegistered(value: Tekst): string | undefined {
   const text = tekst(value);
   if (text === undefined) return undefined;
   const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
-  if (iso) return isRealDate(+iso[1], +iso[2], +iso[3]) ? text : undefined;
+  if (iso) return isRealDate(text) ? text : undefined;
   const norwegian = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(text);
   if (norwegian) {
-    const [day, month, year] = [+norwegian[1], +norwegian[2], +norwegian[3]];
-    if (!isRealDate(year, month, day)) return undefined;
-    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    const [day, month, year] = [norwegian[1].padStart(2, '0'), norwegian[2].padStart(2, '0'), norwegian[3]];
+    const date = `${year}-${month}-${day}`;
+    return isRealDate(date) ? date : undefined;
   }
   if (!/^\d{4}-\d{2}-\d{2}T/.test(text)) return undefined;
-  const time = Date.parse(text);
-  return Number.isNaN(time) ? undefined : OSLO_DATE.format(time);
+  return osloDay(Date.parse(text)) ?? undefined;
 }
 
 /** "13. desember 2025" */
