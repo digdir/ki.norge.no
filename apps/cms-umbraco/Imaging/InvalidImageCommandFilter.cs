@@ -1,5 +1,8 @@
 using System.Globalization;
+using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Web.Commands;
+using SixLabors.ImageSharp.Web.Processors;
+using Umbraco.Cms.Imaging.ImageSharp.ImageProcessors;
 
 namespace KiNorge.Cms.Imaging;
 
@@ -10,17 +13,18 @@ namespace KiNorge.Cms.Imaging;
 /// </summary>
 public static class InvalidImageCommandFilter
 {
-    // The commands ImageSharp parses with Convert.ChangeType, which throws on a bad value.
-    // The others (rmode, format, colors and so on) fall back to a default themselves.
+    // The commands whose converters throw on a bad value. The others (rmode, ranchor, rsampler
+    // and format) fall back to a default themselves, and Umbraco checks width and height.
     private static readonly (string Command, Action<CommandParser, string?, CultureInfo> Parse)[] TypedCommands =
     [
-        ("quality", (parser, value, culture) => parser.ParseValue<int>(value, culture)),
-        ("rxy", (parser, value, culture) => parser.ParseValue<float[]>(value, culture)),
-        ("cc", (parser, value, culture) => parser.ParseValue<float[]>(value, culture)),
-        ("autoorient", (parser, value, culture) => parser.ParseValue<bool>(value, culture)),
-        ("orient", (parser, value, culture) => parser.ParseValue<bool>(value, culture)),
-        ("rcompand", (parser, value, culture) => parser.ParseValue<bool>(value, culture)),
-        ("rorient", (parser, value, culture) => parser.ParseValue<bool>(value, culture)),
+        (QualityWebProcessor.Quality, (parser, value, culture) => parser.ParseValue<int>(value, culture)),
+        (ResizeWebProcessor.Xy, (parser, value, culture) => parser.ParseValue<float[]>(value, culture)),
+        (CropWebProcessor.Coordinates, (parser, value, culture) => parser.ParseValue<float[]>(value, culture)),
+        (AutoOrientWebProcessor.AutoOrient, (parser, value, culture) => parser.ParseValue<bool>(value, culture)),
+        (ResizeWebProcessor.Orient, (parser, value, culture) => parser.ParseValue<bool>(value, culture)),
+        (ResizeWebProcessor.Compand, (parser, value, culture) => parser.ParseValue<bool>(value, culture)),
+        (ResizeWebProcessor.Color, (parser, value, culture) => parser.ParseValue<Color>(value, culture)),
+        (BackgroundColorWebProcessor.Color, (parser, value, culture) => parser.ParseValue<Color>(value, culture)),
     ];
 
     public static void RemoveUnparsable(CommandCollection commands, CommandParser parser, CultureInfo culture)
@@ -45,7 +49,7 @@ public static class InvalidImageCommandFilter
             parse(parser, value, culture);
             return true;
         }
-        catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
+        catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException or ArgumentException)
         {
             return false;
         }

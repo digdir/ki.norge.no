@@ -252,7 +252,7 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 **Traps.**
 
 - `appsettings.Development.json` sets `Umbraco:CMS:Imaging:HMACSecretKey`, and then every unsigned request with commands gets a 400 before the commands are parsed. To test image commands locally as prod handles them, set the key to empty, and restore `appsettings.json` afterwards, since Umbraco writes a generated key into it.
-- A new ImageSharp processor whose values are parsed as numbers or booleans needs its command added to `InvalidImageCommandFilter`.
+- A new ImageSharp processor whose values are parsed as numbers, booleans or colors needs its command added to `InvalidImageCommandFilter`.
 
 ### CachePurgeComposer
 
