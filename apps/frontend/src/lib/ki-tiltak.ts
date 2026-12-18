@@ -116,8 +116,9 @@ function toAvslutning(value: Tekst, fase: Tekst, navn: string): string | undefin
 
 /**
  * The register had no creation date when this was written, so the format is a guess. Takes
- * 2025-12-13, 13.12.2025 and a full timestamp, which becomes the date in Oslo. Anything else
- * gives no date, and a test on the data catches it before it reaches the site.
+ * 2025-12-13, 13.12.2025 and a full timestamp, which becomes the date in Oslo. A timestamp
+ * without an offset is read as Oslo time. Anything else gives no date, and a test on the data
+ * catches it before it reaches the site.
  */
 export function toRegistered(value: Tekst): string | undefined {
   const text = tekst(value);
@@ -131,7 +132,12 @@ export function toRegistered(value: Tekst): string | undefined {
     return isRealDate(date) ? date : undefined;
   }
   if (!/^\d{4}-\d{2}-\d{2}T/.test(text)) return undefined;
-  return osloDay(Date.parse(text)) ?? undefined;
+  const time = Date.parse(text);
+  if (Number.isNaN(time)) return undefined;
+  // Date.parse reads an offsetless time in the runtime's zone (UTC on Workers), which can move
+  // it to the next day; in Oslo time its day is the day it starts with.
+  if (/^\d{4}-\d{2}-\d{2}T[\d:.]+$/.test(text)) return isRealDate(text.slice(0, 10)) ? text.slice(0, 10) : undefined;
+  return osloDay(time) ?? undefined;
 }
 
 /** "13. desember 2025" */

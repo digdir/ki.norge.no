@@ -13,7 +13,7 @@ The files are made by the frontend on request, like `/llms.txt`. There is no bui
 
 ## Adding a dataset
 
-1. Write a module `src/lib/open-data-<id>.ts` that exports a `Dataset`: title, description and update text in Norwegian, the columns with type, description and an example, the formats, and `getRows()`.
+1. Write a module `src/lib/open-data-<name>.ts`, with an English name (for example `open-data-ai-initiatives.ts` for `ki-tiltak`), that exports a `Dataset`: title, description and update text in Norwegian, the columns with type, description and an example, the formats, and `getRows()`.
 2. Add the id to `Dataset['id']` in `open-data.ts`.
 3. Add one route per format in `src/pages/data/`, for example `<id>.parquet.ts`:
    `export const GET: APIRoute = () => fileResponse(dataset, 'parquet');`
@@ -47,6 +47,18 @@ The files are made by the frontend on request, like `/llms.txt`. There is no bui
 - **Links:** internal links are resolved to their address on the site. A link to a page that is gone keeps its text. A failed lookup fails the file with 502, so a file with broken links is never cached. Addresses always use `https://ki.norge.no`, also on tt02.
 - **Cost:** about 25 Delivery API requests per file with today's content: 4 lists, one lookup per internal link target, and one ancestor lookup per step article or nested link target.
 - **Purge:** publishing a `veiledningGuide`, `veiledningSteg`, `stegartikkel` or `enkelVeiledning` purges `/data` and both files.
+
+## KI-tiltak
+
+`src/lib/open-data-ai-initiatives.ts`, served as `/data/ki-tiltak.parquet` and `/data/ki-tiltak.jsonl`.
+
+- **A row is an initiative** on `/ki-tiltak`, in the page's order (by name). The rows are built from `kiTiltak` in `src/lib/ki-tiltak.ts`, so the agency names, the empty markers (NA, ikke oppgitt) and the free text for Annet are the page's.
+- **Source:** `src/data/ki-tiltak.json` in the repo. The files change when that file changes and the site deploys. The CMS is not involved, so nothing is purged on publish.
+- **Left out:** `kontaktinfo`, by choice: the dataset carries no contact addresses, though the page shows one. And `utfall`, which the site never shows. A test checks that no column in either file holds an email address, and names the initiative and column when one does.
+- **`url`:** the initiative on the page, `https://ki.norge.no/ki-tiltak?tiltak=<id>`, which opens its details.
+- **`beskrivelse`:** as in the json file, markdown links and lists included, with Windows line breaks made plain.
+- **`tekst`:** "KI-tiltak i offentlig sektor: <navn>", then agencies, topics, phase (with how it ended), type of AI and delivery, then the description: one text that makes sense without the other columns, for search and language models.
+- **`opprettet`:** the register's timestamp has no offset, so it is read as Oslo time and its date kept as written, the same on Workers and on a laptop.
 
 ## Not decided yet
 
