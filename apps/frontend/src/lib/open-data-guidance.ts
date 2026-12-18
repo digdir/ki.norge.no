@@ -17,7 +17,7 @@ import { renderBlocksHtml, type BlockKind } from './open-data-guidance-html';
 
 const columns: Column[] = [
   { name: 'id', type: 'string', description: 'Sidens ID i publiseringsløsningen (GUID).', example: '3f2504e0-4f89-41d3-9a0c-0305e82c3301' },
-  { name: 'url', type: 'string', description: 'Adressen til siden på ki.norge.no.', example: 'https://ki.norge.no/veiledning/en-veiledning/et-steg' },
+  { name: 'url', type: 'string', description: 'Adressen til siden på ki.norge.no.', example: 'https://ki.norge.no/veiledning/gjor-dataene-ki-klare/forsta-behandling-av-sensitive-personopplysninger' },
   {
     name: 'type',
     type: 'string',
@@ -25,22 +25,22 @@ const columns: Column[] = [
       'veiledning (forsiden til en veiledning med steg), steg (et steg i veiledningen), stegartikkel (en artikkel under et steg) eller enkel (en veiledning på én side).',
     example: 'steg',
   },
-  { name: 'veiledning', type: 'string', description: 'Tittelen på veiledningen siden hører til. Tom for enkle veiledninger.' },
+  { name: 'veiledning', type: 'string', description: 'Tittelen på veiledningen siden hører til. Tom for enkle veiledninger.', example: 'Gjør dataene KI-klare' },
   { name: 'del_nr', type: 'int', description: 'Nummeret på delen av veiledningen steget hører til. Tom for forsider og enkle veiledninger.', example: '1' },
-  { name: 'del', type: 'string', description: 'Tittelen på delen av veiledningen. Tom for forsider og enkle veiledninger.' },
+  { name: 'del', type: 'string', description: 'Tittelen på delen av veiledningen. Tom for forsider og enkle veiledninger.', example: 'Før du samler inn data' },
   { name: 'steg_nr', type: 'int', description: 'Nummeret på steget innenfor delen. Tom for forsider og enkle veiledninger.', example: '2' },
-  { name: 'forrige', type: 'string', description: 'Adressen til forrige steg i veiledningen. Tom for det første steget og for sider som ikke er steg.' },
+  { name: 'forrige', type: 'string', description: 'Adressen til forrige steg i veiledningen. Tom for det første steget og for sider som ikke er steg.', example: 'https://ki.norge.no/veiledning/gjor-dataene-ki-klare/finn-ut-hvilke-data-du-trenger' },
   {
     name: 'neste',
     type: 'string',
-    description: 'Adressen til neste steg i veiledningen; for en forside, det første steget. Tom for det siste steget og for artikler og enkle veiledninger.',
+    description: 'Adressen til neste steg i veiledningen; for en forside, det første steget. Tom for det siste steget og for artikler og enkle veiledninger.', example: 'https://ki.norge.no/veiledning/gjor-dataene-ki-klare/teknisk-dokumentasjon',
   },
-  { name: 'tittel', type: 'string', description: 'Sidens tittel.' },
-  { name: 'ingress', type: 'string', description: 'Sidens ingress.' },
-  { name: 'tekst', type: 'string', description: 'Hele teksten på siden som markdown, uten tittel og ingress. Tom når siden ikke har tekst.' },
+  { name: 'tittel', type: 'string', description: 'Sidens tittel.', example: 'Forstå behandling av sensitive personopplysninger' },
+  { name: 'ingress', type: 'string', description: 'Sidens ingress.', example: 'Når du utvikler eller bruker KI-systemer må du alltid følge regelverket for personvern hvis du behandler personopplysninger.' },
+  { name: 'tekst', type: 'string', description: 'Hele teksten på siden som markdown, uten tittel og ingress. Tom når siden ikke har tekst.', example: 'Særlige kategorier av personopplysninger er sensitive. …' },
   { name: 'sprak', type: 'string', description: 'nb for bokmål, nn for nynorsk.', example: 'nb' },
-  { name: 'publisert', type: 'timestamp', description: 'Når siden ble publisert (UTC).' },
-  { name: 'endret', type: 'timestamp', description: 'Når siden sist ble endret (UTC).' },
+  { name: 'publisert', type: 'timestamp', description: 'Når siden ble publisert (UTC).', example: '2026-03-04T09:15:00.000Z' },
+  { name: 'endret', type: 'timestamp', description: 'Når siden sist ble endret (UTC).', example: '2026-11-20T13:42:10.000Z' },
 ];
 
 /** The Veiledninger dataset on /data: every guidance page with its full text. */
