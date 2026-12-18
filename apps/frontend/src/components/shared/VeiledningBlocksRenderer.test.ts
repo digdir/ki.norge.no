@@ -30,6 +30,12 @@ describe('the box types are told apart without colour', () => {
     expect(heading?.textContent?.startsWith(label)).toBe(true);
   });
 
+  test('the hidden type and the title read as "Info: Hva er en språkmodell", one space apart', async () => {
+    const heading = headingOf(await render([boxes[0].block]));
+
+    expect(heading?.textContent).toBe('Info: Hva er en språkmodell');
+  });
+
   test('an obs box without a title is read as "Obs", not "Obs: Obs"', async () => {
     const heading = headingOf(await render([{ contentType: 'veiledningObs', content: { tittel: '', tekst: '<p>Tekst</p>' } }]));
 
