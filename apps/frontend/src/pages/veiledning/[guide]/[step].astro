@@ -3,7 +3,7 @@ import Layout from '../../../components/layout/Layout.astro';
 import VeiledningBlocksRenderer from '../../../components/shared/VeiledningBlocksRenderer.astro';
 import SubStepPills from '../../../components/guide/SubStepPills.astro';
 import NextBar from '../../../components/guide/NextBar.astro';
-import { getVeiledningGuide, getVeiledningSteg } from '../../../lib/umbraco';
+import { getVeiledningGuide, getVeiledningSteg, partTitle } from '../../../lib/umbraco';
 import { pageLang, partLang } from '../../../lib/lang';
 
 const { guide: guideSlug, step: stepSlug } = Astro.params;
@@ -35,15 +35,9 @@ for (const step of allSteps) {
   stepMap.get(step.steg)!.substeps.push({ title: step.tittel, slug: step.slug });
 }
 
-const stepGroupTitles: Record<number, string> = {};
-(guideData.stegGruppeTittler || '').split('\n').forEach((line, i) => {
-  const trimmed = line.trim();
-  if (trimmed) stepGroupTitles[i + 1] = trimmed;
-});
-
 const steps = Array.from(stepMap.entries()).map(([num, data]) => ({
   number: num,
-  title: stepGroupTitles[num] || `Steg ${num}`,
+  title: partTitle(guideData, num),
   substeps: data.substeps,
 }));
 
