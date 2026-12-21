@@ -1,0 +1,198 @@
+name: Deploy Cloudflare Worker
+run-name: ${{ inputs.worker }} → ${{ inputs.environment }} (${{ github.ref_name }})
+
+# Pick the branch under "Use workflow from". prod is only deployed from main, tt02 from any branch.
+# See docs/deploy.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      worker:
+        description: Worker
+        type: choice
+        options:
+          - frontend
+          - cache-kinorgeportal
+          - cms-kinorgeportal
+          - snapshot-kinorgeportal
+          - stats-kinorgeportal
+      environment:
+        description: Environment
+        type: choice
+        default: tt02
+        options:
+          - tt02
+          - prod
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.worker }}-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: ${{ inputs.worker }} → ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Protection rules on the GitHub environment, such as reviewers or a branch rule on prod, apply here.
+    environment: ${{ inputs.environment }}
+    # The tokens are only given to the steps that deploy, so dependencies run by install, test and build cannot read them.
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+    defaults:
+      run:
+        working-directory: apps/${{ inputs.worker }}
+    steps:
+      - name: Check Worker, environment and branch
+        id: settings
+        working-directory: .
+        env:
+          WORKER: ${{ inputs.worker }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN != '' }}
+          ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+        # Guards against mistakes only: a branch can edit this check away, and the token reaches every environment.
+        # The branch rule on the prod environment in GitHub is the real guard.
+        run: |
+          case "$WORKER" in
+            # Deployed with cf, not Wrangler. The Astro build picks the environment with --mode.
+            frontend) environments="tt02 prod" ;;
+            cache-kinorgeportal) environments="tt02 prod" ;;
+            cms-kinorgeportal) environments="tt02 prod" ;;
+            # Only where wrangler.jsonc has an environment for it. Deploy it before cache-kinorgeportal, which binds to it.
+            snapshot-kinorgeportal) environments="tt02" ;;
+            # One Worker, for prod's traffic only.
+            stats-kinorgeportal) environments="prod" ;;
+            *)
+              echo "::error::Unknown Worker: $WORKER"
+              exit 1
+              ;;
+          esac
+          case " $environments " in
+            *" $ENVIRONMENT "*) ;;
+            *)
+              echo "::error::$WORKER is not deployed to $ENVIRONMENT, only to: $environments."
+              exit 1
+              ;;
+          esac
+          if [ "$ENVIRONMENT" = prod ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::prod is only deployed from main, not $GITHUB_REF."
+            exit 1
+          fi
+          if [ "$HAS_TOKEN" != "true" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::The repository needs the secret CLOUDFLARE_API_TOKEN and the variable CLOUDFLARE_ACCOUNT_ID."
+            exit 1
+          fi
+          if [ "$WORKER" = frontend ] && { [ "$HAS_PURGE_TOKEN" != "true" ] || [ -z "$ZONE_ID" ]; }; then
+            echo "::error::The frontend purges the cache, and needs the secret CLOUDFLARE_PURGE_TOKEN and the variable CLOUDFLARE_ZONE_ID."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The Worker may exist only on a branch that is not merged yet.
+      - name: Check that the Worker is on this branch
+        working-directory: .
+        env:
+          WORKER: ${{ inputs.worker }}
+        run: |
+          if [ ! -d "apps/$WORKER" ]; then
+            echo "::error::apps/$WORKER is not on $GITHUB_REF_NAME. Pick the branch it is on under \"Use workflow from\"."
+            exit 1
+          fi
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      # One lockfile for the whole workspace. cms-kinorgeportal has no package.json, and uses Wrangler from the root.
+      - name: Install
+        working-directory: .
+        run: pnpm install --frozen-lockfile
+
+      # The same checks AGENTS.md lists before a pull request.
+      - name: Test
+        env:
+          WORKER: ${{ inputs.worker }}
+        run: |
+          case "$WORKER" in
+            frontend) pnpm run test:unit && pnpm run typecheck ;;
+            cms-kinorgeportal) node --test 'test/*.test.ts' ;;
+            *) pnpm exec vitest run ;;
+          esac
+
+      - name: Build
+        if: inputs.worker == 'frontend'
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: pnpm exec astro build --mode "$ENVIRONMENT"
+
+      # Before the deploy, so the new Worker never meets tables it does not expect. Applying them twice does nothing.
+      # The link counter in cache-kinorgeportal is skipped until wrangler.jsonc binds its database.
+      - name: Apply D1 migrations
+        if: inputs.worker == 'stats-kinorgeportal' || inputs.worker == 'cache-kinorgeportal'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WORKER: ${{ inputs.worker }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          if [ "$WORKER" = stats-kinorgeportal ]; then
+            pnpm exec wrangler d1 migrations apply stats-kinorgeportal --remote
+          elif grep -q '"LINK_COUNTS"' wrangler.jsonc; then
+            pnpm exec wrangler d1 migrations apply LINK_COUNTS --remote --env "$ENVIRONMENT"
+          else
+            echo "No LINK_COUNTS database in wrangler.jsonc, so there are no migrations to apply."
+          fi
+
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WORKER: ${{ inputs.worker }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          tag="${GITHUB_SHA::12}"
+          message="${GITHUB_REF_NAME:0:60}@${GITHUB_SHA::12}"
+          case "$WORKER" in
+            frontend) pnpm exec cf deploy --prebuilt --tag "$tag" --message "$message" ;;
+            stats-kinorgeportal) pnpm exec wrangler deploy --tag "$tag" --message "$message" ;;
+            *) pnpm exec wrangler deploy --env "$ENVIRONMENT" --tag "$tag" --message "$message" ;;
+          esac
+
+      # A deploy deletes the old files in _astro, which cached HTML still points to. The zone is shared, so this
+      # purges prod's cache too, as the local deploy script does. See docs/cloudflare-cache-purge.md.
+      - name: Purge the Cloudflare cache
+        if: inputs.worker == 'frontend'
+        env:
+          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+          CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: node scripts/purge-cache.mjs "$ENVIRONMENT"
+
+      - name: Summary
+        working-directory: .
+        env:
+          WORKER: ${{ inputs.worker }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          {
+            echo "### Deployed $WORKER to $ENVIRONMENT"
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Branch | \`$GITHUB_REF_NAME\` |"
+            echo "| Commit | \`$GITHUB_SHA\` |"
+            echo "| By | $GITHUB_ACTOR |"
+          } >> "$GITHUB_STEP_SUMMARY"
