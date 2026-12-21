@@ -148,3 +148,10 @@ describe('collectSitemapUrls via generateSitemapXml', () => {
     }
   });
 });
+
+describe('static routes', () => {
+  test('the open data page /data is in the sitemap', async () => {
+    const { xml, base } = await sitemapFor([]);
+    expect(locs(xml)).toContain(`${base}/data`);
+  });
+});

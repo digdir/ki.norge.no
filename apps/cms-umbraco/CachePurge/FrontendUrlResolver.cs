@@ -47,13 +47,18 @@ public class FrontendUrlResolver
         return new AffectedUrls(urls, PurgeEverything: false);
     }
 
+    // The open data files on /data are built from every guidance page.
+    private static readonly string[] VeiledningerData =
+        ["/data", "/data/veiledninger.parquet", "/data/veiledninger.jsonl"];
+
     private static string[] AlsoShownOn(string alias, string path) => alias switch
     {
         "artikkel" => ["/artikler", "/"],
         "eksempel" => ["/eksempler", "/"],
         "kalenderhendelse" => ["/kalender", "/"],
-        "veiledningGuide" or "enkelVeiledning" => ["/veiledning", "/"],
-        "veiledningSteg" => [path[..path.LastIndexOf('/')]],
+        "veiledningGuide" or "enkelVeiledning" => ["/veiledning", "/", .. VeiledningerData],
+        "veiledningSteg" => [path[..path.LastIndexOf('/')], .. VeiledningerData],
+        "stegartikkel" => VeiledningerData,
         "artikler" or "eksempler" or "veiledninger" or "kalender" => ["/"],
         _ => [],
     };

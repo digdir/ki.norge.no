@@ -121,6 +121,7 @@ End the description with a full stop. 52 of the 58 existing ones already do. Thi
 - `opprettet` that is not a date in one of the accepted formats
 - a link in the description that is not `http` or `https`
 - unknown phase, and duplicate ids
+- an email address anywhere in the open dataset `/data/ki-tiltak`, for example in a description. `kontaktinfo` is left out of it, see [open-data.md](open-data.md)
 
 The error message names the initiative, for example `unknown KI type on #DataSaman`.
 

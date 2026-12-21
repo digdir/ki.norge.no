@@ -39,6 +39,18 @@ const moduleIcons: Record<string, string> = {
   veiledningEksempel: 'SparkSmall',
   veiledningObs: 'LightBulb',
 };
+
+// The type is otherwise shown only by colour and an aria-hidden icon, so screen readers and the .md pages get it here.
+const typeLabels: Record<string, string> = {
+  veiledningInfo: 'Info',
+  veiledningEksempel: 'Eksempel',
+  veiledningObs: 'Obs',
+};
+
+// Editors often write the type into the title ("Obs! ...", "Eksempel"), and "Obs: Obs!" reads badly.
+function titleNamesType(title: string, typeLabel: string): boolean {
+  return new RegExp(`^${typeLabel}(?![\\p{L}\\p{N}])`, 'iu').test(title.trim());
+}
 ---
 
 {renderItems.map((item) => {
@@ -69,6 +81,8 @@ const moduleIcons: Record<string, string> = {
     // The Obs module has an optional title: an empty title is shown as "Obs" (Dorte).
     const tittel = block.contentType === 'veiledningObs' ? (c.tittel || 'Obs') : c.tittel;
     const ikon = moduleIcons[block.contentType];
+    const typeLabel = typeLabels[block.contentType];
+    const hiddenTypeLabel = tittel && !titleNamesType(tittel, typeLabel) ? `${typeLabel}: ` : '';
     const trekkspill = block.contentType === 'veiledningInfo' ? c.trekkspill as TrekkspillItem[] | undefined : undefined;
     const lesMerTittel = block.contentType === 'veiledningInfo' ? c.lesMerTittel as string | undefined : undefined;
     const lesMerUrl = block.contentType === 'veiledningInfo' ? c.lesMerUrl as string | undefined : undefined;
@@ -78,10 +92,13 @@ const moduleIcons: Record<string, string> = {
         <div class="veiledning-modul-head">
           {tittel ? (
             <h3 class="ds-heading veiledning-modul-tittel" data-size="xs">
-              <AkselIcon name={ikon} class="veiledning-modul-ikon" />{tittel}
+              <AkselIcon name={ikon} class="veiledning-modul-ikon" />{hiddenTypeLabel && <span class="ds-sr-only">{hiddenTypeLabel}</span>}{tittel}
             </h3>
           ) : (
-            <AkselIcon name={ikon} class="veiledning-modul-ikon" />
+            <>
+              <AkselIcon name={ikon} class="veiledning-modul-ikon" />
+              <span class="ds-sr-only">{`${typeLabel}:`}</span>
+            </>
           )}
         </div>
         <div class="veiledning-modul-body" set:html={tekst} />

@@ -1,0 +1,109 @@
+---
+import { LICENCE, type Dataset } from '../../lib/open-data';
+import type { DatasetSummary } from '../../lib/open-data-summary';
+
+interface Props {
+  dataset: Dataset;
+  summary: DatasetSummary | null;
+}
+
+const { dataset, summary } = Astro.props;
+const headingId = `datasett-${dataset.id}`;
+const rowCount = summary ? summary.rowCount.toLocaleString('nb-NO') : 'Ikke tilgjengelig akkurat nå';
+const lastUpdated = summary?.lastUpdated?.toLocaleDateString('nb-NO', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Europe/Oslo',
+});
+const files = dataset.formats.map((format, index) => ({
+  name: `${dataset.id}.${format}`,
+  href: `/data/${dataset.id}.${format}`,
+  variant: index === 0 ? 'primary' : 'secondary',
+}));
+---
+
+<section class="ds-card open-data-card" aria-labelledby={headingId}>
+  <div class="ds-card__block">
+    <h2 class="ds-heading" data-size="md" id={headingId}>{dataset.title}</h2>
+    <p class="ds-paragraph">{dataset.description}</p>
+
+    <dl class="open-data-facts">
+      <dt>Antall rader</dt>
+      <dd>{rowCount}</dd>
+      <dt>Oppdateres</dt>
+      <dd>{dataset.updates}</dd>
+      {lastUpdated && (
+        <>
+          <dt>Sist oppdatert</dt>
+          <dd>{lastUpdated}</dd>
+        </>
+      )}
+      <dt>Lisens</dt>
+      <dd>{LICENCE.url ? <a class="ds-link" href={LICENCE.url}>{LICENCE.name}</a> : LICENCE.name}</dd>
+    </dl>
+
+    <div class="open-data-files">
+      {files.map((file) => (
+        <a class="ds-button" data-size="sm" data-variant={file.variant} href={file.href} download>
+          {file.name}
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <details class="ds-details">
+    <summary>Kolonner</summary>
+    <div class="open-data-columns" role="region" aria-label={`Kolonner i ${dataset.title}`} tabindex="0">
+      <table class="ds-table" data-size="sm">
+        <thead>
+          <tr><th scope="col">Kolonne</th><th scope="col">Innhold</th><th scope="col">Eksempel</th></tr>
+        </thead>
+        <tbody>
+          {dataset.columns.map((column) => (
+            <tr>
+              <td><code>{column.name}</code></td>
+              <td>{column.description}</td>
+              <td>{column.example}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<style>
+  .open-data-card {
+    margin-block: var(--ds-size-6);
+  }
+
+  .open-data-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--ds-size-1) var(--ds-size-4);
+    margin-block: var(--ds-size-4);
+
+    & dt {
+      color: var(--ds-color-text-subtle);
+    }
+
+    & dd {
+      margin: 0;
+    }
+  }
+
+  .open-data-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ds-size-2);
+  }
+
+  .open-data-columns {
+    overflow-x: auto;
+
+    & table {
+      width: 100%;
+    }
+  }
+</style>

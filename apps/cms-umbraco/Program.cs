@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.DataProtection;
+using SixLabors.ImageSharp.Web.Processors;
 
 // ── Guard: prevent two instances (protects SQLite from corruption) ──
 // Must run BEFORE WebApplication.CreateBuilder, because Umbraco's boot
@@ -153,6 +155,24 @@ app.Use(async (context, next) =>
     await next(context);
 });
 
+// ImageSharp throws when an image command has a value it cannot parse, such as
+// quality=80%201200w from a client that copies a srcset with its descriptors. That is
+// the client's error, so answer 400 and log a warning instead of a 500 and an Error.
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next(context);
+    }
+    catch (Exception ex) when (IsInvalidImageCommand(context, ex))
+    {
+        app.Logger.LogWarning("Invalid image command in {Path}{Query}: {Reason}",
+            context.Request.Path, context.Request.QueryString, ex.Message);
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+    }
+});
+
 // ── Health endpoints (before Umbraco middleware so they always respond) ──
 // /api/health: liveness — process is alive, no DB check. Used for fast probes.
 // /api/health/ready: readiness — DB reachable, Umbraco initialized. Used for traffic decisions.
@@ -216,3 +236,12 @@ app.UseUmbraco()
     });
 
 await app.RunAsync();
+
+// Only errors thrown while an image processor applies the commands, so a real fault
+// elsewhere in a media request still surfaces as an Error.
+static bool IsInvalidImageCommand(HttpContext context, Exception ex) =>
+    ex is FormatException or ArgumentException
+    && context.Request.Path.StartsWithSegments("/media")
+    && !context.Response.HasStarted
+    && new StackTrace(ex).GetFrames().Any(frame =>
+        frame.GetMethod()?.DeclaringType is { } type && typeof(IImageWebProcessor).IsAssignableFrom(type));

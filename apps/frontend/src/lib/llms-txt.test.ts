@@ -8,7 +8,8 @@ vi.mock('./umbraco', async (importOriginal) => {
 });
 
 import { fetchAllPublishedContent, type RawContentNode } from './umbraco';
-import { generateLlmsTxt } from './llms-txt';
+import { generateLlmsTxt, openDataEntry } from './llms-txt';
+import type { Dataset } from './open-data';
 
 const mockedCrawl = vi.mocked(fetchAllPublishedContent);
 
@@ -134,5 +135,34 @@ describe('generateLlmsTxt', () => {
     expect(text).toContain('## Maskinlesbare endepunkter');
     expect(text).toContain(`${base}/sitemap.xml`);
     expect(text).toContain(`${base}/robots.txt`);
+  });
+
+  test('lists /data with both published datasets', async () => {
+    const { text, base } = await llmsFor([]);
+    expect(text).toContain(
+      `- [Åpne data](${base}/data): Veiledninger (Parquet, JSON Lines), Offentlige KI-tiltak (Parquet, JSON Lines) som åpne datasett`,
+    );
+  });
+});
+
+describe('openDataEntry', () => {
+  const dataset = (title: string, formats: Dataset['formats']): Dataset => ({
+    id: 'veiledninger',
+    title,
+    description: '',
+    updates: '',
+    columns: [],
+    formats,
+    getRows: async () => [],
+  });
+
+  test('names the published datasets and their formats', () => {
+    expect(openDataEntry([dataset('Veiledninger', ['parquet', 'jsonl'])], 'https://ki.norge.no')).toBe(
+      '- [Åpne data](https://ki.norge.no/data): Veiledninger (Parquet, JSON Lines) som åpne datasett',
+    );
+  });
+
+  test('gives no line without datasets', () => {
+    expect(openDataEntry([], 'https://ki.norge.no')).toBeUndefined();
   });
 });

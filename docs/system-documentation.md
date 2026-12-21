@@ -52,7 +52,7 @@ The hostnames are bound to workers, and SSL termination happens before the reque
 
 Cloudflare provides automatic DDoS protection. Security headers (CSP, HSTS and the rest) are set by the frontend itself in `apps/frontend/src/middleware.ts`, not in Cloudflare.
 
-Two rate limits are configured in `wrangler.jsonc`:
+Two rate limits are configured in `apps/frontend/cloudflare.config.ts`:
 
 - `TILTAK_LIMIT`: 5 requests per 60 seconds
 - `SEARCH_LIMIT`: 60 requests per 60 seconds
@@ -170,6 +170,8 @@ Until September 2026 media was served from an Azure Files PVC mounted at `/app/w
 
 The browser fetches media from the portal address, `ki.norge.no/media/...`. The page HTML has relative `/media/` URLs, and the frontend route `apps/frontend/src/pages/media/[...path].ts` fetches the file from `UMBRACO_URL` server side, with the same query (ImageSharp resizing). It sets `Cache-Control: public, max-age=604800`, so the cache worker in front keeps the file at the edge. Errors from the CMS are `no-store`. Until #962 the browser fetched media from a CMS host, set in `UMBRACO_PUBLIC_URL`, which has been removed.
 
+A malformed image command, such as `quality=80%201200w` from a client that copies a whole srcset into one URL, makes ImageSharp throw. A middleware in `Program.cs` turns that into a 400 and a warning, `Invalid image command in ...`, rather than a 500 and an unhandled exception at Error level. The frontend proxy passes any CMS error other than 404 on as a 502. To try image commands locally as prod handles them, set `Umbraco__CMS__Imaging__HMACSecretKey` to empty, since with the key from `appsettings.Development.json` every unsigned request with commands gets a 400 before the commands are parsed. Umbraco then writes a generated key into `appsettings.json`, so restore that file afterwards.
+
 If you want to know which source actually serves a file, look at `last-modified` in the response. The byte size is no good, because the two copies can be bit-identical.
 
 ## ElasticSearch
@@ -178,10 +180,10 @@ We use Elastic Cloud via Microsoft Azure. The index is called `ki-content`.
 
 **Prod and tt02 share the same cluster and index**, and it holds prod content. This is a deliberate choice, not a misconfiguration, but it is worth knowing: a reindex affects both environments.
 
-`ES_API_KEY` is set as a worker secret, not in `wrangler.jsonc`:
+`ES_API_KEY` is set as a worker secret, not in `cloudflare.config.ts`. From `apps/frontend`:
 
 ```
-wrangler secret put ES_API_KEY --env prod
+pnpm exec cf workers secrets update ES_API_KEY --worker ki-norge-frontend-prod --type secret_text
 ```
 
 ## Health check
@@ -198,7 +200,7 @@ Three checks sit behind it, the same in prod and tt02, so one rule in the watch 
 
 - **`umbraco`** calls the Delivery API the way the pages do. It is also counted as down when the API responds 200 with an empty list, because that is what it looks like when an upgrade skips the migrations. It is the only one that gives `Unhealthy`.
 - **`backoffice`** calls `/umbraco/management/api/v1/server/status`, which is open without login. It is green only when Umbraco responds `Run`, meaning it is not waiting for install or upgrade. The site works without the backoffice, so a fault here gives `Degraded`.
-- **`elasticsearch`** runs an empty search with the same key search uses. If the key is missing, it gives `Degraded` without calling anything, because search then falls back to Umbraco's simple search.
+- **`elasticsearch`** calls `GET /_security/_authenticate` with the same key search uses. That shows the project answers and accepts the key, without running a search. Every query loads the search tier, which Elastic Serverless scales and bills by query load, and the monitors probe about every 10 seconds per environment, which was nearly all the search load before December 2026. `GET /` is not used, as it needs the `monitor` privilege, which the read-only search key does not have. The probe does not show whether the index has content or gives hits. If the key is missing, it gives `Degraded` without calling anything, because search then falls back to Umbraco's simple search.
 
 The response shows only status and time, never addresses or error messages.
 

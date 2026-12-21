@@ -30,7 +30,6 @@ export interface HealthConfig {
   umbracoUrl: string;
   esEndpoint: string;
   esApiKey: string;
-  esIndex: string;
 }
 
 export interface HealthDeps {
@@ -119,9 +118,12 @@ async function checkBackoffice(backofficeUrl: string, deps: HealthDeps): Promise
 }
 
 /**
- * Search down is not site down, so a failure here gives Degraded. The call is a search
- * with size 0 and not an index lookup, because the key only has read access,
- * and that is exactly what search uses.
+ * Search down is not site down, so a failure here gives Degraded.
+ *
+ * The probe must not search: the monitors call it every few seconds, and on Elastic
+ * Serverless query load is what scales and bills the search tier. _authenticate shows
+ * that the project answers and accepts the key, and needs no privilege beyond a valid
+ * key. GET / would need the monitor privilege, which the read-only search key lacks.
  *
  * If the key is missing, search falls back to Umbraco's simple search. That is also
  * Degraded, so a key that disappears in production shows up in the monitor.
@@ -131,13 +133,13 @@ async function checkElasticsearch(config: HealthConfig, deps: HealthDeps): Promi
     return { status: 'Degraded', duration: formatDuration(0), tags: ['dependencies'] };
   }
   const { ok, ms } = await timed(deps, async (signal) => {
-    const res = await callFetch(deps, `${config.esEndpoint}/${config.esIndex}/_search`, {
-      method: 'POST',
-      headers: { Authorization: `ApiKey ${config.esApiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ size: 0, track_total_hits: false }),
+    const res = await callFetch(deps, `${config.esEndpoint}/_security/_authenticate`, {
+      headers: { Authorization: `ApiKey ${config.esApiKey}`, Accept: 'application/json' },
       signal,
     });
-    return res.ok;
+    if (!res.ok) return false;
+    const body = (await res.json()) as { username?: unknown };
+    return typeof body.username === 'string';
   });
   return {
     status: ok ? 'Healthy' : 'Degraded',
