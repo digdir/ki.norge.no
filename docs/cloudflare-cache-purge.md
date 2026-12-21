@@ -138,8 +138,8 @@ get a cold cache per unique variant.
   is deployed anyway.
 - **`headers: request.headers` in cacheKey** is noise. `caches.default` keys on URL, and
   `Vary` on the stored response controls header variance. Same disposition.
-- **The credential weakness.** The script hard-fails without `CLOUDFLARE_PURGE_TOKEN`, which only
-  exists locally. Nobody can deploy believing the cache was purged, so the failure mode is
+- **The credential weakness.** The script hard-fails without `CLOUDFLARE_PURGE_TOKEN`, which exists
+  locally and as a secret for the deploy workflow. Nobody can deploy believing the cache was purged, so the failure mode is
   loud. If it starts to hurt, for example when CI deploys, the answer is to let the
   cache worker look up the frontend's actual version (via `CF_VERSION_METADATA` on
   the frontend, exposed on an endpoint) and fold it into the cache key.
