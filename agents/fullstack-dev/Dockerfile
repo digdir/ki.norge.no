@@ -2,7 +2,7 @@
 # (https://github.com/digdir/digdir-agents/blob/main/images/agentctl-base/README.md). `minimal` has what the frontend,
 # the Workers and the Umbraco CMS need to build and test. `desktop` adds Chromium and a graphical desktop, for
 # screenshots of pages, stories and the backoffice. .github/workflows/fullstack-dev-agent-images.yml publishes both.
-FROM ghcr.io/digdir/agentctl-base:ubuntu-26.04-v0.1.0-preview.15@sha256:dd96a8413e1890b58ae4cde092bfc8b97fcb9e221822fdcb8bb3dc26466be949 AS minimal
+FROM ghcr.io/digdir/agentctl-base:ubuntu-26.04-v0.1.0-preview.16@sha256:8393038e72171f9f5155bc3dca92d2fce16c997c78fc9b32316806108b674ac8 AS minimal
 
 # The base ends as the unprivileged agent user; installing packages needs root again.
 USER root
@@ -28,8 +28,8 @@ ENV PATH=/home/agent/.dotnet/tools:${PATH}
 
 # pnpm at the version and checksum `packageManager` in the repository's package.json pins. CI runs Node.js 24, as the
 # base image has. npm's cache goes to /tmp, since HOME is /home/agent in this step too.
-ARG PNPM_VERSION=12.21.0
-ARG PNPM_SHA512=66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0
+ARG PNPM_VERSION=12.29.0
+ARG PNPM_SHA512=deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871
 RUN if [ -r /run/agent/tls/ca-bundle.pem ]; then export NODE_EXTRA_CA_CERTS=/run/agent/tls/ca-bundle.pem; fi \
     && curl -fsSL "https://registry.npmjs.org/pnpm/-/pnpm-${PNPM_VERSION}.tgz" -o /tmp/pnpm.tgz \
     && echo "${PNPM_SHA512}  /tmp/pnpm.tgz" | sha512sum -c - \
@@ -66,7 +66,7 @@ RUN case "${TARGETARCH}" in \
 ENV KINORGE_DB_ENV_FILE=/home/agent/.config/kinorge-db/sqlserver.env
 
 # agentctl and agentd, so the agent can try changes to its own definition in nested agents.
-COPY --from=ghcr.io/digdir/agentctl:v0.1.0-preview.15@sha256:1bc767955b6740c4b65e402332e8099154a0da8a4a80ae8f778182647dcdf40e /agentctl /agentd /usr/local/bin/
+COPY --from=ghcr.io/digdir/agentctl:v0.1.0-preview.16@sha256:2ed5b8ff9d10fba54a6704396f130fc48e82012e179f0a49a46c41e5f1920d46 /agentctl /agentd /usr/local/bin/
 
 # The repository to clone at boot.
 # --chmod, so the image does not depend on the file's mode in the checkout: a file only its owner can read would leave
