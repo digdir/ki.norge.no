@@ -34,14 +34,14 @@ The workflow runs the Worker's tests from `AGENTS.md` first, and then does what 
 - Deploying the frontend purges the whole zone, prod too, the same as the script does. See [cloudflare-cache-purge.md](cloudflare-cache-purge.md).
 - The job runs in the GitHub environment `tt02` or `prod`, so required reviewers or a branch rule set there apply. The check in the workflow guards against mistakes only, since a branch can change it.
 
-What the repository needs, names only:
+What the repository needs, as repository secrets, names only:
 
-| Name | Kind | What |
-| --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Secret | API token for the Digitaliseringsdirektoratet account that can deploy Workers and apply D1 migrations. The review link workflow uses the same secret. |
-| `CLOUDFLARE_ACCOUNT_ID` | Variable | The account ID, the same as `account_id` in the workers' `wrangler.jsonc`. |
-| `CLOUDFLARE_PURGE_TOKEN` | Secret | API token with Zone.Cache Purge on the norge.no zone, for the frontend. |
-| `CLOUDFLARE_ZONE_ID` | Variable | The norge.no zone ID, for the frontend's purge. |
+| Name | What |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | API token for the Digitaliseringsdirektoratet account that can deploy Workers and apply D1 migrations. The review link workflow uses the same secret. |
+| `CLOUDFLARE_ACCOUNT_ID` | The account ID, the same as `account_id` in the workers' `wrangler.jsonc`. |
+| `CLOUDFLARE_PURGE_TOKEN` | API token with Zone.Cache Purge on the norge.no zone, for the frontend. |
+| `CLOUDFLARE_ZONE_ID` | The norge.no zone ID, for the frontend's purge. |
 
 ## Frontend (ki-norge-frontend)
 
