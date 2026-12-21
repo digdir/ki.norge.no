@@ -53,16 +53,17 @@ export async function serveFallback(request: Request, env: FallbackEnv): Promise
 	const pointer = await readPointer(env.FALLBACK_KV);
 	if (!pointer) return unavailable('none');
 	const snapshot = await readSnapshotFiles(env.SNAPSHOTS, pointer.id);
-	if (request.method !== 'GET' && request.method !== 'HEAD') return unavailable(snapshot.id);
+	// cache-kinorgeportal sends only GET requests here. Anything else goes to the frontend.
+	if (request.method !== 'GET') return unavailable(snapshot.id);
 
 	const url = new URL(request.url);
 	const target = findRedirect(snapshot.redirects, url.pathname);
 	if (target) return redirect(snapshot.id, redirectLocation(target, url));
 
 	const found = url.pathname.startsWith('/media/')
-		? await serveMedia(env.SNAPSHOTS, snapshot, url, request)
-		: await serveStored(env.SNAPSHOTS, snapshot, pagePath(storagePath(url)), request);
-	return found ?? serveNotFound(env.SNAPSHOTS, snapshot, request);
+		? await serveMedia(env.SNAPSHOTS, snapshot, url)
+		: await serveUrl(env.SNAPSHOTS, snapshot, url);
+	return found ?? serveNotFound(env.SNAPSHOTS, snapshot);
 }
 
 /**
@@ -111,26 +112,33 @@ async function readJson<T>(bucket: R2Bucket, key: string, missing: T): Promise<T
  * original file, then any stored size of the same file (for example when the URL has no or other image
  * parameters). Returns null when nothing is found.
  */
-async function serveMedia(bucket: R2Bucket, snapshot: SnapshotFiles, url: URL, request: Request): Promise<Response | null> {
-	const exact = storagePath(url);
-	const found =
-		(await serveStored(bucket, snapshot, exact, request)) ??
-		(exact !== url.pathname ? await serveStored(bucket, snapshot, url.pathname, request) : null);
+async function serveMedia(bucket: R2Bucket, snapshot: SnapshotFiles, url: URL): Promise<Response | null> {
+	const found = await serveUrl(bucket, snapshot, url);
 	if (found) return found;
 
 	const prefix = `${objectKey(snapshot.id, url.pathname)}?`;
 	const variants = await bucket.list({ prefix, limit: 1 });
 	const variant = variants.objects[0];
-	return variant ? serveStored(bucket, snapshot, `${url.pathname}${variant.key.slice(prefix.length - 1)}`, request) : null;
+	return variant ? serveStored(bucket, snapshot, `${url.pathname}${variant.key.slice(prefix.length - 1)}`) : null;
+}
+
+/**
+ * Serves the URL with the query parameters that change it (see storagePath), such as an image size or
+ * /eksempler?side=2, or else the path without them, for example a page number the snapshot did not reach.
+ */
+async function serveUrl(bucket: R2Bucket, snapshot: SnapshotFiles, url: URL): Promise<Response | null> {
+	const exact = storagePath(url);
+	const plain = pagePath(url.pathname);
+	return (await serveStored(bucket, snapshot, exact)) ?? (exact !== plain ? await serveStored(bucket, snapshot, plain) : null);
 }
 
 /** `path` is the path the file was captured under, which is also its key in headers.json. */
-async function serveStored(bucket: R2Bucket, snapshot: SnapshotFiles, path: string, request: Request): Promise<Response | null> {
-	return serveObject(bucket, objectKey(snapshot.id, path), snapshot, path, request);
+async function serveStored(bucket: R2Bucket, snapshot: SnapshotFiles, path: string): Promise<Response | null> {
+	return serveObject(bucket, objectKey(snapshot.id, path), snapshot, path);
 }
 
-async function serveNotFound(bucket: R2Bucket, snapshot: SnapshotFiles, request: Request): Promise<Response> {
-	const page = await serveObject(bucket, notFoundKey(snapshot.id), snapshot, NOT_FOUND_HEADERS_PATH, request, 404);
+async function serveNotFound(bucket: R2Bucket, snapshot: SnapshotFiles): Promise<Response> {
+	const page = await serveObject(bucket, notFoundKey(snapshot.id), snapshot, NOT_FOUND_HEADERS_PATH, 404);
 	return page ?? new Response('Fant ikke siden', { status: 404, headers: fallbackHeaders(snapshot.id, PAGE_CACHE_CONTROL) });
 }
 
@@ -139,10 +147,9 @@ async function serveObject(
 	key: string,
 	snapshot: SnapshotFiles,
 	headersPath: string,
-	request: Request,
 	status = 200,
 ): Promise<Response | null> {
-	const object = request.method === 'HEAD' ? await bucket.head(key) : await bucket.get(key);
+	const object = await bucket.get(key);
 	if (!object) return null;
 
 	const headers = new Headers(storedHeaders(snapshot.headers, headersPath));
@@ -151,8 +158,7 @@ async function serveObject(
 	const isPage = (headers.get('content-type') ?? '').includes('text/html');
 	for (const [name, value] of fallbackHeaders(snapshot.id, isPage ? PAGE_CACHE_CONTROL : STATIC_CACHE_CONTROL)) headers.set(name, value);
 
-	const body = request.method === 'HEAD' ? null : (object as R2ObjectBody).body;
-	return new Response(body, { status, headers });
+	return new Response(object.body, { status, headers });
 }
 
 function storedHeaders(stored: StoredHeaders, path: string): Record<string, string> {

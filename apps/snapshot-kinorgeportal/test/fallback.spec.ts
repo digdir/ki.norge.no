@@ -27,6 +27,8 @@ beforeEach(async () => {
 	await env.SNAPSHOTS.put(objectKey(ID, '/'), 'forside', html);
 	await env.SNAPSHOTS.put(objectKey(ID, '/artikler'), 'artikler', html);
 	await env.SNAPSHOTS.put(objectKey(ID, '/artikler/en-artikkel'), 'en artikkel', html);
+	await env.SNAPSHOTS.put(objectKey(ID, '/eksempler'), 'eksempler side 1', html);
+	await env.SNAPSHOTS.put(objectKey(ID, '/eksempler?side=2'), 'eksempler side 2', html);
 	await env.SNAPSHOTS.put(objectKey(ID, '/_astro/app.js'), 'js', { httpMetadata: { contentType: 'text/javascript' } });
 	await env.SNAPSHOTS.put(notFoundKey(ID), 'fant ikke siden', html);
 	await env.SNAPSHOTS.put(
@@ -81,10 +83,11 @@ describe('serving from the snapshot', () => {
 		expect(response.headers.get('cache-control')).toBe('public, s-maxage=3600, max-age=300');
 	});
 
-	it('answers HEAD without a body', async () => {
-		const response = await call('/artikler', { method: 'HEAD' });
-		expect(response.status).toBe(200);
-		expect(await response.text()).toBe('');
+	it('serves each page of the eksempler list, and the first page for a page number it does not have', async () => {
+		expect(await (await call('/eksempler?side=2&fra=meny')).text()).toBe('eksempler side 2');
+		expect(await (await call('/eksempler/?side=2')).text()).toBe('eksempler side 2');
+		expect(await (await call('/eksempler')).text()).toBe('eksempler side 1');
+		expect(await (await call('/eksempler?side=9')).text()).toBe('eksempler side 1');
 	});
 
 	it('redirects like the live site, keeping the query string', async () => {

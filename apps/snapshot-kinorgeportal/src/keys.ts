@@ -7,6 +7,7 @@
  * R2 (bucket kinorgeportal-snapshots-{env}):
  *   snapshots/{id}/p{pathname}        one object per page or static asset, at its pagePath() ("/" is stored as /index.html)
  *   snapshots/{id}/p/media/...?{q}    a resized Umbraco image, exactly as pages ask for it (see storagePath)
+ *   snapshots/{id}/p/eksempler?side=N one page of the "Alle eksempler" list (see storagePath)
  *   snapshots/{id}/manifest.json      summary of the snapshot (see SnapshotManifest)
  *   snapshots/{id}/redirects.json     { "/old/path": "/new/path" } for 3xx responses seen during the run.
  *                                     Same-site targets are paths (with query string); other sites keep the full URL.
@@ -106,10 +107,11 @@ export function objectKey(id: string, path: string): string {
 }
 
 /**
- * Query parameters that change the response, per path prefix. Anything else (cache busters like ?t=123) is
- * ignored, so it does not hide a stored file. Parameter names are compared without case.
+ * Query parameters that change the response, per path. A path that ends in "/" covers everything under it, any
+ * other path only itself. Anything else (cache busters like ?t=123, link labels like ?fra=) is ignored, so it does not
+ * hide a stored file. Parameter names are compared without case.
  */
-const STORED_QUERY_PARAMS: [prefix: string, params: ReadonlySet<string>][] = [
+const STORED_QUERY_PARAMS: [path: string, params: ReadonlySet<string>][] = [
 	[
 		'/media/',
 		// Umbraco/ImageSharp image processing.
@@ -118,23 +120,31 @@ const STORED_QUERY_PARAMS: [prefix: string, params: ReadonlySet<string>][] = [
 			'format', 'quality', 'bgcolor', 'crop', 'cc', 'mode', 'anchor', 'v', 'hmac',
 		]),
 	],
+	// The "Alle eksempler" list is split into pages on the server (AlleEksemplerListe.astro in the frontend).
+	['/eksempler', new Set(['side'])],
 ];
 
 /**
- * The path a file is stored under: the pathname plus the query parameters that change the response, sorted, so the
- * same request always gets the same key. Astro writes media URLs as "/media/a/b.png??rmode=max&width=698&height=488"
- * (two question marks), which becomes "/media/a/b.png?height=488&rmode=max&width=698". Without such parameters
- * (pages, documents, the original image) it is just the pathname.
+ * The path a page or file is stored under: its pagePath() plus the query parameters that change the response, sorted,
+ * so the same request always gets the same key. Astro writes media URLs as
+ * "/media/a/b.png??rmode=max&width=698&height=488" (two question marks), which becomes
+ * "/media/a/b.png?height=488&rmode=max&width=698", and "/eksempler/?side=2" becomes "/eksempler?side=2". Without such
+ * parameters (most pages, documents, the original image) it is just the pathname.
  */
 export function storagePath(url: URL): string {
-	const allowed = STORED_QUERY_PARAMS.find(([prefix]) => url.pathname.startsWith(prefix))?.[1];
-	if (!allowed) return url.pathname;
+	const pathname = pagePath(url.pathname);
+	const allowed = STORED_QUERY_PARAMS.find(([path]) => coversPath(path, pathname))?.[1];
+	if (!allowed) return pathname;
 
 	const params = new URLSearchParams(url.search.replace(/^\?+/, ''));
 	const kept = new URLSearchParams([...params].filter(([name]) => allowed.has(name.toLowerCase())));
 	kept.sort();
 	const query = kept.toString();
-	return query ? `${url.pathname}?${query}` : url.pathname;
+	return query ? `${pathname}?${query}` : pathname;
+}
+
+function coversPath(path: string, pathname: string): boolean {
+	return path.endsWith('/') ? pathname.startsWith(path) : pathname === path;
 }
 
 export function manifestKey(id: string): string {

@@ -1,6 +1,6 @@
 import { env, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { CURRENT_POINTER_KEY, headersKey, manifestKey, unlistedKey, type SnapshotManifest, type StoredHeaders } from '../src/keys';
+import { CURRENT_POINTER_KEY, headersKey, manifestKey, objectKey, unlistedKey, type SnapshotManifest, type StoredHeaders } from '../src/keys';
 import { SnapshotWorkflow, type SnapshotParams } from '../src/workflow';
 
 const SITE = 'https://ki.norge.no';
@@ -19,7 +19,7 @@ const SITEMAP = () =>
 		headers: { 'content-type': 'application/xml' },
 	});
 
-const SITE_ROUTES: Record<string, () => Response> = {
+const SITE_ROUTES: Record<string, (url: URL) => Response> = {
 	'/sitemap.xml': SITEMAP,
 	'/': () =>
 		html(
@@ -40,13 +40,16 @@ const SITE_ROUTES: Record<string, () => Response> = {
 	'/_astro/site.css': () => file('text/css', 'body{background:url(/fonts/f.woff2)}'),
 	'/fonts/f.woff2': () => file('font/woff2'),
 	'/media/x.png': () => file('image/png'),
+	// A list split into pages on the server, as "Alle eksempler" is.
+	'/eksempler': (url) =>
+		html(`side ${url.searchParams.get('side') ?? 1} <a href="/eksempler?side=2#alle">2</a> <a href="/eksempler/?side=3&amp;fra=meny">3</a>`),
 };
 
 /** The frontend answers unknown paths with the 404 page. */
 const frontend = {
 	fetch: async (input: RequestInfo | URL) => {
-		const path = new URL(input instanceof Request ? input.url : input.toString()).pathname;
-		return SITE_ROUTES[path]?.() ?? html('<link href="/_astro/site.css" rel="stylesheet">Fant ikke siden', 404);
+		const url = new URL(input instanceof Request ? input.url : input.toString());
+		return SITE_ROUTES[url.pathname]?.(url) ?? html('<link href="/_astro/site.css" rel="stylesheet">Fant ikke siden', 404);
 	},
 } as unknown as Fetcher;
 
@@ -143,6 +146,15 @@ describe('SnapshotWorkflow', () => {
 
 		expect(result).toMatchObject({ test: false, pages: 5, assets: 3, failed: 2, linked: 3, unlisted: 2, promoted: true, deleted: [] });
 		expect(await env.FALLBACK_KV.get(CURRENT_POINTER_KEY, 'json')).toMatchObject({ id: result.id });
+	});
+
+	it('captures each page of a list that is split into pages on the server', async () => {
+		const { result } = await runWorkflow({ trigger: 'manual', paths: ['/eksempler'] });
+
+		const stored = async (path: string) => (await env.SNAPSHOTS.get(objectKey(result.id, path)))?.text();
+		expect(await stored('/eksempler')).toContain('side 1');
+		expect(await stored('/eksempler?side=2')).toContain('side 2');
+		expect(await stored('/eksempler?side=3')).toContain('side 3');
 	});
 
 	it('does not promote a test run', async () => {

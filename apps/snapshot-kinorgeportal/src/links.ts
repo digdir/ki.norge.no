@@ -1,5 +1,5 @@
 import { stripInlineScripts } from './html';
-import { pagePath } from './keys';
+import { storagePath } from './keys';
 import { hasFileExtension } from './paths';
 
 /**
@@ -13,8 +13,8 @@ const ANCHOR_HREF_PATTERN = /<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["']/gi;
 const EXCLUDED_PREFIXES = ['/media/', '/api/', '/health'];
 
 /**
- * Returns the normalized pathnames ("/a/b", see pagePath) of same-origin page links. Query strings (such as the
- * ?fra= link labels) and #anchors are dropped.
+ * Returns the normalized paths ("/a/b", see storagePath) of same-origin page links. Query parameters (such as the
+ * ?fra= link labels) and #anchors are dropped, except the few that change the page, like ?side= on /eksempler.
  * Case is kept: R2 keys are case-sensitive, so a link with different case is a real gap in the fallback.
  */
 export function extractPageLinks(html: string, pageUrl: string, siteOrigin: string): string[] {
@@ -38,7 +38,7 @@ export function extractPageLinks(html: string, pageUrl: string, siteOrigin: stri
 		if (EXCLUDED_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) continue;
 		if (hasFileExtension(url.pathname)) continue;
 
-		links.add(pagePath(url.pathname));
+		links.add(storagePath(url));
 	}
 
 	return [...links];

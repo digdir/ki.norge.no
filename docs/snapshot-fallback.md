@@ -19,7 +19,9 @@ browser → cache-kinorgeportal → edge cache ─ miss ┤
 - **The snapshot.** `snapshot-kinorgeportal` runs a Cloudflare Workflow that reads `/sitemap.xml` from the frontend
   through a service binding, past the edge cache. It stores every page, the CSS, JavaScript, fonts and images they use
   (each image in the sizes the pages ask for), the 404 page, redirects and a few files without a CMS node
-  (`EXTRA_PATHS` in `src/extra-paths.ts`). Internal links that are not in the sitemap are followed too.
+  (`EXTRA_PATHS` in `src/extra-paths.ts`). Internal links that are not in the sitemap are followed too. Query strings
+  are dropped, except those that change a page: each page of the "Alle eksempler" list (`/eksempler?side=2`) is stored
+  on its own (`STORED_QUERY_PARAMS` in `src/keys.ts`).
 - **Security headers.** The frontend sets the CSP and the other security headers in middleware, and R2 keeps only the
   content type. The snapshot stores the headers in `headers.json` and the fallback sets them again, so pages keep
   their CSP with the hashes for the inline scripts.
@@ -181,8 +183,10 @@ The storage format shared by the workflow and the fallback is described in `src/
 
 To run the whole chain locally, build the frontend, start the mock CMS (`node apps/frontend/tools/mock-cms/server.mjs`),
 and run the three Workers in one `wrangler dev` session with one config per Worker (`-c cache -c snapshot -c frontend`).
-The frontend config is the generated `apps/frontend/dist/server/wrangler.json`, with `UMBRACO_URL` set to the mock
-and without the `global_fetch_strictly_public` flag, which blocks localhost. A snapshot is started with
+This was tried on 15 December, when the frontend's build gave a Wrangler config (`apps/frontend/dist/server/wrangler.json`,
+with `UMBRACO_URL` set to the mock and without the `global_fetch_strictly_public` flag, which blocks localhost). Since
+the frontend moved to `cf` on 17 December, its build is `apps/frontend/.cloudflare/output/v1/`, which Wrangler cannot
+read, and the frontend part of the chain has not been tried again. A snapshot is started with
 `POST /cdn-cgi/local/explorer/api/local/scheduled?worker=snapshot-kinorgeportal`, and `fallback:mode` is set with
 `wrangler kv key put --local`.
 
@@ -191,3 +195,5 @@ and without the `global_fetch_strictly_public` flag, which blocks localhost. A s
 - No alert when `snapshot:current` gets old, for example after several failed nightly runs.
 - Fallback is switched by hand. Nothing turns it on when `/health` is `Unhealthy`.
 - Old URLs that only exist as redirects in Umbraco are not in the snapshot.
+- Pages of the "Alle eksempler" list are found by following its links, at most three rounds away, so with more than
+  about twelve pages the middle ones are missing. A missing page number gets the first page.

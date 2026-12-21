@@ -163,10 +163,11 @@ describe('extractPageLinks', () => {
 		const html = `
 			<a href="/artikler/">med skråstrek</a> <a class="x" href="/eksempler">uten skråstrek</a>
 			<a href="relativ/side?q=1#topp">relativ</a> <a href="https://ki.norge.no/om-oss#kontakt">absolutt</a>
-			<a href="/Veiledning/Stor">stor bokstav</a> <a href="/kalender?fra=meny&amp;b=c">merket lenke</a>`;
+			<a href="/Veiledning/Stor">stor bokstav</a> <a href="/kalender?fra=meny&amp;b=c">merket lenke</a>
+			<a href="/eksempler?fra=meny&amp;side=2#alle-eksempler">side 2</a>`;
 
 		expect(extractPageLinks(html, `${SITE}/veiledning/`, SITE).sort()).toEqual(
-			['/artikler', '/eksempler', '/veiledning/relativ/side', '/om-oss', '/Veiledning/Stor', '/kalender'].sort(),
+			['/artikler', '/eksempler', '/eksempler?side=2', '/veiledning/relativ/side', '/om-oss', '/Veiledning/Stor', '/kalender'].sort(),
 		);
 	});
 
@@ -216,8 +217,15 @@ describe('storagePath', () => {
 		expect(path('/media/a/b.pdf')).toBe('/media/a/b.pdf');
 	});
 
-	it('keeps no query outside /media/', () => {
+	it('keeps the page number of the eksempler list, and nothing else', () => {
+		expect(path('/eksempler?fra=meny&side=2&t=1')).toBe('/eksempler?side=2');
+		expect(path('/eksempler/?side=2')).toBe('/eksempler?side=2');
+		expect(path('/eksempler/en-artikkel?side=2')).toBe('/eksempler/en-artikkel');
+	});
+
+	it('keeps no query outside /media/ and /eksempler, and drops a trailing slash', () => {
 		expect(path('/artikler?width=698')).toBe('/artikler');
+		expect(path('/artikler/?side=2')).toBe('/artikler');
 		expect(path('/api/schema/municipalities?path=%2Fskjema%2Fx%2F&locale=nn')).toBe('/api/schema/municipalities');
 	});
 });
