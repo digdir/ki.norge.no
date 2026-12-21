@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { htmlToMarkdown, prefersMarkdown } from './html-to-markdown';
+import { htmlToMarkdown, lacksMarkdownVariant, prefersMarkdown } from './html-to-markdown';
 
 const BASE = 'https://ki.norge.no';
 
@@ -13,6 +13,20 @@ function bodyOf(html: string): string {
   if (!result) throw new Error('expected markdown');
   return result.markdown.split('\n---\n')[1]?.trim() ?? result.markdown;
 }
+
+describe('lacksMarkdownVariant', () => {
+  const response = (status: number, contentType: string) => new Response('x', { status, headers: { 'Content-Type': contentType } });
+
+  test('a page that rendered without markdown has no variant', () => {
+    expect(lacksMarkdownVariant(response(200, 'text/html; charset=utf-8'))).toBe(true);
+    expect(lacksMarkdownVariant(response(200, 'text/markdown; charset=utf-8'))).toBe(false);
+  });
+
+  test('keeps the 503 page and other errors, so a CMS outage is not reported as a missing page', () => {
+    expect(lacksMarkdownVariant(response(503, 'text/html; charset=utf-8'))).toBe(false);
+    expect(lacksMarkdownVariant(response(404, 'text/html; charset=utf-8'))).toBe(false);
+  });
+});
 
 describe('prefersMarkdown', () => {
   test.each([

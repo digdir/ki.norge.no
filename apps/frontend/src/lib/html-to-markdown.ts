@@ -334,6 +334,15 @@ export function prefersMarkdown(acceptHeader: string | null): boolean {
 }
 
 /**
+ * True when a page rendered (200) but could not be turned into markdown, so its .md route has no variant (404).
+ * Any other status keeps its own answer: the 503 page during a CMS outage must not become a 404 that tells agents
+ * and crawlers the page is gone.
+ */
+export function lacksMarkdownVariant(response: Response): boolean {
+  return response.status === 200 && !response.headers.get('Content-Type')?.startsWith('text/markdown');
+}
+
+/**
  * Extracts <main> from a rendered HTML document and returns it as markdown
  * with a small YAML header (title, canonical URL, description).
  *

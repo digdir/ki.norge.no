@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { CmsUnavailableError, isCmsUnavailable } from './cms-unavailable';
+import { CmsUnavailableError, isCmsUnavailable, renderOrCmsUnavailable } from './cms-unavailable';
 import { fetchAllPublishedContent, getArtikkel } from './umbraco';
 
 // The middleware answers CmsUnavailableError with the 503 page, so a detail page gives "Vi er straks tilbake"
@@ -17,6 +17,31 @@ describe('isCmsUnavailable', () => {
     expect(isCmsUnavailable(copy)).toBe(true);
     expect(isCmsUnavailable(new Error('x'))).toBe(false);
     expect(isCmsUnavailable('CmsUnavailableError')).toBe(false);
+  });
+});
+
+describe('renderOrCmsUnavailable', () => {
+  const unavailablePage = () => new Response('Vi er straks tilbake', { status: 503 });
+
+  test('answers with the 503 page when the CMS is down', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const rewrite = vi.fn(async () => unavailablePage());
+    const response = await renderOrCmsUnavailable(async () => { throw new CmsUnavailableError('down'); }, { rewrite });
+    expect(rewrite).toHaveBeenCalledWith('/503');
+    expect(response.status).toBe(503);
+  });
+
+  test('throws other errors on, so a bug does not look like an outage', async () => {
+    const rewrite = vi.fn(async () => unavailablePage());
+    await expect(renderOrCmsUnavailable(async () => { throw new TypeError('bug'); }, { rewrite })).rejects.toThrow('bug');
+    expect(rewrite).not.toHaveBeenCalled();
+  });
+
+  test('passes the page through when it renders', async () => {
+    const rewrite = vi.fn(async () => unavailablePage());
+    const response = await renderOrCmsUnavailable(async () => new Response('side'), { rewrite });
+    expect(await response.text()).toBe('side');
+    expect(rewrite).not.toHaveBeenCalled();
   });
 });
 
