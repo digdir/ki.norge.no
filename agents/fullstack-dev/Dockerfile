@@ -2,7 +2,7 @@
 # (https://github.com/digdir/digdir-agents/blob/main/images/agentctl-base/README.md). `minimal` has what the frontend,
 # the Workers and the Umbraco CMS need to build and test. `desktop` adds Chromium and a graphical desktop, for
 # screenshots of pages, stories and the backoffice. .github/workflows/fullstack-dev-agent-images.yml publishes both.
-FROM ghcr.io/digdir/agentctl-base:ubuntu-26.04-v0.1.0-preview.15@sha256:dd96a8413e1890b58ae4cde092bfc8b97fcb9e221822fdcb8bb3dc26466be949 AS minimal
+FROM ghcr.io/digdir/agentctl-base:ubuntu-26.04-v0.1.0-preview.16@sha256:8393038e72171f9f5155bc3dca92d2fce16c997c78fc9b32316806108b674ac8 AS minimal
 
 # The base ends as the unprivileged agent user; installing packages needs root again.
 USER root
@@ -66,7 +66,7 @@ RUN case "${TARGETARCH}" in \
 ENV KINORGE_DB_ENV_FILE=/home/agent/.config/kinorge-db/sqlserver.env
 
 # agentctl and agentd, so the agent can try changes to its own definition in nested agents.
-COPY --from=ghcr.io/digdir/agentctl:v0.1.0-preview.15@sha256:1bc767955b6740c4b65e402332e8099154a0da8a4a80ae8f778182647dcdf40e /agentctl /agentd /usr/local/bin/
+COPY --from=ghcr.io/digdir/agentctl:v0.1.0-preview.16@sha256:2ed5b8ff9d10fba54a6704396f130fc48e82012e179f0a49a46c41e5f1920d46 /agentctl /agentd /usr/local/bin/
 
 # The repository to clone at boot.
 # --chmod, so the image does not depend on the file's mode in the checkout: a file only its owner can read would leave

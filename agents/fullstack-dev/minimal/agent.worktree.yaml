@@ -14,8 +14,6 @@ spec:
         source: ../../..
         target: /home/agent/code/ki.norge.no
         readOnly: false
+  # Added after the base's instructions, which a variant's list merges with.
   instructions:
-    - source: ../instructions.md
-    - source: environment.md
-    - source: ../improving.md
     - source: ../worktree.md
