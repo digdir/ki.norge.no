@@ -38,9 +38,8 @@ What the repository needs, as repository secrets, names only:
 
 | Name | What |
 | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | API token for the Digitaliseringsdirektoratet account that can deploy Workers and apply D1 migrations. The review link workflow uses the same secret. |
+| `CLOUDFLARE_API_TOKEN` | API token for the Digitaliseringsdirektoratet account that can deploy Workers and apply D1 migrations, and with Zone.Cache Purge on the norge.no zone for the frontend's purge. The review link workflow uses the same secret. |
 | `CLOUDFLARE_ACCOUNT_ID` | The account ID, the same as `account_id` in the workers' `wrangler.jsonc`. |
-| `CLOUDFLARE_PURGE_TOKEN` | API token with Zone.Cache Purge on the norge.no zone, for the frontend. |
 | `CLOUDFLARE_ZONE_ID` | The norge.no zone ID, for the frontend's purge. |
 
 ## Frontend (ki-norge-frontend)
