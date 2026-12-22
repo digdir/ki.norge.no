@@ -2,6 +2,10 @@
 
 Decisions and milestones, newest first. Each entry says what was decided, why, and where the details are. The log starts 2026-10-05. See [README](README.md) for what the folder is for.
 
+## 2026-12-21
+
+- **The frontend and the Cloudflare workers can be deployed from GitHub Actions.** The Deploy Cloudflare Worker workflow, after `deploy-worker.yml` in info.altinn.no, deploys a Worker picked from a list to tt02 or prod, after its tests, and logs who deployed what. prod is only deployed from `main`. tt02 can be deployed from any branch, since ki.norge.no has no test environment of its own for branches, and so that `snapshot-kinorgeportal` can be tried before it is merged. The scripts in `package.json` are kept as a fallback. See [deploy.md](../deploy.md#frontend-and-workers-from-github-actions).
+
 ## 2026-12-17
 
 - **The frontend is built and deployed with Cloudflare's `cf` CLI.** `@astrojs/cloudflare` 15 dropped Wrangler config: the frontend's config moved from `wrangler.jsonc` to `cloudflare.config.ts`, the environment is chosen with `--mode` instead of `CLOUDFLARE_ENV`, and `cf deploy` and `cf workers versions create` replace `wrangler deploy` and `wrangler versions upload`. The Worker names, bindings and secrets are unchanged. The cache, CMS and statistics workers keep Wrangler. See [deploy.md](../deploy.md#frontend-ki-norge-frontend).

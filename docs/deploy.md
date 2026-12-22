@@ -2,6 +2,7 @@
 
 A recipe for releasing new versions after code has changed.
 
+- [Frontend and workers from GitHub Actions](#frontend-and-workers-from-github-actions)
 - [Frontend (ki-norge-frontend)](#frontend-ki-norge-frontend)
 - [Umbraco CMS](#umbraco-cms)
 - [Cache worker (cache-kinorgeportal)](#cache-worker-cache-kinorgeportal)
@@ -9,7 +10,37 @@ A recipe for releasing new versions after code has changed.
 - [Statistics worker (stats-kinorgeportal)](#statistics-worker-stats-kinorgeportal)
 - [Order when several parts change](#order-when-several-parts-change)
 
-Everything is deployed from `main`. The frontend scripts (`deploy:check-main`) stop when the working tree is not clean. If it is clean, they switch to `main` and stop if `main` is not in sync with origin. In a git worktree where `main` is checked out somewhere else, the switch fails, and the deploy stops.
+Everything is deployed from `main`. The exception is tt02, which the Deploy Cloudflare Worker workflow can deploy from any branch. The frontend scripts (`deploy:check-main`) stop when the working tree is not clean. If it is clean, they switch to `main` and stop if `main` is not in sync with origin. In a git worktree where `main` is checked out somewhere else, the switch fails, and the deploy stops.
+
+## Frontend and workers from GitHub Actions
+
+The frontend and the Cloudflare workers can be deployed from [Deploy Cloudflare Worker](https://github.com/digdir/ki.norge.no/actions/workflows/deploy-worker.yml), with a log of what was deployed, when and by whom. The scripts in the sections below still work, as a fallback.
+
+1. Click **Run workflow**.
+2. Pick the branch under **Use workflow from**. prod is only deployed from `main`. tt02 can be deployed from any branch.
+3. Pick **Worker** and **Environment**, and click **Run workflow**.
+
+The workflow runs the Worker's tests from `AGENTS.md` first, and then does what the section for the Worker below describes: the frontend is built with `--mode`, deployed with `cf` and the cache purged, D1 migrations are applied before `stats-kinorgeportal` and, once `wrangler.jsonc` binds its database, before `cache-kinorgeportal`. Each version is tagged with the commit, and its message is the branch and commit.
+
+| Worker | Environments |
+| --- | --- |
+| `frontend` | tt02, prod |
+| `cache-kinorgeportal` | tt02, prod |
+| `cms-kinorgeportal` | tt02, prod |
+| `snapshot-kinorgeportal` | tt02, from the branch it is on until it is merged |
+| `stats-kinorgeportal` | prod |
+
+- A tt02 deploy from a branch stays until the next deploy of the same Worker to tt02. Deploy it from `main` again when you are done.
+- Deploying the frontend purges the whole zone, prod too, the same as the script does. See [cloudflare-cache-purge.md](cloudflare-cache-purge.md).
+- The job runs in the GitHub environment `tt02` or `prod`, so required reviewers or a branch rule set there apply. The check in the workflow guards against mistakes only, since a branch can change it.
+
+What the repository needs, as repository secrets, names only:
+
+| Name | What |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | API token for the Digitaliseringsdirektoratet account that can deploy Workers and apply D1 migrations, and with Zone.Cache Purge on the norge.no zone for the frontend's purge. The review link workflow uses the same secret. |
+| `CLOUDFLARE_ACCOUNT_ID` | The account ID, the same as `account_id` in the workers' `wrangler.jsonc`. |
+| `CLOUDFLARE_ZONE_ID` | The norge.no zone ID, for the frontend's purge. |
 
 ## Frontend (ki-norge-frontend)
 
