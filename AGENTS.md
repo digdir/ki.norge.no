@@ -165,12 +165,14 @@ and test content is created in the backoffice. See `docs/reports/decision-log.md
 
 ## Deploy
 
-How each part is deployed, and in which order, is in `docs/deploy.md`. Everything is deployed from `main`.
+How each part is deployed, and in which order, is in `docs/deploy.md`. Everything is deployed from `main`,
+except tt02, which the Deploy Cloudflare Worker workflow can deploy from a branch.
 
 - **CMS:** dis-core through GitHub Actions ("Docker build and publish" and "Publish Syncroot artifacts", environment
   tt02 or prod).
-- **Frontend:** Cloudflare Workers with `pnpm run frontend:deploy:prod` (and `:tt02`). The scripts stop when the
-  working tree is not clean, otherwise switch to `main`, and stop if `main` is not in sync with origin.
+- **Frontend and workers:** the Deploy Cloudflare Worker workflow in GitHub Actions, or locally with
+  `pnpm run frontend:deploy:prod` (and `:tt02`). The scripts stop when the working tree is not clean, otherwise switch
+  to `main`, and stop if `main` is not in sync with origin.
 
 ## Documentation
 
