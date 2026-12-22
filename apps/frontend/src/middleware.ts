@@ -1,6 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import {
   htmlToMarkdown,
+  lacksMarkdownVariant,
   prefersMarkdown,
   markdownPathFor,
   pathFromMarkdownPath,
@@ -10,6 +11,7 @@ import { CONTENT_SIGNAL } from './lib/robots';
 import { DEV_CSP, FALLBACK_CSP } from './lib/csp';
 import { isMediaPath } from './lib/media-proxy';
 import { PREVIEW_COOKIE, bypassesCache, previewCookieOptions, resolvePreview, withoutSecret } from './lib/preview';
+import { renderOrCmsUnavailable } from './lib/cms-unavailable';
 
 /**
  * Edge caching middleware.
@@ -127,7 +129,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   // URL gives its own cache key, and that is what makes this path reliable.
   const markdownRoute = isPage ? pathFromMarkdownPath(url.pathname) : null;
 
-  let response = markdownRoute ? await next(markdownRoute) : await next();
+  let response = await renderOrCmsUnavailable(() => (markdownRoute ? next(markdownRoute) : next()), context);
 
   const isHtml = response.headers.get('Content-Type')?.startsWith('text/html') ?? false;
   const wantsMarkdownByAccept =
@@ -138,7 +140,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
     // No markdown out means the page had no main content to convert.
     // On the .md route there is then no variant, and HTML would be the wrong answer there.
-    if (markdownRoute && !response.headers.get('Content-Type')?.startsWith('text/markdown')) {
+    if (markdownRoute && lacksMarkdownVariant(response)) {
       response = new Response('Ingen markdown-variant for denne siden.', {
         status: 404,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },

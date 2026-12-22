@@ -15,6 +15,7 @@ files and the links. Read the documentation for a part before you change it. Thi
 | `apps/cms-umbraco` | The CMS and its Delivery API, in Altinn dis-core | Umbraco 18 on .NET 10, Azure SQL in prod, SQLite locally |
 | `apps/cache-kinorgeportal` | Cache in front of ki.norge.no | Cloudflare Worker |
 | `apps/cms-kinorgeportal` | Proxy in front of cms.ki.norge.no | Cloudflare Worker |
+| `apps/snapshot-kinorgeportal` | Snapshot of the site in R2, served in fallback mode when the CMS is down | Cloudflare Worker, Workflow, R2 and KV |
 | `apps/stats-kinorgeportal` | Web statistics at statistikk-kinorge.altinn.no, behind Cloudflare Access | Cloudflare Worker and D1 |
 | `syncroot` | The Kubernetes manifests for the CMS | Kustomize |
 | `infrastructure` | The search index as code | Elastic Cloud |
@@ -60,6 +61,7 @@ CI runs these checks on the pull request, but run them yourself first, for each 
 | `apps/frontend` | `pnpm run test:unit`, `pnpm run typecheck` and `pnpm run build` in the folder |
 | `apps/cache-kinorgeportal` | `pnpm exec vitest run` in the folder |
 | `apps/cms-kinorgeportal` | `node --test 'apps/cms-kinorgeportal/test/*.test.ts'` from the root |
+| `apps/snapshot-kinorgeportal` | `pnpm exec vitest run` and `pnpm run typecheck` in the folder |
 | `apps/stats-kinorgeportal` | `pnpm exec vitest run` in the folder. CI does not run it |
 | `apps/cms-umbraco` | `node scripts/sync-content-routes.js` from the root, then `dotnet build` in the folder |
 | `scripts/db` | `bash scripts/db/tests/test-lib.sh` from the root |
@@ -77,8 +79,9 @@ CI runs these checks on the pull request, but run them yourself first, for each 
   don't follow the pattern of the file. The exceptions are Umbraco aliases and field names, such as `artikkel` or
   `tittel`, which would need a content migration to change, the text visitors and editors see, and URLs and routes.
 - **Formatting follows the file.** No formatter runs on the frontend or the CMS. Match the indentation and quotes of
-  the file you change: two spaces and single quotes in the frontend, tabs in `cache-kinorgeportal`, which has an
-  `.editorconfig` and a `.prettierrc`, and in `stats-kinorgeportal`. Don't reformat code you don't otherwise change.
+  the file you change: two spaces and single quotes in the frontend, tabs in `cache-kinorgeportal` and
+  `snapshot-kinorgeportal`, which have an `.editorconfig` and a `.prettierrc`, and in `stats-kinorgeportal`. Don't
+  reformat code you don't otherwise change.
 - **Keep nesting shallow.** Within a function or method, nest blocks (`if`, loops, `try`, `switch`, callbacks and
   lambdas) at most three levels deep. Return early instead of wrapping the rest of a function in a condition, and move
   an inner block into a function whose name says what it does.

@@ -300,6 +300,24 @@ importers:
         specifier: ^5.0.3
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1))
 
+  apps/snapshot-kinorgeportal:
+    devDependencies:
+      '@cloudflare/vitest-pool-workers':
+        specifier: ^0.23.0
+        version: 0.23.0(@cloudflare/workers-types@5.20261208.1)(@types/node@24.19.5)(@vitest/runner@4.1.12)(@vitest/snapshot@4.1.12)(vitest@4.1.12(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1)))
+      '@types/node':
+        specifier: ^24.19.1
+        version: 24.19.5
+      typescript:
+        specifier: ^7.0.0
+        version: 7.0.2
+      vitest:
+        specifier: ~4.1.12
+        version: 4.1.12(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1))
+      wrangler:
+        specifier: ^4.172.1
+        version: 4.173.1(@types/node@24.19.5)(vitest@4.1.12(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1)))
+
   apps/stats-kinorgeportal:
     dependencies:
       '@digdir/designsystemet-css':

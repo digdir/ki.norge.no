@@ -9,6 +9,7 @@ vi.mock('./umbraco', async (importOriginal) => {
 
 import { fetchAllPublishedContent, type RawContentNode } from './umbraco';
 import { generateSitemapXml, isExcludedPath } from './sitemap';
+import { CmsUnavailableError } from './cms-unavailable';
 
 const mockedCrawl = vi.mocked(fetchAllPublishedContent);
 
@@ -116,6 +117,11 @@ describe('collectSitemapUrls via generateSitemapXml', () => {
     const found = locs(xml).filter((u) => u === `${base}/artikler/dupe`);
     expect(found).toHaveLength(1);
     expect(lastmods(xml)).toContain('2026-05-05T00:00:00.000Z');
+  });
+
+  test('fails when the CMS is down, instead of listing only the static routes', async () => {
+    mockedCrawl.mockRejectedValue(new CmsUnavailableError('down'));
+    await expect(generateSitemapXml(uniqueBase())).rejects.toBeInstanceOf(CmsUnavailableError);
   });
 
   test('an empty crawl gives a well-formed but empty urlset', async () => {
