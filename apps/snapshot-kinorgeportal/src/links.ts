@@ -1,4 +1,4 @@
-import { stripInlineScripts } from './html';
+import { stripCommentsAndInlineScripts } from './html';
 import { storagePath } from './keys';
 import { hasFileExtension } from './paths';
 
@@ -20,7 +20,7 @@ const EXCLUDED_PREFIXES = ['/media/', '/api/', '/health'];
 export function extractPageLinks(html: string, pageUrl: string, siteOrigin: string): string[] {
 	const origin = new URL(siteOrigin).origin;
 	const links = new Set<string>();
-	html = stripInlineScripts(html);
+	html = stripCommentsAndInlineScripts(html);
 
 	for (const match of html.matchAll(ANCHOR_HREF_PATTERN)) {
 		const href = decodeHtmlEntities(match[1].trim());

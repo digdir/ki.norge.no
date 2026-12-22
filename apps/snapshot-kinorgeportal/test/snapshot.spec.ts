@@ -139,6 +139,17 @@ describe('extractAssetPaths', () => {
 		expect(extractAssetPaths(html, `${SITE}/en/`, SITE).sort()).toEqual(['/_astro/client.js', '/assets/img/y.svg']);
 	});
 
+	it('finds the files after a comment that mentions <script>, and ignores files in comments', () => {
+		// From Layout.astro: the comment hid the stylesheets after it, so CSS used by only some pages was not stored.
+		const html = `<!-- A <script> as the first child is not rendered -->
+			<link rel="stylesheet" href="/_astro/ki-tiltak.abc.css"> <link rel="manifest" href="/manifest.webmanifest">
+			<!-- <img src="/assets/img/gammel.png"> --> <script>if (a <!--b) {}</script> <img src="/assets/img/ny.png">`;
+
+		expect(extractAssetPaths(html, `${SITE}/ki-tiltak`, SITE).sort()).toEqual(
+			['/_astro/ki-tiltak.abc.css', '/manifest.webmanifest', '/assets/img/ny.png'].sort(),
+		);
+	});
+
 	it('finds the JavaScript of Astro islands', () => {
 		// Real Astro island markup. Without these files no React component (menu, search) works in fallback mode.
 		const html = `<astro-island uid="1afKU" prefix="r1" component-url="/SiteLayout.js" component-export="default"
@@ -179,6 +190,12 @@ describe('extractPageLinks', () => {
 			<link href="/side-fra-link/"> <script>const a = '<a href="/fra-script/">';</script>`;
 
 		expect(extractPageLinks(html, `${SITE}/`, SITE)).toEqual([]);
+	});
+
+	it('finds links after a comment that mentions <script>', () => {
+		const html = `<!-- A <script> as the first child --> <a href="/artikler">artikler</a> <script>x()</script>`;
+
+		expect(extractPageLinks(html, `${SITE}/`, SITE)).toEqual(['/artikler']);
 	});
 
 	it('ignores links in inline scripts also when the end tag has a space, and decodes entities once', () => {

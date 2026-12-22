@@ -87,7 +87,8 @@ describe("fallback mode", () => {
 		const { env, frontend } = setup("on", () => new Response("fant ikke", { status: 404 }));
 
 		expect(await (await get(env, "/_astro/ny.abc123.css")).text()).toBe("fra frontend");
-		expect(frontend.fetch).toHaveBeenCalledTimes(1);
+		expect(await (await get(env, "/manifest.webmanifest")).text()).toBe("fra frontend");
+		expect(frontend.fetch).toHaveBeenCalledTimes(2);
 	});
 
 	it("keeps the snapshot's 404 for pages and media", async () => {

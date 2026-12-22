@@ -100,7 +100,7 @@ function isMachineRoute(url: URL): boolean {
 // Snapshot responses are cached like the frontend's: when fallback is turned off, the edge cache must be purged.
 async function fetchFromSnapshot(request: Request, url: URL, env: Env): Promise<Response> {
 	const response = await env.SNAPSHOT!.fetch(request);
-	const isFrontendFile = /\.[a-z0-9]{1,8}$/i.test(url.pathname) && !url.pathname.startsWith("/media/");
+	const isFrontendFile = /\.([a-z0-9]{1,8}|webmanifest)$/i.test(url.pathname) && !url.pathname.startsWith("/media/");
 	if (response.status !== 404 || !isFrontendFile) return response;
 	return env.FRONTEND.fetch(request);
 }

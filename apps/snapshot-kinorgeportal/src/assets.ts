@@ -1,5 +1,5 @@
 import { storagePath } from './keys';
-import { stripInlineScripts } from './html';
+import { stripCommentsAndInlineScripts } from './html';
 import { hasFileExtension } from './paths';
 
 /**
@@ -35,7 +35,7 @@ export function extractScriptAssetPaths(body: string, scriptUrl: string, siteOri
 
 export function extractAssetPaths(body: string, pageUrl: string, siteOrigin: string): string[] {
 	const candidates: string[] = [];
-	body = stripInlineScripts(body);
+	body = stripCommentsAndInlineScripts(body);
 
 	for (const match of body.matchAll(ATTRIBUTE_PATTERN)) candidates.push(match[1]);
 	for (const match of body.matchAll(SRCSET_PATTERN)) {
