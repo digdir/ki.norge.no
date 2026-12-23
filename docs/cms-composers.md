@@ -167,6 +167,7 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 **Traps.**
 
 - `DigdirEvent.Is` is also used by `ContentRouteResolver`, which gives such an event the path `/kalender`, so preview and cache purge go to the calendar, and by the search, which leaves it out of the index.
+- The cache purge also purges the event's own page (`ContentRouteResolver.ResolveOwnPage`), which may still be cached from before the link was added, so visitors get the redirect to digdir.no.
 
 ## Backoffice and users
 

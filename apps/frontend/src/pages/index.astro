@@ -4,6 +4,7 @@ import ForsideSeksjonerRenderer from '../components/landing/ForsideSeksjonerRend
 import { websiteSchema } from '../lib/seo';
 import { getForside, getArtikler, getKalenderhendelser, getEksempler, getVeiledningGuider, getEnkleVeiledninger, hentKortKandidat, type Kalenderhendelse, type VeiledningGuide } from '../lib/umbraco';
 import { pageLang } from '../lib/lang';
+import { DEGRADED_CACHE_CONTROL } from '../lib/digdir-events';
 
 const isPreview = Astro.locals.isPreview;
 
@@ -20,11 +21,14 @@ try {
   forside = await getForside({ preview: isPreview });
   Astro.locals.lang = pageLang(forside?.erNynorsk);
   // Fetch a large pool so editor-picked cards can be looked up by id (not just the 4 newest).
-  const artiklerRes = await getArtikler(60, { preview: isPreview });
+  // Events are fetched alongside, since those from digdir.no wait on digdir.no.
+  const [artiklerRes, hendelserRes] = await Promise.all([
+    getArtikler(60, { preview: isPreview }),
+    getKalenderhendelser({ preview: isPreview }),
+  ]);
   latestArticles = artiklerRes.data;
-  const hendelserRes = await getKalenderhendelser({ preview: isPreview });
-  // Events from digdir.no would be missing or out of date, so don't cache this render (see middleware).
-  if (hendelserRes.digdirDegraded) Astro.response.headers.set('Cache-Control', 'private, no-store');
+  // Events from digdir.no are missing, so keep this render only briefly (see middleware).
+  if (hendelserRes.digdirDegraded) Astro.response.headers.set('Cache-Control', DEGRADED_CACHE_CONTROL);
   const now = new Date();
   upcomingEvents = hendelserRes.data
     .filter(h => new Date(h.sluttDato || h.startDato) >= now)

@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Notifications;
@@ -13,9 +12,6 @@ namespace KiNorge.Cms.Kalender;
 /// </summary>
 public class KalenderhendelsePublishValidator : INotificationHandler<ContentPublishingNotification>
 {
-    private static readonly Regex DigdirEventUrl = new(
-        @"^https://(www\.)?digdir\.no/(.+/)?\d+/?$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
     public void Handle(ContentPublishingNotification notification)
     {
         foreach (var content in notification.PublishedEntities)
@@ -36,7 +32,7 @@ public class KalenderhendelsePublishValidator : INotificationHandler<ContentPubl
         if (DigdirEvent.Is(content))
         {
             var link = content.GetValue<string>(DigdirEvent.LinkAlias)!.Trim();
-            return DigdirEventUrl.IsMatch(link)
+            return DigdirEvent.IsEventUrl(link)
                 ? null
                 : "Lenken til digdir.no må være adressen til et arrangement, f.eks. https://www.digdir.no/datadeling/samt-bu-markedsdialog/8557.";
         }

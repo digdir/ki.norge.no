@@ -1,3 +1,4 @@
+using KiNorge.Cms.Kalender;
 using KiNorge.Cms.CachePurge.Cloudflare;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -40,11 +41,21 @@ public class FrontendUrlResolver
             return Escalate(alias, content.Id);
 
         List<string> urls = AlsoShownOn(alias, path)
+            .Concat(FormerEventPage(content))
             .Prepend(path)
             .Distinct()
             .Select(p => baseUrl + p)
             .ToList();
         return new AffectedUrls(urls, PurgeEverything: false);
+    }
+
+    // An event that gets a digdir.no link resolves to /kalender, but its own page may still be
+    // cached, and must be purged so visitors get the redirect to digdir.no.
+    private IEnumerable<string> FormerEventPage(IContent content)
+    {
+        if (!DigdirEvent.Is(content)) return [];
+        string? ownPage = _routes.ResolveOwnPage(content);
+        return ownPage == null ? [] : [ownPage];
     }
 
     // The open data files on /data are built from every guidance page.

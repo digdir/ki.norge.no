@@ -1,12 +1,16 @@
+import { localDateTime } from './event-time';
 import type { Kalenderhendelse } from './umbraco';
 
 // Calendar events that the editor points to an event on digdir.no. Title, dates and place are
 // fetched from digdir.no's JSON:API, and the card links to the event there. digdir.no has two
-// node types for events ("Kurs" and "Store kurs"), and the URL does not say which, so both are tried.
+// node types for events ("Kurs" and "Store kurs"), and the URL does not say which, so both are
+// asked, each for all the events at once.
 
 const API_BASE = 'https://www.digdir.no/api/content/node';
 const NODE_TYPES = ['course', 'coursefront'] as const;
-const FIELDS = 'title,field_start_date,field_end_date,field_location,field_city';
+const FIELDS = 'drupal_internal__nid,title,field_start_date,field_end_date,field_location,field_city';
+// Drupal's JSON:API returns at most 50 items per page.
+const BATCH_SIZE = 50;
 const DIGDIR_HOSTS = new Set(['www.digdir.no', 'digdir.no']);
 const TIMEOUT_MS = 4000;
 // Only settled results are kept, as plain data. A Worker request must not await a fetch that
@@ -14,6 +18,12 @@ const TIMEOUT_MS = 4000;
 // A failure is kept briefly, so an outage on digdir.no costs each isolate one wait a minute.
 const FOUND_TTL_MS = 10 * 60 * 1000;
 const FAILED_TTL_MS = 60 * 1000;
+
+/**
+ * For a page rendered while digdir.no failed. no-store would send every request to the origin for
+ * as long as the outage lasts, so the page is cached as long as the failure is.
+ */
+export const DEGRADED_CACHE_CONTROL = `public, s-maxage=${FAILED_TTL_MS / 1000}`;
 
 export interface DigdirEventDetails {
   title: string;
@@ -50,46 +60,50 @@ export function digdirEventUrl(link: string | undefined): string | null {
  * Fills in the events that link to digdir.no with the details from there. digdir.no wins for
  * title, dates and place. What the editor wrote is kept as a fallback for when digdir.no does
  * not answer. Events that still have no start date are left out, since they cannot be placed.
- * `degraded` says that digdir.no failed for at least one event, so the page must not be cached.
+ * `degraded` says that digdir.no failed for at least one event, so the page should be cached briefly.
  */
 export async function withDigdirDetails(
   events: Kalenderhendelse[],
   fetchFn: FetchFn = fetch,
 ): Promise<{ events: Kalenderhendelse[]; degraded: boolean }> {
-  const results = await Promise.all(events.map((event) => enrichEvent(event, fetchFn)));
+  const nodeIds = events.map((event) => digdirNodeId(event.digdirLenke));
+  const lookups = await lookupDigdirEvents(nodeIds.filter((id): id is string => id !== null), fetchFn);
+  const enriched = events.map((event, i) => {
+    const lookup = nodeIds[i] ? lookups.get(nodeIds[i]!) : undefined;
+    return lookup?.kind === 'found' ? mergeDetails(event, lookup.details) : event;
+  });
   return {
-    events: results.map((r) => r.event).filter(hasValidStartDate),
-    degraded: results.some((r) => r.failed),
+    events: enriched.filter(hasValidStartDate),
+    degraded: [...lookups.values()].some((lookup) => lookup.kind === 'failed'),
   };
 }
 
-export async function lookupDigdirEvent(
-  nodeId: string,
+/** Looks up the events not in the cache, with one request per node type for each batch. */
+export async function lookupDigdirEvents(
+  nodeIds: string[],
   fetchFn: FetchFn = fetch,
   now = Date.now(),
-): Promise<DigdirLookup> {
-  const cached = cache.get(nodeId);
-  if (cached && cached.expiresAt > now) return cached.lookup;
+): Promise<Map<string, DigdirLookup>> {
+  const result = new Map<string, DigdirLookup>();
+  const toFetch: string[] = [];
+  for (const id of new Set(nodeIds)) {
+    const cached = cache.get(id);
+    if (cached && cached.expiresAt > now) result.set(id, cached.lookup);
+    else toFetch.push(id);
+  }
 
-  const lookup = await fetchFromApi(nodeId, fetchFn);
-  const ttl = lookup.kind === 'failed' ? FAILED_TTL_MS : FOUND_TTL_MS;
-  cache.set(nodeId, { expiresAt: now + ttl, lookup });
-  return lookup;
+  const batches = chunk(toFetch, BATCH_SIZE);
+  const fetched = await Promise.all(batches.map((batch) => fetchBatch(batch, fetchFn)));
+  for (const [id, lookup] of fetched.flatMap((batch) => [...batch])) {
+    const ttl = lookup.kind === 'failed' ? FAILED_TTL_MS : FOUND_TTL_MS;
+    cache.set(id, { expiresAt: now + ttl, lookup });
+    result.set(id, lookup);
+  }
+  return result;
 }
 
 export function clearDigdirEventCache(): void {
   cache.clear();
-}
-
-async function enrichEvent(
-  event: Kalenderhendelse,
-  fetchFn: FetchFn,
-): Promise<{ event: Kalenderhendelse; failed: boolean }> {
-  const nodeId = digdirNodeId(event.digdirLenke);
-  if (!nodeId) return { event, failed: false };
-  const lookup = await lookupDigdirEvent(nodeId, fetchFn);
-  if (lookup.kind === 'found') return { event: mergeDetails(event, lookup.details), failed: false };
-  return { event, failed: lookup.kind === 'failed' };
 }
 
 function mergeDetails(event: Kalenderhendelse, details: DigdirEventDetails): Kalenderhendelse {
@@ -107,42 +121,68 @@ function mergeDetails(event: Kalenderhendelse, details: DigdirEventDetails): Kal
 // the next day. Step back a minute, or a one-day event would show as two days.
 function lastMoment(details: DigdirEventDetails): string | undefined {
   if (!details.end) return undefined;
-  const allDay = timeRange(details.start, details.end) === undefined;
-  const end = allDay ? new Date(Date.parse(details.end) - 60_000).toISOString() : details.end;
+  const end = isAllDay(details.start, details.end)
+    ? new Date(Date.parse(details.end) - 60_000).toISOString()
+    : details.end;
   return toOsloLocalDateTime(end);
 }
 
-async function fetchFromApi(nodeId: string, fetchFn: FetchFn): Promise<DigdirLookup> {
-  const lookups = await Promise.all(NODE_TYPES.map((type) => fetchNode(type, nodeId, fetchFn)));
-  return lookups.find((l) => l.kind === 'found')
-    ?? lookups.find((l) => l.kind === 'failed')
-    ?? { kind: 'missing' };
+// Asks both node types for the whole batch. A node found under either type is found. Otherwise
+// it failed if either request failed, since the failed one might have had it.
+async function fetchBatch(nodeIds: string[], fetchFn: FetchFn): Promise<Map<string, DigdirLookup>> {
+  const answers = await Promise.all(NODE_TYPES.map((type) => fetchType(type, nodeIds, fetchFn)));
+  const anyFailed = answers.some((answer) => answer === null);
+  return new Map(nodeIds.map((id): [string, DigdirLookup] => {
+    const details = answers.map((answer) => answer?.get(id)).find(Boolean);
+    if (details) return [id, { kind: 'found', details }];
+    return [id, anyFailed ? { kind: 'failed' } : { kind: 'missing' }];
+  }));
 }
 
-async function fetchNode(type: string, nodeId: string, fetchFn: FetchFn): Promise<DigdirLookup> {
-  const params = new URLSearchParams({
-    'filter[drupal_internal__nid]': nodeId,
-    [`fields[node--${type}]`]: FIELDS,
-  });
+// The events of one type, by node id, or null if digdir.no did not answer properly.
+async function fetchType(
+  type: string,
+  nodeIds: string[],
+  fetchFn: FetchFn,
+): Promise<Map<string, DigdirEventDetails> | null> {
   try {
-    const response = await fetchFn(`${API_BASE}/${type}?${params}`, {
+    const response = await fetchFn(batchUrl(type, nodeIds), {
       headers: { Accept: 'application/vnd.api+json' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) {
-      console.error(`[digdir-events] ${type} ${nodeId} answered ${response.status}`);
-      return { kind: 'failed' };
+      console.error(`[digdir-events] ${type} answered ${response.status}`);
+      return null;
     }
-    const details = toDetails(await response.json());
-    return details ? { kind: 'found', details } : { kind: 'missing' };
+    return detailsByNodeId(await response.json());
   } catch (error) {
-    console.error(`[digdir-events] could not fetch ${type} ${nodeId}`, error);
-    return { kind: 'failed' };
+    console.error(`[digdir-events] could not fetch ${type}`, error);
+    return null;
   }
 }
 
-function toDetails(body: unknown): DigdirEventDetails | null {
-  const attributes = (body as { data?: Array<{ attributes?: Record<string, unknown> }> })?.data?.[0]?.attributes;
+function batchUrl(type: string, nodeIds: string[]): string {
+  const params = new URLSearchParams({
+    'filter[nid][condition][path]': 'drupal_internal__nid',
+    'filter[nid][condition][operator]': 'IN',
+    [`fields[node--${type}]`]: FIELDS,
+    'page[limit]': String(BATCH_SIZE),
+  });
+  for (const id of nodeIds) params.append('filter[nid][condition][value][]', id);
+  return `${API_BASE}/${type}?${params}`;
+}
+
+function detailsByNodeId(body: unknown): Map<string, DigdirEventDetails> {
+  const items = (body as { data?: Array<{ attributes?: Record<string, unknown> }> })?.data ?? [];
+  const result = new Map<string, DigdirEventDetails>();
+  for (const { attributes } of items) {
+    const details = toDetails(attributes);
+    if (details && attributes?.drupal_internal__nid != null) result.set(String(attributes.drupal_internal__nid), details);
+  }
+  return result;
+}
+
+function toDetails(attributes: Record<string, unknown> | undefined): DigdirEventDetails | null {
   const title = text(attributes?.title);
   const start = text(attributes?.field_start_date);
   if (!title || !start || Number.isNaN(Date.parse(start))) return null;
@@ -157,6 +197,12 @@ function toDetails(body: unknown): DigdirEventDetails | null {
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+function chunk<T>(items: T[], size: number): T[][] {
+  const chunks: T[][] = [];
+  for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size));
+  return chunks;
 }
 
 function parseDigdirUrl(link: string | undefined): URL | null {
@@ -175,31 +221,21 @@ function hasValidStartDate(event: Kalenderhendelse): boolean {
 
 // Umbraco delivers dates as local Norwegian time without an offset, and the calendar reads them
 // that way. digdir.no gives UTC, so convert to the same form.
-const osloFormat = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Europe/Oslo',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
-
-function osloParts(iso: string): Record<string, string> {
-  return Object.fromEntries(osloFormat.formatToParts(new Date(iso)).map((part) => [part.type, part.value]));
+export function toOsloLocalDateTime(iso: string): string {
+  return `${localDateTime(new Date(iso))}:00`;
 }
 
-export function toOsloLocalDateTime(iso: string): string {
-  const p = osloParts(iso);
-  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00`;
+function osloTime(iso: string): string {
+  return localDateTime(new Date(iso)).slice(11, 16);
+}
+
+// digdir.no stores an event without a time of day from midnight to midnight.
+function isAllDay(startIso: string, endIso?: string): boolean {
+  return osloTime(startIso) === '00:00' && (!endIso || osloTime(endIso) === '00:00');
 }
 
 export function timeRange(startIso: string, endIso?: string): string | undefined {
-  const start = osloParts(startIso);
-  const startTime = `${start.hour}:${start.minute}`;
-  // Events without a time of day start at midnight.
-  if (startTime === '00:00') return undefined;
-  if (!endIso) return startTime;
-  const end = osloParts(endIso);
-  return `${startTime}-${end.hour}:${end.minute}`;
+  if (isAllDay(startIso, endIso)) return undefined;
+  const startTime = osloTime(startIso);
+  return endIso ? `${startTime}-${osloTime(endIso)}` : startTime;
 }

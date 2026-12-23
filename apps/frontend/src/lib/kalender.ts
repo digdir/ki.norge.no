@@ -104,7 +104,7 @@ export function hendelseTilEventCard(
 }
 
 // An event fetched from digdir.no has its page there.
-function eventHref(h: Kalenderhendelse): string {
+export function eventHref(h: Kalenderhendelse): string {
   return digdirEventUrl(h.digdirLenke)
     ?? buildUrlForContent({ contentType: 'kalenderhendelse', properties: { slug: h.slug } }, []);
 }

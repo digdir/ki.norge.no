@@ -543,6 +543,7 @@ public class ContentTypeComponent : IAsyncComponent
     private static readonly (string ContentType, string Property)[] UrlFields =
     {
         ("kalenderhendelse", "lenke"),
+        ("kalenderhendelse", "digdirLenke"),
         ("forsideHero", "lenkeUrl"),
         ("forsideAktuelt", "lenkeUrl"),
         ("forsideArrangementer", "lenkeUrl"),
@@ -2533,7 +2534,7 @@ public class ContentTypeComponent : IAsyncComponent
             AllowedAsRoot = false,
         };
         ct.AddPropertyGroup("innhold", "Innhold");
-        ct.AddPropertyType(Prop("digdirLenke", "Lenke til arrangement på digdir.no", _textStringDt, description: DigdirLinkDescription, sortOrder: 0), "innhold");
+        ct.AddPropertyType(Prop("digdirLenke", "Lenke til arrangement på digdir.no", _urlDt, description: DigdirLinkDescription, sortOrder: 0), "innhold");
         ct.AddPropertyType(Prop("tittel", "Tittel", _textStringDt, sortOrder: 1), "innhold");
         ct.AddPropertyType(Prop("type", "Merkelapp", _textStringDt, description: "Kommaseparert, f.eks. \"Frokostseminar, Offentlig\". Vises som merkelapp(er) på kortet.", sortOrder: 2), "innhold");
         ct.AddPropertyType(Prop("ingress", "Ingress", _textAreaDt, description: "Kort beskrivelse for kortvisning.", sortOrder: 3), "innhold");
@@ -2587,7 +2588,7 @@ public class ContentTypeComponent : IAsyncComponent
         bool changed = false;
         if (!ct.PropertyTypeExists("digdirLenke"))
         {
-            ct.AddPropertyType(Prop("digdirLenke", "Lenke til arrangement på digdir.no", _textStringDt, description: DigdirLinkDescription, sortOrder: 0), "innhold");
+            ct.AddPropertyType(Prop("digdirLenke", "Lenke til arrangement på digdir.no", _urlDt, description: DigdirLinkDescription, sortOrder: 0), "innhold");
             changed = true;
         }
         foreach (var alias in new[] { "tittel", "startDato", "slug" })

@@ -3,7 +3,7 @@ import {
   clearDigdirEventCache,
   digdirEventUrl,
   digdirNodeId,
-  lookupDigdirEvent,
+  lookupDigdirEvents,
   timeRange,
   toOsloLocalDateTime,
   withDigdirDetails,
@@ -28,26 +28,41 @@ function event(overrides: Partial<Kalenderhendelse> = {}): Kalenderhendelse {
   };
 }
 
-function jsonResponse(data: unknown[]): Response {
-  return new Response(JSON.stringify({ data }), { status: 200 });
+function node(nid: number, attributes: Record<string, unknown>) {
+  return { attributes: { drupal_internal__nid: nid, ...attributes } };
 }
 
-const SAMT_BU = {
-  attributes: {
-    title: 'SAMT-BU markedsdialog',
-    field_start_date: '2026-12-10T09:00:00+00:00',
-    field_end_date: '2026-12-10T13:00:00+00:00',
-    field_location: 'Økern Portal, Digdirs konferansesenter, 3. etasje',
-    field_city: 'Oslo',
-  },
-};
+const SAMT_BU = node(8557, {
+  title: 'SAMT-BU markedsdialog',
+  field_start_date: '2026-12-10T09:00:00+00:00',
+  field_end_date: '2026-12-10T13:00:00+00:00',
+  field_location: 'Økern Portal, Digdirs konferansesenter, 3. etasje',
+  field_city: 'Oslo',
+});
 
-// Answers like digdir.no: the node is found under one of the two types, the other is empty.
-function digdirApi(type: 'course' | 'coursefront', node: unknown) {
+const KONFERANSE = node(8464, {
+  title: 'Digitaliseringskonferansen 2027',
+  field_start_date: '2027-05-31T08:00:00+00:00',
+  field_end_date: '2027-06-01T13:30:00+00:00',
+  field_location: 'Clarion Hotel the Hub',
+  field_city: 'Oslo',
+});
+
+type Node = ReturnType<typeof node>;
+
+// Answers like digdir.no: each type returns the nodes of that type whose id is in the IN filter.
+function digdirApi(nodes: { course?: Node[]; coursefront?: Node[] }) {
   return vi.fn(async (url: string | URL | Request) => {
-    const isType = String(url).includes(`/node/${type}?`);
-    return jsonResponse(isType ? [node] : []);
+    const u = new URL(String(url));
+    const type = u.pathname.split('/').pop() as 'course' | 'coursefront';
+    const wanted = new Set(u.searchParams.getAll('filter[nid][condition][value][]'));
+    const data = (nodes[type] ?? []).filter((n) => wanted.has(String(n.attributes.drupal_internal__nid)));
+    return new Response(JSON.stringify({ data }), { status: 200 });
   });
+}
+
+function silenceErrors() {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
 }
 
 afterEach(() => {
@@ -85,71 +100,98 @@ describe('Oslo time', () => {
     expect(toOsloLocalDateTime('2027-02-16T23:00:00+00:00')).toBe('2027-02-17T00:00:00');
   });
 
-  test('gives the time range, and nothing for an event without a time of day', () => {
+  test('gives the time range, and nothing for an event from midnight to midnight', () => {
     expect(timeRange('2026-12-10T09:00:00+00:00', '2026-12-10T13:00:00+00:00')).toBe('10:00-14:00');
     expect(timeRange('2026-12-10T09:00:00+00:00')).toBe('10:00');
     expect(timeRange('2027-02-16T23:00:00+00:00', '2027-02-17T23:00:00+00:00')).toBeUndefined();
   });
+
+  test('keeps the time of an event that starts at midnight but ends during the day', () => {
+    expect(timeRange('2027-02-16T23:00:00+00:00', '2027-02-17T11:00:00+00:00')).toBe('00:00-12:00');
+  });
 });
 
-describe('lookupDigdirEvent', () => {
-  test('finds the node as either course or coursefront', async () => {
-    const fetchFn = digdirApi('coursefront', SAMT_BU);
-    const lookup = await lookupDigdirEvent('8557', fetchFn);
-    expect(lookup.kind === 'found' && lookup.details.title).toBe('SAMT-BU markedsdialog');
+describe('lookupDigdirEvents', () => {
+  test('asks each type once for all the events, and finds them under either type', async () => {
+    const fetchFn = digdirApi({ course: [SAMT_BU], coursefront: [KONFERANSE] });
+    const lookups = await lookupDigdirEvents(['8557', '8464'], fetchFn);
+    expect(lookups.get('8557')).toMatchObject({ kind: 'found', details: { title: 'SAMT-BU markedsdialog' } });
+    expect(lookups.get('8464')).toMatchObject({ kind: 'found', details: { title: 'Digitaliseringskonferansen 2027' } });
     expect(fetchFn).toHaveBeenCalledTimes(2);
     const urls = fetchFn.mock.calls.map(([url]) => decodeURIComponent(String(url)));
-    expect(urls.some((u) => u.includes('/node/course?') && u.includes('filter[drupal_internal__nid]=8557'))).toBe(true);
+    expect(urls.every((u) => u.includes('filter[nid][condition][operator]=IN'))).toBe(true);
     expect(urls.some((u) => u.includes('/node/coursefront?') && u.includes('fields[node--coursefront]='))).toBe(true);
   });
 
-  test('an empty answer from both types means the event is missing, not that digdir.no failed', async () => {
-    const empty = vi.fn(async () => jsonResponse([]));
-    expect(await lookupDigdirEvent('9999', empty)).toEqual({ kind: 'missing' });
+  test('splits more than 50 events into batches', async () => {
+    const ids = Array.from({ length: 51 }, (_, i) => String(1000 + i));
+    const fetchFn = digdirApi({});
+    await lookupDigdirEvents(ids, fetchFn);
+    expect(fetchFn).toHaveBeenCalledTimes(4);
+  });
+
+  test('an event neither type has is missing, not a failure', async () => {
+    const lookups = await lookupDigdirEvents(['9999'], digdirApi({ course: [SAMT_BU] }));
+    expect(lookups.get('9999')).toEqual({ kind: 'missing' });
+  });
+
+  test('an event not found while the other type failed counts as failed', async () => {
+    silenceErrors();
+    const fetchFn = vi.fn(async (url: string | URL | Request) =>
+      String(url).includes('/node/coursefront?')
+        ? new Response('', { status: 503 })
+        : new Response(JSON.stringify({ data: [SAMT_BU] }), { status: 200 }));
+    const lookups = await lookupDigdirEvents(['8557', '8464'], fetchFn);
+    expect(lookups.get('8557')?.kind).toBe('found');
+    expect(lookups.get('8464')).toEqual({ kind: 'failed' });
   });
 
   test('an error or a timeout means digdir.no failed', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const unavailable = vi.fn(async () => new Response('', { status: 503 }));
-    expect(await lookupDigdirEvent('1', unavailable)).toEqual({ kind: 'failed' });
+    silenceErrors();
     const throwing = vi.fn(async () => { throw new Error('timeout'); });
-    expect(await lookupDigdirEvent('2', throwing)).toEqual({ kind: 'failed' });
+    expect((await lookupDigdirEvents(['8557'], throwing)).get('8557')).toEqual({ kind: 'failed' });
   });
 
-  test('caches the answer, so digdir.no is asked once per node', async () => {
-    const fetchFn = digdirApi('course', SAMT_BU);
-    await lookupDigdirEvent('8557', fetchFn, 0);
-    await lookupDigdirEvent('8557', fetchFn, 60_000);
-    expect(fetchFn).toHaveBeenCalledTimes(2);
+  test('asks only for the events not in the cache', async () => {
+    const fetchFn = digdirApi({ course: [SAMT_BU], coursefront: [KONFERANSE] });
+    await lookupDigdirEvents(['8557'], fetchFn, 0);
+    await lookupDigdirEvents(['8557', '8464'], fetchFn, 60_000);
+    const secondRound = fetchFn.mock.calls.slice(2).map(([url]) => decodeURIComponent(String(url)));
+    expect(secondRound).toHaveLength(2);
+    expect(secondRound.every((u) => u.includes('[value][]=8464') && !u.includes('[value][]=8557'))).toBe(true);
   });
 
   test('does not share a fetch that is still running between callers', async () => {
     let release: () => void = () => {};
     const gate = new Promise<void>((resolve) => { release = resolve; });
+    const api = digdirApi({ course: [SAMT_BU] });
     const fetchFn = vi.fn(async (url: string | URL | Request) => {
       await gate;
-      return jsonResponse(String(url).includes('/node/course?') ? [SAMT_BU] : []);
+      return api(url);
     });
-    const first = lookupDigdirEvent('8557', fetchFn, 0);
-    const second = lookupDigdirEvent('8557', fetchFn, 0);
+    const first = lookupDigdirEvents(['8557'], fetchFn, 0);
+    const second = lookupDigdirEvents(['8557'], fetchFn, 0);
     release();
     await Promise.all([first, second]);
     expect(fetchFn).toHaveBeenCalledTimes(4);
   });
 
   test('retries a failed lookup sooner than a successful one', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    silenceErrors();
     const failing = vi.fn(async () => new Response('', { status: 503 }));
-    expect((await lookupDigdirEvent('8557', failing, 0)).kind).toBe('failed');
-    const working = digdirApi('course', SAMT_BU);
-    expect((await lookupDigdirEvent('8557', working, 30_000)).kind).toBe('failed');
-    expect((await lookupDigdirEvent('8557', working, 61_000)).kind).toBe('found');
+    expect((await lookupDigdirEvents(['8557'], failing, 0)).get('8557')?.kind).toBe('failed');
+    const working = digdirApi({ course: [SAMT_BU] });
+    expect((await lookupDigdirEvents(['8557'], working, 30_000)).get('8557')?.kind).toBe('failed');
+    expect((await lookupDigdirEvents(['8557'], working, 61_000)).get('8557')?.kind).toBe('found');
   });
 });
 
 describe('withDigdirDetails', () => {
   test('fills in title, dates, time and place from digdir.no', async () => {
-    const { events: [result], degraded } = await withDigdirDetails([event({ digdirLenke: LINK, tittel: '' })], digdirApi('course', SAMT_BU));
+    const { events: [result], degraded } = await withDigdirDetails(
+      [event({ digdirLenke: LINK, tittel: '' })],
+      digdirApi({ course: [SAMT_BU] }),
+    );
     expect(degraded).toBe(false);
     expect(result).toMatchObject({
       tittel: 'SAMT-BU markedsdialog',
@@ -161,13 +203,16 @@ describe('withDigdirDetails', () => {
   });
 
   test('keeps a time the editor wrote', async () => {
-    const { events: [result] } = await withDigdirDetails([event({ digdirLenke: LINK, tid: 'Hele dagen' })], digdirApi('course', SAMT_BU));
+    const { events: [result] } = await withDigdirDetails(
+      [event({ digdirLenke: LINK, tid: 'Hele dagen' })],
+      digdirApi({ course: [SAMT_BU] }),
+    );
     expect(result.tid).toBe('Hele dagen');
   });
 
   test('an event without a time of day stays on one day', async () => {
-    const allDay = { attributes: { title: 'Heldag', field_start_date: '2027-02-16T23:00:00+00:00', field_end_date: '2027-02-17T23:00:00+00:00', field_city: 'Oslo' } };
-    const { events: [result] } = await withDigdirDetails([event({ digdirLenke: LINK })], digdirApi('course', allDay));
+    const allDay = node(8557, { title: 'Heldag', field_start_date: '2027-02-16T23:00:00+00:00', field_end_date: '2027-02-17T23:00:00+00:00', field_city: 'Oslo' });
+    const { events: [result] } = await withDigdirDetails([event({ digdirLenke: LINK })], digdirApi({ course: [allDay] }));
     expect(result.startDato).toBe('2027-02-17T00:00:00');
     expect(result.sluttDato).toBe('2027-02-17T23:59:00');
     expect(result.tid).toBeUndefined();
@@ -175,7 +220,7 @@ describe('withDigdirDetails', () => {
   });
 
   test('falls back to what the editor wrote when digdir.no fails, and says the result is degraded', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
+    silenceErrors();
     const failing = vi.fn(async () => new Response('', { status: 500 }));
     const withDate = event({ id: 'a', digdirLenke: LINK, startDato: '2026-12-10T00:00:00' });
     const withoutDate = event({ id: 'b', digdirLenke: 'https://www.digdir.no/x/9999' });
@@ -186,8 +231,7 @@ describe('withDigdirDetails', () => {
   });
 
   test('an event deleted on digdir.no is left out without marking the result degraded', async () => {
-    const empty = vi.fn(async () => jsonResponse([]));
-    const { events, degraded } = await withDigdirDetails([event({ digdirLenke: LINK })], empty);
+    const { events, degraded } = await withDigdirDetails([event({ digdirLenke: LINK })], digdirApi({}));
     expect(degraded).toBe(false);
     expect(events).toEqual([]);
   });

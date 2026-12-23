@@ -2,7 +2,8 @@ import { isRealDate } from './oslo-date';
 
 const EVENT_TIME_ZONE = 'Europe/Oslo';
 
-function localDateTime(date: Date): string {
+/** Date and time in Oslo, as "YYYY-MM-DDTHH:mm". */
+export function localDateTime(date: Date): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: EVENT_TIME_ZONE,
     year: 'numeric',
