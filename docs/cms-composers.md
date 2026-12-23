@@ -160,7 +160,7 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 
 `Calendar/CalendarEventPublishValidator.cs` and `Calendar/DigdirEvent.cs`
 
-**Does.** Stops the publish of a `kalenderhendelse` with an error message that names each event, when:
+**Does.** Stops the publish of a `kalenderhendelse` with an error message that names the event, when the cases below hold. In a publish with descendants, only that event is held back, and the others publish.
 
 - `digdirLenke` is empty and `startDato` is too;
 - `digdirLenke` is not an https address on digdir.no ending in a node id.

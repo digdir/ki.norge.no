@@ -18,21 +18,19 @@ public class CalendarEventPublishValidator : INotificationHandler<ContentPublish
 {
     private const string ExampleLink = "https://www.digdir.no/datadeling/samt-bu-markedsdialog/8557";
 
-    // Umbraco cancels the whole operation, also when the events are published with their
-    // parent, so the message names every event that stops it.
+    // Umbraco raises this once per document. When the calendar is published with its events,
+    // only an event that fails is held back, so the message names it.
     public void Handle(ContentPublishingNotification notification)
     {
-        var problems = notification.PublishedEntities
-            .Select(content => (content.Name, Problem: Problem(content)))
-            .Where(p => p.Problem != null)
-            .Select(p => $"«{p.Name}»: {p.Problem}")
-            .ToList();
-        if (problems.Count == 0) return;
+        foreach (var content in notification.PublishedEntities)
+        {
+            var problem = Problem(content);
+            if (problem == null) continue;
 
-        notification.CancelOperation(new EventMessage(
-            problems.Count == 1 ? "Kan ikke publisere arrangementet" : "Kan ikke publisere arrangementene",
-            string.Join(" ", problems),
-            EventMessageType.Error));
+            notification.CancelOperation(new EventMessage(
+                "Kan ikke publisere arrangementet", $"«{content.Name}»: {problem}", EventMessageType.Error));
+            return;
+        }
     }
 
     private static string? Problem(IContent content)
