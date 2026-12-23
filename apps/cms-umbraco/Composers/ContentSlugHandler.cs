@@ -39,9 +39,10 @@ public class ContentSlugHandler : INotificationHandler<ContentSavingNotification
             if (!content.HasProperty("slug")) continue;
 
             var current = content.GetValue<string>("slug");
-            var source = !string.IsNullOrWhiteSpace(current)
-                ? current
-                : (content.GetValue<string>("tittel") ?? content.Name);
+            var tittel = content.GetValue<string>("tittel");
+            var source = !string.IsNullOrWhiteSpace(current) ? current
+                : !string.IsNullOrWhiteSpace(tittel) ? tittel
+                : content.Name;
 
             if (string.IsNullOrWhiteSpace(source)) continue;
 

@@ -23,8 +23,6 @@ try {
   // The page only needs the slug and the link, so it does not wait on digdir.no.
   const res = await getKalenderhendelser({ preview: isPreview, digdirDetails: false });
   hendelse = res.data.find(h => h.slug === slug) || null;
-  const artiklerRes = await getArtikler(3);
-  relatedArticles = artiklerRes.data;
 } catch (e) {
   console.error('Failed to fetch kalenderhendelse:', e);
 }
@@ -32,6 +30,13 @@ try {
 if (!hendelse) return Astro.redirect('/kalender');
 const digdirUrl = digdirEventUrl(hendelse.digdirLenke);
 if (digdirUrl) return Astro.redirect(digdirUrl);
+
+try {
+  const artiklerRes = await getArtikler(3);
+  relatedArticles = artiklerRes.data;
+} catch (e) {
+  console.error('Failed to fetch related articles:', e);
+}
 Astro.locals.lang = pageLang(hendelse.erNynorsk);
 
 const seoTitle = hendelse.tittel;

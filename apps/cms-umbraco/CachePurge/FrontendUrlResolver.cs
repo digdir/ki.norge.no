@@ -1,4 +1,4 @@
-using KiNorge.Cms.Kalender;
+using KiNorge.Cms.Calendar;
 using KiNorge.Cms.CachePurge.Cloudflare;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;

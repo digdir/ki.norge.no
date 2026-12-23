@@ -47,6 +47,15 @@ describe('resolveContentUrl', () => {
     expect(url).toBe('/kalender/markedsdialog');
   });
 
+  test('digdirLenke only counts on a kalenderhendelse, as in the CMS', async () => {
+    const url = await resolveContentUrl({
+      contentType: 'artikkel',
+      id: '1',
+      properties: { slug: 'min-artikkel', digdirLenke: 'https://www.digdir.no/x/8557' },
+    });
+    expect(url).toBe('/artikler/min-artikkel');
+  });
+
   test('a kalenderhendelse from digdir.no has no page of its own', async () => {
     const url = await resolveContentUrl({
       contentType: 'kalenderhendelse',

@@ -51,15 +51,19 @@ export function digdirNodeId(link: string | undefined): string | null {
   return /^\d+$/.test(lastSegment) ? lastSegment : null;
 }
 
-/** The link as an https URL on digdir.no, or null, so that nothing else is linked or redirected to. */
+/**
+ * The link, if it is the address of an event on digdir.no, or null, so that nothing else is
+ * linked or redirected to. Same rule as DigdirEvent.IsEventUrl in the CMS.
+ */
 export function digdirEventUrl(link: string | undefined): string | null {
-  return parseDigdirUrl(link)?.toString() ?? null;
+  return digdirNodeId(link) ? parseDigdirUrl(link)!.toString() : null;
 }
 
 /**
  * Fills in the events that link to digdir.no with the details from there. digdir.no wins for
  * title, dates and place. What the editor wrote is kept as a fallback for when digdir.no does
- * not answer. Events that still have no start date are left out, since they cannot be placed.
+ * not answer. Events that still have no start date are left out, since they cannot be placed,
+ * and so are events digdir.no no longer has, since the card would link to a missing page.
  * `degraded` says that digdir.no failed for at least one event, so the page should be cached briefly.
  */
 export async function withDigdirDetails(
@@ -68,9 +72,14 @@ export async function withDigdirDetails(
 ): Promise<{ events: Kalenderhendelse[]; degraded: boolean }> {
   const nodeIds = events.map((event) => digdirNodeId(event.digdirLenke));
   const lookups = await lookupDigdirEvents(nodeIds.filter((id): id is string => id !== null), fetchFn);
-  const enriched = events.map((event, i) => {
+  const enriched = events.flatMap((event, i) => {
     const lookup = nodeIds[i] ? lookups.get(nodeIds[i]!) : undefined;
-    return lookup?.kind === 'found' ? mergeDetails(event, lookup.details) : event;
+    if (lookup?.kind === 'found') return [mergeDetails(event, lookup.details)];
+    if (lookup?.kind === 'missing') {
+      console.warn(`[digdir-events] digdir.no has no event ${nodeIds[i]}, so "${event.tittel}" is left out`);
+      return [];
+    }
+    return [event];
   });
   return {
     events: enriched.filter(hasValidStartDate),
@@ -117,13 +126,12 @@ function mergeDetails(event: Kalenderhendelse, details: DigdirEventDetails): Kal
   };
 }
 
-// An event without a time of day runs from midnight to midnight, so its end is the start of
-// the next day. Step back a minute, or a one-day event would show as two days.
+// An event that ends at midnight, such as one without a time of day, ends at the start of the
+// next day. Step back a minute, or it would show as lasting into that day.
 function lastMoment(details: DigdirEventDetails): string | undefined {
   if (!details.end) return undefined;
-  const end = isAllDay(details.start, details.end)
-    ? new Date(Date.parse(details.end) - 60_000).toISOString()
-    : details.end;
+  const endsAtMidnight = osloTime(details.end) === '00:00' && Date.parse(details.end) > Date.parse(details.start);
+  const end = endsAtMidnight ? new Date(Date.parse(details.end) - 60_000).toISOString() : details.end;
   return toOsloLocalDateTime(end);
 }
 

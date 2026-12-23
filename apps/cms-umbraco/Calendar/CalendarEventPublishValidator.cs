@@ -2,7 +2,7 @@ using Umbraco.Cms.Core.Events;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Notifications;
 
-namespace KiNorge.Cms.Kalender;
+namespace KiNorge.Cms.Calendar;
 
 /// <summary>
 /// Stops the publish of a kalenderhendelse the calendar cannot show. Startdato is optional,
@@ -10,19 +10,23 @@ namespace KiNorge.Cms.Kalender;
 /// link it must be filled in. The link must end in the event's node id, which the frontend
 /// looks the event up by. Tittel falls back to the node name, and ContentSlugHandler fills the slug.
 /// </summary>
-public class KalenderhendelsePublishValidator : INotificationHandler<ContentPublishingNotification>
+public class CalendarEventPublishValidator : INotificationHandler<ContentPublishingNotification>
 {
+    // Umbraco cancels the whole operation, also when the events are published with their
+    // parent, so the message names every event that stops it.
     public void Handle(ContentPublishingNotification notification)
     {
-        foreach (var content in notification.PublishedEntities)
-        {
-            var problem = Problem(content);
-            if (problem == null) continue;
+        var problems = notification.PublishedEntities
+            .Select(content => (content.Name, Problem: Problem(content)))
+            .Where(p => p.Problem != null)
+            .Select(p => $"«{p.Name}»: {p.Problem}")
+            .ToList();
+        if (problems.Count == 0) return;
 
-            notification.CancelOperation(new EventMessage(
-                "Kan ikke publisere arrangementet", problem, EventMessageType.Error));
-            return;
-        }
+        notification.CancelOperation(new EventMessage(
+            problems.Count == 1 ? "Kan ikke publisere arrangementet" : "Kan ikke publisere arrangementene",
+            string.Join(" ", problems),
+            EventMessageType.Error));
     }
 
     public static string? Problem(IContent content)

@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using KiNorge.Cms.Kalender;
+using KiNorge.Cms.Calendar;
 using KiNorge.Cms.Search.Elasticsearch;
 using Microsoft.Extensions.Options;
 using Umbraco.Cms.Core.Models;

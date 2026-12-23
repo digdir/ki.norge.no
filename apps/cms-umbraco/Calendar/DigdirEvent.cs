@@ -1,6 +1,6 @@
 using Umbraco.Cms.Core.Models;
 
-namespace KiNorge.Cms.Kalender;
+namespace KiNorge.Cms.Calendar;
 
 /// <summary>
 /// A kalenderhendelse that points to an event on digdir.no. The frontend fetches its details

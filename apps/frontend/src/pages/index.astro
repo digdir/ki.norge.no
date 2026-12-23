@@ -18,14 +18,18 @@ let enkleVeiledninger: any[] = [];
 try {
   // Preview only applies to the front page's own draft (structure/headings/pins). The cards always
   // fetch PUBLISHED content, so preview matches what the public sees (no unpublished items leak in).
-  forside = await getForside({ preview: isPreview });
-  Astro.locals.lang = pageLang(forside?.erNynorsk);
-  // Fetch a large pool so editor-picked cards can be looked up by id (not just the 4 newest).
-  // Events are fetched alongside, since those from digdir.no wait on digdir.no.
-  const [artiklerRes, hendelserRes] = await Promise.all([
+  // The fetches are independent, and the events can wait on digdir.no, so they run together.
+  // A large pool of articles, so editor-picked cards can be looked up by id (not just the 4 newest).
+  const [forsideRes, artiklerRes, hendelserRes, eksemplerRes, veiledningerRes, enkleVeiledningerRes] = await Promise.all([
+    getForside({ preview: isPreview }),
     getArtikler(60, { preview: isPreview }),
     getKalenderhendelser({ preview: isPreview }),
+    getEksempler({ preview: isPreview }),
+    getVeiledningGuider({ preview: isPreview }),
+    getEnkleVeiledninger({ preview: isPreview }),
   ]);
+  forside = forsideRes;
+  Astro.locals.lang = pageLang(forside?.erNynorsk);
   latestArticles = artiklerRes.data;
   // Events from digdir.no are missing, so keep this render only briefly (see middleware).
   if (hendelserRes.digdirDegraded) Astro.response.headers.set('Cache-Control', DEGRADED_CACHE_CONTROL);
@@ -36,11 +40,8 @@ try {
   // The events module needs to know whether there is anything in the archive, so it can
   // point there when nothing is upcoming.
   harTidligereArrangementer = hendelserRes.data.some(h => new Date(h.sluttDato || h.startDato) < now);
-  const eksemplerRes = await getEksempler({ preview: isPreview });
   eksempler = eksemplerRes.data;
-  const veiledningerRes = await getVeiledningGuider({ preview: isPreview });
   veiledninger = veiledningerRes.data;
-  const enkleVeiledningerRes = await getEnkleVeiledninger({ preview: isPreview });
   enkleVeiledninger = enkleVeiledningerRes.data;
 } catch (e) {
   console.error('Failed to fetch frontpage CMS data:', e);

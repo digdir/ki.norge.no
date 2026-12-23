@@ -952,7 +952,8 @@ export async function resolveContentUrl(
   const pattern = routeMap[item.contentType];
   if (!pattern) return null;
   // Shown only as a card that links to digdir.no, so it has no page here to list or link to.
-  if (typeof item.properties?.digdirLenke === 'string' && item.properties.digdirLenke.trim()) return null;
+  // Same rule as DigdirEvent.Is in the CMS.
+  if (item.contentType === 'kalenderhendelse' && String(item.properties?.digdirLenke ?? '').trim()) return null;
   const ancestors = ANCESTOR_TOKEN_TEST.test(pattern)
     ? await fetchContentAncestorsById(item.id, options)
     : [];
@@ -2232,7 +2233,7 @@ export async function getKalender(options: FetchOptions = {}): Promise<Kalender 
 /**
  * All events, with the details of those that link to digdir.no filled in from there, unless
  * `digdirDetails` is false. `digdirDegraded` is true when digdir.no failed, and the page should
- * then not be cached, as when the CMS fails.
+ * then be cached only briefly, with DEGRADED_CACHE_CONTROL.
  */
 export async function getKalenderhendelser(
   { digdirDetails = true, ...options }: FetchOptions & { digdirDetails?: boolean } = {},

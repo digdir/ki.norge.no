@@ -87,9 +87,11 @@ describe('digdirNodeId', () => {
 });
 
 describe('digdirEventUrl', () => {
-  test('only returns https links on digdir.no', () => {
+  test('only returns https links to an event on digdir.no', () => {
     expect(digdirEventUrl(` ${LINK} `)).toBe(LINK);
+    expect(digdirEventUrl(`${LINK}?utm_source=nyhetsbrev`)).toBe(`${LINK}?utm_source=nyhetsbrev`);
     expect(digdirEventUrl('https://example.com/8557')).toBeNull();
+    expect(digdirEventUrl('https://www.digdir.no/datadeling')).toBeNull();
   });
 });
 
@@ -219,6 +221,14 @@ describe('withDigdirDetails', () => {
     expect(result.sted).toBe('Oslo');
   });
 
+  test('an event that ends at midnight ends the same day', async () => {
+    const evening = node(8557, { title: 'Kveld', field_start_date: '2026-12-10T17:00:00+00:00', field_end_date: '2026-12-10T23:00:00+00:00' });
+    const { events: [result] } = await withDigdirDetails([event({ digdirLenke: LINK })], digdirApi({ course: [evening] }));
+    expect(result.startDato).toBe('2026-12-10T18:00:00');
+    expect(result.sluttDato).toBe('2026-12-10T23:59:00');
+    expect(result.tid).toBe('18:00-00:00');
+  });
+
   test('falls back to what the editor wrote when digdir.no fails, and says the result is degraded', async () => {
     silenceErrors();
     const failing = vi.fn(async () => new Response('', { status: 500 }));
@@ -230,10 +240,15 @@ describe('withDigdirDetails', () => {
     expect(events[0].tittel).toBe('Fra Umbraco');
   });
 
-  test('an event deleted on digdir.no is left out without marking the result degraded', async () => {
-    const { events, degraded } = await withDigdirDetails([event({ digdirLenke: LINK })], digdirApi({}));
+  test('an event deleted on digdir.no is left out, also with a date from the editor, without marking the result degraded', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { events, degraded } = await withDigdirDetails(
+      [event({ digdirLenke: LINK, startDato: '2026-12-10T00:00:00' })],
+      digdirApi({}),
+    );
     expect(degraded).toBe(false);
     expect(events).toEqual([]);
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('8557'));
   });
 
   test('does not call digdir.no for ordinary events', async () => {
