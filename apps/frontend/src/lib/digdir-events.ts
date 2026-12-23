@@ -9,10 +9,11 @@ const NODE_TYPES = ['course', 'coursefront'] as const;
 const FIELDS = 'title,field_start_date,field_end_date,field_location,field_city';
 const DIGDIR_HOSTS = new Set(['www.digdir.no', 'digdir.no']);
 const TIMEOUT_MS = 4000;
-// The pages that show events are cached for 10 minutes at the edge, so this mostly
-// spares digdir.no when several pages render in the same isolate.
-const CACHE_TTL_MS = 10 * 60 * 1000;
-const FAILURE_CACHE_TTL_MS = 60 * 1000;
+// Only settled results are kept, as plain data. A Worker request must not await a fetch that
+// another request started: if that request ends first, the waiting one never resumes.
+// A failure is kept briefly, so an outage on digdir.no costs each isolate one wait a minute.
+const FOUND_TTL_MS = 10 * 60 * 1000;
+const FAILED_TTL_MS = 60 * 1000;
 
 export interface DigdirEventDetails {
   title: string;
@@ -22,9 +23,15 @@ export interface DigdirEventDetails {
   city?: string;
 }
 
+/** "missing" is an answer (no such event), "failed" means digdir.no did not answer properly. */
+export type DigdirLookup =
+  | { kind: 'found'; details: DigdirEventDetails }
+  | { kind: 'missing' }
+  | { kind: 'failed' };
+
 type FetchFn = typeof fetch;
 
-const cache = new Map<string, { expiresAt: number; details: Promise<DigdirEventDetails | null> }>();
+const cache = new Map<string, { expiresAt: number; lookup: DigdirLookup }>();
 
 /** The node id at the end of a digdir.no event URL, or null if the link is not one. */
 export function digdirNodeId(link: string | undefined): string | null {
@@ -43,38 +50,46 @@ export function digdirEventUrl(link: string | undefined): string | null {
  * Fills in the events that link to digdir.no with the details from there. digdir.no wins for
  * title, dates and place. What the editor wrote is kept as a fallback for when digdir.no does
  * not answer. Events that still have no start date are left out, since they cannot be placed.
+ * `degraded` says that digdir.no failed for at least one event, so the page must not be cached.
  */
 export async function withDigdirDetails(
   events: Kalenderhendelse[],
   fetchFn: FetchFn = fetch,
-): Promise<Kalenderhendelse[]> {
-  const enriched = await Promise.all(events.map((event) => enrichEvent(event, fetchFn)));
-  return enriched.filter(hasValidStartDate);
+): Promise<{ events: Kalenderhendelse[]; degraded: boolean }> {
+  const results = await Promise.all(events.map((event) => enrichEvent(event, fetchFn)));
+  return {
+    events: results.map((r) => r.event).filter(hasValidStartDate),
+    degraded: results.some((r) => r.failed),
+  };
 }
 
-export async function fetchDigdirEvent(
+export async function lookupDigdirEvent(
   nodeId: string,
   fetchFn: FetchFn = fetch,
   now = Date.now(),
-): Promise<DigdirEventDetails | null> {
+): Promise<DigdirLookup> {
   const cached = cache.get(nodeId);
-  if (cached && cached.expiresAt > now) return cached.details;
+  if (cached && cached.expiresAt > now) return cached.lookup;
 
-  const details = fetchFromApi(nodeId, fetchFn);
-  cache.set(nodeId, { expiresAt: now + CACHE_TTL_MS, details });
-  if (!(await details)) cache.set(nodeId, { expiresAt: now + FAILURE_CACHE_TTL_MS, details });
-  return details;
+  const lookup = await fetchFromApi(nodeId, fetchFn);
+  const ttl = lookup.kind === 'failed' ? FAILED_TTL_MS : FOUND_TTL_MS;
+  cache.set(nodeId, { expiresAt: now + ttl, lookup });
+  return lookup;
 }
 
 export function clearDigdirEventCache(): void {
   cache.clear();
 }
 
-async function enrichEvent(event: Kalenderhendelse, fetchFn: FetchFn): Promise<Kalenderhendelse> {
+async function enrichEvent(
+  event: Kalenderhendelse,
+  fetchFn: FetchFn,
+): Promise<{ event: Kalenderhendelse; failed: boolean }> {
   const nodeId = digdirNodeId(event.digdirLenke);
-  if (!nodeId) return event;
-  const details = await fetchDigdirEvent(nodeId, fetchFn);
-  return details ? mergeDetails(event, details) : event;
+  if (!nodeId) return { event, failed: false };
+  const lookup = await lookupDigdirEvent(nodeId, fetchFn);
+  if (lookup.kind === 'found') return { event: mergeDetails(event, lookup.details), failed: false };
+  return { event, failed: lookup.kind === 'failed' };
 }
 
 function mergeDetails(event: Kalenderhendelse, details: DigdirEventDetails): Kalenderhendelse {
@@ -97,12 +112,14 @@ function lastMoment(details: DigdirEventDetails): string | undefined {
   return toOsloLocalDateTime(end);
 }
 
-async function fetchFromApi(nodeId: string, fetchFn: FetchFn): Promise<DigdirEventDetails | null> {
-  const results = await Promise.all(NODE_TYPES.map((type) => fetchNode(type, nodeId, fetchFn)));
-  return results.find((details) => details !== null) ?? null;
+async function fetchFromApi(nodeId: string, fetchFn: FetchFn): Promise<DigdirLookup> {
+  const lookups = await Promise.all(NODE_TYPES.map((type) => fetchNode(type, nodeId, fetchFn)));
+  return lookups.find((l) => l.kind === 'found')
+    ?? lookups.find((l) => l.kind === 'failed')
+    ?? { kind: 'missing' };
 }
 
-async function fetchNode(type: string, nodeId: string, fetchFn: FetchFn): Promise<DigdirEventDetails | null> {
+async function fetchNode(type: string, nodeId: string, fetchFn: FetchFn): Promise<DigdirLookup> {
   const params = new URLSearchParams({
     'filter[drupal_internal__nid]': nodeId,
     [`fields[node--${type}]`]: FIELDS,
@@ -112,11 +129,15 @@ async function fetchNode(type: string, nodeId: string, fetchFn: FetchFn): Promis
       headers: { Accept: 'application/vnd.api+json' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) return null;
-    return toDetails(await response.json());
+    if (!response.ok) {
+      console.error(`[digdir-events] ${type} ${nodeId} answered ${response.status}`);
+      return { kind: 'failed' };
+    }
+    const details = toDetails(await response.json());
+    return details ? { kind: 'found', details } : { kind: 'missing' };
   } catch (error) {
     console.error(`[digdir-events] could not fetch ${type} ${nodeId}`, error);
-    return null;
+    return { kind: 'failed' };
   }
 }
 

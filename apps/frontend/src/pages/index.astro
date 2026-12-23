@@ -23,6 +23,8 @@ try {
   const artiklerRes = await getArtikler(60, { preview: isPreview });
   latestArticles = artiklerRes.data;
   const hendelserRes = await getKalenderhendelser({ preview: isPreview });
+  // Events from digdir.no would be missing or out of date, so don't cache this render (see middleware).
+  if (hendelserRes.digdirDegraded) Astro.response.headers.set('Cache-Control', 'private, no-store');
   const now = new Date();
   upcomingEvents = hendelserRes.data
     .filter(h => new Date(h.sluttDato || h.startDato) >= now)

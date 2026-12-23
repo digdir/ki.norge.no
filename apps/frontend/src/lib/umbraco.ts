@@ -2229,12 +2229,21 @@ export async function getKalender(options: FetchOptions = {}): Promise<Kalender 
   return result.data[0] || null;
 }
 
-export async function getKalenderhendelser(options: FetchOptions = {}) {
+/**
+ * All events, with the details of those that link to digdir.no filled in from there, unless
+ * `digdirDetails` is false. `digdirDegraded` is true when digdir.no failed, and the page should
+ * then not be cached, as when the CMS fails.
+ */
+export async function getKalenderhendelser(
+  { digdirDetails = true, ...options }: FetchOptions & { digdirDetails?: boolean } = {},
+) {
   const result = await fetchCollection<Kalenderhendelse>('kalenderhendelse', {
     ...options,
     take: 100,
   });
-  return { ...result, data: await withDigdirDetails(result.data) };
+  if (!digdirDetails) return { ...result, digdirDegraded: false };
+  const { events, degraded } = await withDigdirDetails(result.data);
+  return { ...result, data: events, digdirDegraded: degraded };
 }
 
 // ── Side (Page) API functions ───────────────────────────────────

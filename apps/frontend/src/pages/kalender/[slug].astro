@@ -20,7 +20,8 @@ let hendelse: Kalenderhendelse | null = null;
 let relatedArticles: any[] = [];
 
 try {
-  const res = await getKalenderhendelser({ preview: isPreview });
+  // The page only needs the slug and the link, so it does not wait on digdir.no.
+  const res = await getKalenderhendelser({ preview: isPreview, digdirDetails: false });
   hendelse = res.data.find(h => h.slug === slug) || null;
   const artiklerRes = await getArtikler(3);
   relatedArticles = artiklerRes.data;

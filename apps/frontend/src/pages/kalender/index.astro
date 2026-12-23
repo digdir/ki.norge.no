@@ -14,6 +14,8 @@ try {
   const [k, h] = await Promise.all([getKalender({ preview }), getKalenderhendelser({ preview })]);
   kalender = k;
   hendelser = h.data;
+  // Events from digdir.no would be missing or out of date, so don't cache this render (see middleware).
+  if (h.digdirDegraded) Astro.response.headers.set('Cache-Control', 'private, no-store');
 } catch (e) {
   console.error('Failed to fetch kalender:', e);
   // CMS fetch failed: do not cache the degraded render (see middleware).
