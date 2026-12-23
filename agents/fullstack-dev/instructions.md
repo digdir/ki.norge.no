@@ -21,6 +21,10 @@ Run the checks `AGENTS.md` lists for each part your change touches, and say in t
 it gave. When a change can be seen, in a page or the backoffice, show it in the pull request as the `pr-evidence`
 skill describes.
 
+Then have the change reviewed, and fix it, as the `independent-review` skill describes, until a round of fresh
+reviewers on the whole change gives no Important finding and no Question under `REVIEW.md`. Do this before you open
+the pull request, and again before you push fixes to an open one.
+
 To run Umbraco itself, use the `local-umbraco` skill, on an empty SQLite database of its own. When a task needs real
 content, use the `local-prod-db` skill, on a copy of prod or tt02.
 
