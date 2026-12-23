@@ -63,10 +63,13 @@ The page engine is an Astro application in SSR mode that runs as a worker in Clo
 
 - Umbraco Delivery API v2 (content)
 - ElasticSearch (search)
+- digdir.no's JSON:API (events in the calendar that link to digdir.no)
 
 Code: `apps/frontend` in [digdir/ki.norge.no](https://github.com/digdir/ki.norge.no).
 
 Running workers: `ki-norge-frontend-prod` and `ki-norge-frontend-tt02`.
+
+A `kalenderhendelse` with the field `digdirLenke` gets its title, dates, time and place from digdir.no when the front page and `/kalender` render, through `src/lib/digdir-events.ts`. The node id at the end of the link is looked up as both `course` and `coursefront`, the two event types on digdir.no. The card links to digdir.no, and the event has no page, search hit, sitemap entry or llms.txt entry on ki.norge.no. If digdir.no does not answer, the card shows what the editor filled in, and is left out if that has no start date. The pages are cached for 10 minutes, so a change on digdir.no shows up within that time, or at the next publish in Umbraco.
 
 All data fetching lives in `src/lib/umbraco.ts`. That is also where `mapItem()` lives, which maps content types from the API to TypeScript types. If you want to understand where a value on a page comes from, start there.
 

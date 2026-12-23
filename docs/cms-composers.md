@@ -23,6 +23,7 @@ Key Vault is read only at startup, so a new or changed value requires a new pod.
 | `UrlFieldWashComposer` | `Composers/` | Yes | Yes | The data type "Lenke / URL" |
 | `NbspWashComposer` | `Composers/` | Yes | Yes | Always |
 | `SandkasseSingleInstanceComposer` | `Composers/` | Yes | Yes | Always |
+| `KalenderComposer` | `Kalender/` | Yes | Yes | Always |
 | `AdminProtectionComposer` | `Composers/` | Yes | Yes | Always |
 | `NorwegianIdentityErrorDescriberComposer` | `Composers/` | Yes | Yes | Always. Applies to local passwords |
 | `HeadlessPreviewComposer` | `Composers/` | Yes | Yes | `HeadlessPreview:FrontendUrl` and `HeadlessPreview:PreviewSecret` |
@@ -154,6 +155,18 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 **Traps.**
 
 - A sandkasse in the recycle bin does not count. Unpublished ones do.
+
+### KalenderComposer
+
+`Kalender/KalenderhendelsePublishValidator.cs` and `Kalender/DigdirEvent.cs`
+
+**Does.** Stops the publish of a `kalenderhendelse` with an error message to the editor, when `digdirLenke` is empty and `startDato` is too, or when `digdirLenke` is not the address of an event on digdir.no, ending in its node id. `tittel`, `startDato` and `slug` are optional in the schema, because an event linked to digdir.no gets them from there.
+
+**In production.** Yes.
+
+**Traps.**
+
+- `DigdirEvent.Is` is also used by `ContentRouteResolver`, which gives such an event the path `/kalender`, so preview and cache purge go to the calendar, and by the search, which leaves it out of the index.
 
 ## Backoffice and users
 

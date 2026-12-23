@@ -10,7 +10,8 @@ import { partLang } from '../../lib/lang';
 let kalender = null;
 let hendelser: Kalenderhendelse[] = [];
 try {
-  const [k, h] = await Promise.all([getKalender(), getKalenderhendelser()]);
+  const preview = Astro.locals.isPreview;
+  const [k, h] = await Promise.all([getKalender({ preview }), getKalenderhendelser({ preview })]);
   kalender = k;
   hendelser = h.data;
 } catch (e) {

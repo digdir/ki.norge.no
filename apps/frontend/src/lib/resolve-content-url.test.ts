@@ -47,6 +47,15 @@ describe('resolveContentUrl', () => {
     expect(url).toBe('/kalender/markedsdialog');
   });
 
+  test('a kalenderhendelse from digdir.no has no page of its own', async () => {
+    const url = await resolveContentUrl({
+      contentType: 'kalenderhendelse',
+      id: '1',
+      properties: { slug: 'markedsdialog', digdirLenke: 'https://www.digdir.no/datadeling/samt-bu-markedsdialog/8557' },
+    });
+    expect(url).toBeNull();
+  });
+
   test('a singleton type resolves to a fixed path', async () => {
     expect(await resolveContentUrl({ contentType: 'forside', id: '1', properties: {} })).toBe('/');
     expect(await resolveContentUrl({ contentType: 'omOss', id: '2', properties: {} })).toBe('/om-oss');

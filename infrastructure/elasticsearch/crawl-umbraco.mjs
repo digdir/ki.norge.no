@@ -128,6 +128,8 @@ async function fetchAll() {
 function toDoc(it, byPath) {
   const props = it.properties ?? {};
   if (SKIP_TYPES.has(it.contentType) || Object.keys(props).length === 0) return null;
+  // Events fetched from digdir.no have their page there. Same rule as ContentTextExtractor.
+  if (it.contentType === 'kalenderhendelse' && String(props.digdirLenke ?? '').trim()) return null;
   const title = deepClean(String(props.tittel ?? it.name ?? ''));
   const parts = [];
   harvest(props, null, parts);

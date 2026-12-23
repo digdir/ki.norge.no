@@ -11,6 +11,7 @@ import { ordlengde } from '../../lib/text';
 import { eventHasEnded } from '../../lib/event-time';
 import { videoEmbedUrl, vimeoEmbedUrl, interaksjonEmbedUrl } from '../../lib/video-embed';
 import { pageLang } from '../../lib/lang';
+import { digdirEventUrl } from '../../lib/digdir-events';
 
 const { slug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
@@ -28,6 +29,8 @@ try {
 }
 
 if (!hendelse) return Astro.redirect('/kalender');
+const digdirUrl = digdirEventUrl(hendelse.digdirLenke);
+if (digdirUrl) return Astro.redirect(digdirUrl);
 Astro.locals.lang = pageLang(hendelse.erNynorsk);
 
 const seoTitle = hendelse.tittel;

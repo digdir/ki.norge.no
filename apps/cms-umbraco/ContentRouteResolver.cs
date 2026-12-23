@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.DependencyInjection;
+using KiNorge.Cms.Kalender;
 using Microsoft.Extensions.Logging;
 using Umbraco.Cms.Core.Composing;
 using Umbraco.Cms.Core.DependencyInjection;
@@ -61,6 +62,10 @@ public sealed class ContentRouteResolver
             }
             return null;
         }
+
+        // Shown only as a card on the calendar overview, so preview and cache purge go there.
+        if (DigdirEvent.Is(content) && _routes.TryGetValue("kalender", out var calendarPath))
+            return calendarPath;
 
         var slug = content.GetValue<string>("slug") ?? "";
         if (string.IsNullOrWhiteSpace(slug) && pattern.Contains("{slug}"))

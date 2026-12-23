@@ -1,5 +1,6 @@
 import contentRoutesConfig from '../../../../shared/content-routes.json';
 import { tekstliste } from './eksempel-merkelapper';
+import { withDigdirDetails } from './digdir-events';
 
 const UMBRACO_URL = process.env.UMBRACO_URL || import.meta.env.UMBRACO_URL || 'http://localhost:5000';
 const API_KEY = process.env.UMBRACO_API_KEY || import.meta.env.UMBRACO_API_KEY;
@@ -230,6 +231,8 @@ export interface Kalenderhendelse {
   interaksjon?: string;
   /** Recording URL. Replaces the live stream once the event is over. */
   opptak?: string;
+  /** Event on digdir.no that title, dates and place are fetched from. The card links there. */
+  digdirLenke?: string;
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
@@ -948,6 +951,8 @@ export async function resolveContentUrl(
 ): Promise<string | null> {
   const pattern = routeMap[item.contentType];
   if (!pattern) return null;
+  // Shown only as a card that links to digdir.no, so it has no page here to list or link to.
+  if (typeof item.properties?.digdirLenke === 'string' && item.properties.digdirLenke.trim()) return null;
   const ancestors = ANCESTOR_TOKEN_TEST.test(pattern)
     ? await fetchContentAncestorsById(item.id, options)
     : [];
@@ -1322,6 +1327,7 @@ function mapItem<T>(item: UmbracoItem, contentType: string): T {
         direktesending: (props.direktesending as string)?.trim() || undefined,
         interaksjon: (props.interaksjon as string)?.trim() || undefined,
         opptak: (props.opptak as string)?.trim() || undefined,
+        digdirLenke: (props.digdirLenke as string)?.trim() || undefined,
       } as T;
 
     case 'kalender':
@@ -1969,6 +1975,7 @@ function mapFeaturedHendelse(value: unknown): Kalenderhendelse | null {
     arrangor: p.arrangor || undefined,
     lenke: p.lenke || undefined,
     pris: p.pris || undefined,
+    digdirLenke: p.digdirLenke?.trim() || undefined,
     createdAt: node.createDate || '',
     updatedAt: node.updateDate || '',
     publishedAt: node.createDate || '',
@@ -2223,10 +2230,11 @@ export async function getKalender(options: FetchOptions = {}): Promise<Kalender 
 }
 
 export async function getKalenderhendelser(options: FetchOptions = {}) {
-  return fetchCollection<Kalenderhendelse>('kalenderhendelse', {
+  const result = await fetchCollection<Kalenderhendelse>('kalenderhendelse', {
     ...options,
     take: 100,
   });
+  return { ...result, data: await withDigdirDetails(result.data) };
 }
 
 // ── Side (Page) API functions ───────────────────────────────────
