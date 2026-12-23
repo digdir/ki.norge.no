@@ -23,6 +23,7 @@ Key Vault is read only at startup, so a new or changed value requires a new pod.
 | `UrlFieldWashComposer` | `Composers/` | Yes | Yes | The data type "Lenke / URL" |
 | `NbspWashComposer` | `Composers/` | Yes | Yes | Always |
 | `SandkasseSingleInstanceComposer` | `Composers/` | Yes | Yes | Always |
+| `CalendarComposer` | `Calendar/` | Yes | Yes | Always |
 | `AdminProtectionComposer` | `Composers/` | Yes | Yes | Always |
 | `NorwegianIdentityErrorDescriberComposer` | `Composers/` | Yes | Yes | Always. Applies to local passwords |
 | `HeadlessPreviewComposer` | `Composers/` | Yes | Yes | `HeadlessPreview:FrontendUrl` and `HeadlessPreview:PreviewSecret` |
@@ -154,6 +155,25 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 **Traps.**
 
 - A sandkasse in the recycle bin does not count. Unpublished ones do.
+
+### CalendarComposer
+
+`Calendar/CalendarEventPublishValidator.cs` and `Calendar/DigdirEvent.cs`
+
+**Does.** Stops the publish of a `kalenderhendelse` with an error message that names the event, when the cases below hold. In a publish with descendants, only that event is held back, and the others publish.
+
+- `digdirLenke` is empty and `startDato` is too;
+- `digdirLenke` is not an https address on digdir.no ending in a node id.
+
+`tittel`, `startDato` and `slug` are optional in the schema, because an event linked to digdir.no gets them from there.
+
+**In production.** Yes.
+
+**Traps.**
+
+- `DigdirEvent.Is` is also used by `ContentRouteResolver`, which gives such an event the path `/kalender`, so preview and cache purge go to the calendar, and by the search, which leaves it out of the index.
+- The CMS does not ask digdir.no whether the link is an event. The publish notification runs inside Umbraco's write lock on the content tree, which every save and publish waits for, and the backoffice saves and publishes in one operation, so there is no point outside the lock before the publish. The frontend leaves out an event digdir.no does not have, with a warning in the Worker log.
+- The cache purge also purges the event's own page (`ContentRouteResolver.ResolveOwnPage`), which may still be cached from before the link was added, so visitors get the redirect to digdir.no.
 
 ## Backoffice and users
 

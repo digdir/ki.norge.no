@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using KiNorge.Cms.Calendar;
 using KiNorge.Cms.Search.Elasticsearch;
 using Microsoft.Extensions.Options;
 using Umbraco.Cms.Core.Models;
@@ -72,6 +73,10 @@ public class ContentTextExtractor
             return null;
 
         if (NonIndexableContentTypes.Contains(content.ContentType.Alias))
+            return null;
+
+        // Its details live on digdir.no, and a hit would only lead to the calendar overview.
+        if (DigdirEvent.Is(content))
             return null;
 
         var textSegments = new List<string>();

@@ -11,6 +11,7 @@ import { ordlengde } from '../../lib/text';
 import { eventHasEnded } from '../../lib/event-time';
 import { videoEmbedUrl, vimeoEmbedUrl, interaksjonEmbedUrl } from '../../lib/video-embed';
 import { pageLang } from '../../lib/lang';
+import { digdirEventUrl } from '../../lib/digdir-events';
 
 const { slug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
@@ -19,15 +20,23 @@ let hendelse: Kalenderhendelse | null = null;
 let relatedArticles: any[] = [];
 
 try {
-  const res = await getKalenderhendelser({ preview: isPreview });
+  // The page only needs the slug and the link, so it does not wait on digdir.no.
+  const res = await getKalenderhendelser({ preview: isPreview, digdirDetails: false });
   hendelse = res.data.find(h => h.slug === slug) || null;
-  const artiklerRes = await getArtikler(3);
-  relatedArticles = artiklerRes.data;
 } catch (e) {
   console.error('Failed to fetch kalenderhendelse:', e);
 }
 
 if (!hendelse) return Astro.redirect('/kalender');
+const digdirUrl = digdirEventUrl(hendelse.digdirLenke);
+if (digdirUrl) return Astro.redirect(digdirUrl);
+
+try {
+  const artiklerRes = await getArtikler(3);
+  relatedArticles = artiklerRes.data;
+} catch (e) {
+  console.error('Failed to fetch related articles:', e);
+}
 Astro.locals.lang = pageLang(hendelse.erNynorsk);
 
 const seoTitle = hendelse.tittel;

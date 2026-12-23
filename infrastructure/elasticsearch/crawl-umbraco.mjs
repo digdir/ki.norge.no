@@ -125,9 +125,24 @@ async function fetchAll() {
   return all;
 }
 
+// A kalenderhendelse whose digdirLenke is an https address on digdir.no ending in a node id.
+// Same rule as DigdirEvent.Is in the CMS and digdirEventLink in the frontend.
+function isDigdirEvent(it) {
+  if (it.contentType !== 'kalenderhendelse') return false;
+  try {
+    const url = new URL(String(it.properties?.digdirLenke ?? '').trim());
+    const lastSegment = url.pathname.replace(/\/+$/, '').split('/').pop() ?? '';
+    return url.protocol === 'https:' && ['www.digdir.no', 'digdir.no'].includes(url.hostname) && /^\d+$/.test(lastSegment);
+  } catch {
+    return false;
+  }
+}
+
 function toDoc(it, byPath) {
   const props = it.properties ?? {};
   if (SKIP_TYPES.has(it.contentType) || Object.keys(props).length === 0) return null;
+  // Events fetched from digdir.no have their page there. Same rule as ContentTextExtractor.
+  if (isDigdirEvent(it)) return null;
   const title = deepClean(String(props.tittel ?? it.name ?? ''));
   const parts = [];
   harvest(props, null, parts);

@@ -2,7 +2,8 @@
 import Layout from '../../components/layout/Layout.astro';
 import EventCard from '../../components/shared/EventCard.astro';
 import { getKalender, getKalenderhendelser, type Kalenderhendelse } from '../../lib/umbraco';
-import { hendelseTilEventCard, tidligereTomTekst } from '../../lib/kalender';
+import { eventHref, hendelseTilEventCard, tidligereTomTekst } from '../../lib/kalender';
+import { DEGRADED_CACHE_CONTROL } from '../../lib/digdir-events';
 import { collectionPageSchema, breadcrumbSchema } from '../../lib/seo';
 import { ordlengde } from '../../lib/text';
 import { partLang } from '../../lib/lang';
@@ -10,9 +11,12 @@ import { partLang } from '../../lib/lang';
 let kalender = null;
 let hendelser: Kalenderhendelse[] = [];
 try {
-  const [k, h] = await Promise.all([getKalender(), getKalenderhendelser()]);
+  const preview = Astro.locals.isPreview;
+  const [k, h] = await Promise.all([getKalender({ preview }), getKalenderhendelser({ preview })]);
   kalender = k;
   hendelser = h.data;
+  // Events from digdir.no are missing, so keep this render only briefly (see middleware).
+  if (h.digdirDegraded) Astro.response.headers.set('Cache-Control', DEGRADED_CACHE_CONTROL);
 } catch (e) {
   console.error('Failed to fetch kalender:', e);
   // CMS fetch failed: do not cache the degraded render (see middleware).
@@ -69,7 +73,7 @@ const collectionJsonLd = collectionPageSchema({
   description: seoDesc,
   url: '/kalender',
   items: [...allKommende, ...hendelser.filter(h => effectiveEnd(h) < now).sort((a, b) => sortByStart(b, a))]
-    .map(h => ({ name: h.tittel, url: `/kalender/${h.slug}` })),
+    .map(h => ({ name: h.tittel, url: eventHref(h) })),
 });
 const breadcrumbJsonLd = breadcrumbSchema([
   { name: 'Hjem', url: '/' },
@@ -92,7 +96,7 @@ const featuredLang = partLang(featured?.erNynorsk, Astro.locals.lang);
   {featured && (
     <section class="kalender-featured" data-layout-block="edge" data-clickdelegatefor="featured-event">
       <div class="kalender-featured-inner" data-layout-block="content">
-        <h2 class="ds-heading" data-size="lg" lang={featuredLang}><a id="featured-event" href={`/kalender/${featured.slug}`}>{featured.tittel}</a></h2>
+        <h2 class="ds-heading" data-size="lg" lang={featuredLang}><a id="featured-event" href={eventHref(featured)}>{featured.tittel}</a></h2>
         {featured.ingress && <p class="kalender-featured-ingress" lang={featuredLang}>{featured.ingress}</p>}
         <EventCard {...hendelseTilEventCard(featured, { variant: 'featured', clickable: false })} />
       </div>

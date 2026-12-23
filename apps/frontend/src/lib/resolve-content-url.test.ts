@@ -1,6 +1,6 @@
 import { describe, expect, test, vi, beforeEach, afterEach } from 'vitest';
 import contentRoutesConfig from '../../../../shared/content-routes.json';
-import { resolveContentUrl, fetchAllPublishedContent } from './umbraco';
+import { resolveContentUrl, fetchAllPublishedContent, hentKortKandidat } from './umbraco';
 
 // resolveContentUrl and fetchAllPublishedContent call the Delivery API via global
 // fetch. We mock fetch for ancestor lookups and for pagination. Flat
@@ -45,6 +45,24 @@ describe('resolveContentUrl', () => {
       properties: { slug: 'markedsdialog' },
     });
     expect(url).toBe('/kalender/markedsdialog');
+  });
+
+  test('digdirLenke only counts on a kalenderhendelse, as in the CMS', async () => {
+    const url = await resolveContentUrl({
+      contentType: 'artikkel',
+      id: '1',
+      properties: { slug: 'min-artikkel', digdirLenke: 'https://www.digdir.no/x/8557' },
+    });
+    expect(url).toBe('/artikler/min-artikkel');
+  });
+
+  test('a kalenderhendelse from digdir.no has no page of its own', async () => {
+    const url = await resolveContentUrl({
+      contentType: 'kalenderhendelse',
+      id: '1',
+      properties: { slug: 'markedsdialog', digdirLenke: 'https://www.digdir.no/datadeling/samt-bu-markedsdialog/8557' },
+    });
+    expect(url).toBeNull();
   });
 
   test('a singleton type resolves to a fixed path', async () => {
@@ -148,5 +166,26 @@ describe('fetchAllPublishedContent', () => {
   test('a failing page stops the crawl without throwing', async () => {
     global.fetch = vi.fn(async () => ({ ok: false, status: 500 } as unknown as Response)) as unknown as typeof fetch;
     await expect(fetchAllPublishedContent()).resolves.toEqual([]);
+  });
+});
+
+describe('hentKortKandidat', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    global.fetch = realFetch;
+  });
+
+  test('a card for a digdir event links to digdir.no, with the node name when tittel is empty', async () => {
+    global.fetch = vi.fn(async () => jsonResponse({
+      id: '7',
+      name: 'SAMT-BU markedsdialog',
+      contentType: 'kalenderhendelse',
+      properties: { slug: 'samt-bu', tittel: '', digdirLenke: 'https://www.digdir.no/datadeling/samt-bu-markedsdialog/8557' },
+    })) as unknown as typeof fetch;
+
+    const card = await hentKortKandidat('7');
+
+    expect(card?.href).toBe('https://www.digdir.no/datadeling/samt-bu-markedsdialog/8557');
+    expect(card?.tittel).toBe('SAMT-BU markedsdialog');
   });
 });

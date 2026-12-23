@@ -543,6 +543,7 @@ public class ContentTypeComponent : IAsyncComponent
     private static readonly (string ContentType, string Property)[] UrlFields =
     {
         ("kalenderhendelse", "lenke"),
+        ("kalenderhendelse", "digdirLenke"),
         ("forsideHero", "lenkeUrl"),
         ("forsideAktuelt", "lenkeUrl"),
         ("forsideArrangementer", "lenkeUrl"),
@@ -2533,11 +2534,12 @@ public class ContentTypeComponent : IAsyncComponent
             AllowedAsRoot = false,
         };
         ct.AddPropertyGroup("innhold", "Innhold");
-        ct.AddPropertyType(Prop("tittel", "Tittel", _textStringDt, mandatory: true, sortOrder: 1), "innhold");
+        ct.AddPropertyType(Prop("digdirLenke", "Lenke til arrangement på digdir.no", _urlDt, description: DigdirLinkDescription, sortOrder: 0), "innhold");
+        ct.AddPropertyType(Prop("tittel", "Tittel", _textStringDt, sortOrder: 1), "innhold");
         ct.AddPropertyType(Prop("type", "Merkelapp", _textStringDt, description: "Kommaseparert, f.eks. \"Frokostseminar, Offentlig\". Vises som merkelapp(er) på kortet.", sortOrder: 2), "innhold");
         ct.AddPropertyType(Prop("ingress", "Ingress", _textAreaDt, description: "Kort beskrivelse for kortvisning.", sortOrder: 3), "innhold");
         ct.AddPropertyType(Prop("detaljertBeskrivelse", "Detaljert beskrivelse", _richTextDt, description: "Vises på enkeltsiden og i featured-boksen.", sortOrder: 4), "innhold");
-        ct.AddPropertyType(Prop("startDato", "Startdato", _datePickerDt, mandatory: true, sortOrder: 5), "innhold");
+        ct.AddPropertyType(Prop("startDato", "Startdato", _datePickerDt, description: RequiredUnlessDigdir, sortOrder: 5), "innhold");
         ct.AddPropertyType(Prop("sluttDato", "Sluttdato", _datePickerDt, description: "Fyll ut ved flere dager.", sortOrder: 6), "innhold");
         ct.AddPropertyType(Prop("tid", "Tid", _textStringDt, description: "Klokkeslett, f.eks. \"09:00-11:00\" eller \"Hele dagen\".", sortOrder: 7), "innhold");
         ct.AddPropertyType(Prop("sted", "Sted", _textStringDt, description: "Fysisk adresse eller \"Digitalt\".", sortOrder: 8), "innhold");
@@ -2546,11 +2548,14 @@ public class ContentTypeComponent : IAsyncComponent
         ct.AddPropertyType(Prop("pris", "Pris", _textStringDt, description: "F.eks. \"Gratis\" eller \"1 500 kr\". La stå tom for å skjule pris på siden.", sortOrder: 11), "innhold");
 
         ct.AddPropertyGroup("innstillinger", "Innstillinger");
-        ct.AddPropertyType(Prop("slug", "Slug", _textStringDt, mandatory: true, description: "URL-vennlig identifikator.", sortOrder: 1), "innstillinger");
+        ct.AddPropertyType(Prop("slug", "Slug", _textStringDt, description: "URL-vennlig identifikator.", sortOrder: 1), "innstillinger");
         SetStandardGroupSortOrders(ct);
         SaveContentType(ct);
         return ct;
     }
+
+    private const string DigdirLinkDescription = "Lim inn adressen til et arrangement på digdir.no, f.eks. https://www.digdir.no/datadeling/samt-bu-markedsdialog/8557. Tittel, dato og sted hentes da fra digdir.no, og kortet i kalenderen lenker dit. Tittel, startdato og slug kan da stå tomme.";
+    private const string RequiredUnlessDigdir = "Påkrevd når arrangementet ikke hentes fra digdir.no.";
 
     // type -> Merkelapp (comma-separated), and tagger is dropped (merged with merkelapp).
     // pris added afterwards (optional, #460), arrangor likewise (#717).
@@ -2572,7 +2577,24 @@ public class ContentTypeComponent : IAsyncComponent
             ct.AddPropertyType(Prop("arrangor", "Arrangør", _textStringDt, description: "Hvem som arrangerer, f.eks. \"Digdir\". La stå tom for å skjule arrangør på siden.", sortOrder: 9), "innhold");
             changed = true;
         }
+        changed |= AddDigdirLink(ct);
         if (changed) SaveContentType(ct);
+    }
+
+    // An event can be fetched from digdir.no, and then tittel and startDato come from there.
+    // CalendarEventPublishValidator requires startDato when the link is empty.
+    private bool AddDigdirLink(IContentType ct)
+    {
+        bool changed = false;
+        if (!ct.PropertyTypeExists("digdirLenke"))
+        {
+            ct.AddPropertyType(Prop("digdirLenke", "Lenke til arrangement på digdir.no", _urlDt, description: DigdirLinkDescription, sortOrder: 0), "innhold");
+            changed = true;
+        }
+        foreach (var alias in new[] { "tittel", "startDato", "slug" })
+            changed |= SetPropMandatory(ct, alias, false);
+        changed |= SetPropDescription(ct, "startDato", RequiredUnlessDigdir);
+        return changed;
     }
 
     private IContentType CreateKalender()
