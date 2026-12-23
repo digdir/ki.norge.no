@@ -9,7 +9,11 @@ A review should tell the author what must change before the pull request can mer
 reads and acts on every finding, so a finding that does not matter costs more than it gives.
 
 A review with no findings is a good result. When the change is ready, say so in a sentence. Don't lower the bar to
-have something to report, and don't search longer or wider because the first pass found nothing.
+have something to report.
+
+Still, look for what goes wrong before you decide that nothing does. For each input, setting and dependency that the
+change adds or changes, ask what happens when it is missing, malformed, too large, or fails. Read the code itself, and
+don't trust what its description says it does.
 
 The same change reviewed twice should give the same findings. The bar below is meant to make that so: it depends on
 what the code does, not on how hard the reviewer looks.
@@ -96,6 +100,13 @@ These are the places where a mistake reaches users, and where it is hard to see 
   preview token to the public.
 - **Preview and public endpoints (`apps/frontend/src/lib/preview.ts`, `src/pages/api`).** A draft must not reach a
   visitor or the cache. The KI-tiltak form must keep its Turnstile check and rate limit.
+- **Anything that takes input from the public, such as endpoints, forms and query parameters.** What happens when an
+  input is missing, malformed, too large or hostile. A script can send anything, not only what the browser sends. A
+  limit, such as on size or rate, must apply before the work it is meant to save. When something behind the endpoint
+  fails, the client must get an answer it can handle, not a bare 500.
+- **Secrets, variables and bindings.** What happens when a value is `0`, empty or mistyped. When one value holds a list,
+  such as comma-separated keys, the other entries must still work when one is empty or mistyped. What happens when a
+  binding, such as D1 or `FRONTEND`, or an outside service, such as Turnstile or Umbraco, throws an error.
 - **The schema and uSync (`ContentTypeComposer`, `apps/cms-umbraco/uSync/`).** A field added only in the composer
   never reaches prod. Files under `uSync/` must come from an export from prod: any other export re-keys the content
   types and makes block content "Unsupported". Content nodes must never be written from startup code.
