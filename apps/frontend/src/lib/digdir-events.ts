@@ -53,7 +53,7 @@ export function digdirNodeId(link: string | undefined): string | null {
 
 /**
  * The link, if it is the address of an event on digdir.no, or null, so that nothing else is
- * linked or redirected to. Same rule as DigdirEvent.IsEventUrl in the CMS.
+ * linked or redirected to. Same rule as DigdirEvent.NodeId in the CMS.
  */
 export function digdirEventUrl(link: string | undefined): string | null {
   return digdirNodeId(link) ? parseDigdirUrl(link)!.toString() : null;
