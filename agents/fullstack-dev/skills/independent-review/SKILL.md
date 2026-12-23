@@ -13,9 +13,9 @@ the team's reviewers would otherwise find after it.
 
 - When the checks `AGENTS.md` lists pass, before `gh pr create`.
 - Before you push fixes to an open pull request, such as answers to review comments.
-- For every change to code, config, the schema or the agent definitions. A change to text only gets one reviewer on
-  the whole change, and no review command or reviewer who tries to break it. Docs, `AGENTS.md`, `REVIEW.md`, and an
-  agent's instructions and skills count as text. A manifest, a script or a `Dockerfile` does not.
+- For every change. A change to text only gets one reviewer on the whole change, and no review command or reviewer
+  who tries to break it. Docs, `AGENTS.md`, `REVIEW.md`, and an agent's instructions and skills count as text. Code,
+  config, the schema, and an agent's manifests, scripts and `Dockerfile` do not.
 
 ## A round
 
@@ -43,12 +43,14 @@ the team's reviewers would otherwise find after it.
      it, no installing or restoring packages, and no copy of the worktree whose `node_modules` links to this one's.
      Deleting such a copy breaks the worktree;
    - what you have declined, with the reason, so that it is not raised again, as `REVIEW.md` asks;
-   - its scope, as below.
+   - its scope, as below, and that it reviews the whole change, not only what changed since an earlier round, so
+     `REVIEW.md`'s "A review after fixes" does not apply to it.
 3. **Choose the scope.** A change to one part, one of the folders in the table in `AGENTS.md`, gets one reviewer on
    the whole change. A change to several parts, such as the CMS and the frontend, gets in every round one reviewer per
    part and one on the whole change, run in parallel. Tell the one on the whole change to look at what crosses the
-   parts: that both sides agree on the same rule, cache purge, what is cached at the edge and for how long, and the
-   order of deploys.
+   parts: that both sides agree on the same rule, that content shown on other pages gets its purge in `AlsoShownOn`
+   and its route in `shared/content-routes.json`, what `cache-kinorgeportal` keeps at the edge and for how long, what
+   `cms-kinorgeportal` lets through to the Delivery API, and the order of deploys.
 
    **Add a reviewer who tries to break the change** in every round, when the change adds or changes code that takes
    input or depends on something that can fail. Examples are an endpoint, a form, a secret, a variable, a binding or an

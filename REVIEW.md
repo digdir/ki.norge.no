@@ -98,12 +98,12 @@ These are the places where a mistake reaches users, and where it is hard to see 
   degraded page that gets cached is served to every visitor.
 - **`apps/cms-kinorgeportal`.** It keeps the Delivery API private. A change must not open a path, a header or a
   preview token to the public.
-- **Preview and public endpoints (`apps/frontend/src/lib/preview.ts`, `src/pages/api`).** A draft must not reach a
-  visitor or the cache. The KI-tiltak form must keep its Turnstile check and rate limit.
-- **Anything that takes input from the public, such as endpoints, forms and query parameters.** What happens when an
-  input is missing, malformed, too large or hostile. A script can send anything, not only what the browser sends. A
-  limit, such as on size or rate, must apply before the work it is meant to save. When something behind the endpoint
-  fails, the client must get an answer it can handle, not a bare 500.
+- **Preview (`apps/frontend/src/lib/preview.ts`).** A draft must not reach a visitor or the cache.
+- **Anything that takes input from the public, such as endpoints (`src/pages/api`), forms and query parameters.** The
+  KI-tiltak form must keep its Turnstile check and rate limit. What happens when an input is missing, malformed, too
+  large or hostile. A script can send anything, not only what the browser sends. A limit, such as on size or rate,
+  must apply before the work it is meant to save. When something behind the endpoint fails, the client must get an
+  answer it can handle, not a bare 500.
 - **Secrets, variables and bindings.** What happens when a value is `0`, empty or mistyped. When one value holds a list,
   such as comma-separated keys, the other entries must still work when one is empty or mistyped. What happens when a
   binding, such as D1 or `FRONTEND`, or an outside service, such as Turnstile or Umbraco, throws an error.
