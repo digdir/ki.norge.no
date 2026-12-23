@@ -32,9 +32,9 @@ the team's reviewers would otherwise find after it.
    - what you have declined, with the reason, so that it is not raised again, as `REVIEW.md` asks;
    - its scope, as below.
 3. **Choose the scope.** A change to one part gets one reviewer on the whole change. A change to several parts, such
-   as the CMS and the frontend, gets one reviewer per part, run in parallel. The last round then adds one reviewer on
-   the whole change, told to look at what crosses the parts: that both sides agree on the same rule, cache purge, what
-   is cached at the edge and for how long, and the order of deploys.
+   as the CMS and the frontend, gets in every round one reviewer per part and one on the whole change, run in
+   parallel. Tell the one on the whole change to look at what crosses the parts: that both sides agree on the same
+   rule, cache purge, what is cached at the edge and for how long, and the order of deploys.
 4. **Check each finding before you act on it,** as `REVIEW.md` asks of the reviewer: read the code it depends on, and
    run the test or the page that settles it. A reviewer can be wrong, and sounds as sure either way.
    - It holds: fix it at the root cause, with a test where `REVIEW.md` asks for one, and run the checks again.
@@ -44,12 +44,16 @@ the team's reviewers would otherwise find after it.
 
 ## When to stop
 
-- **Done:** a round of fresh reviewers on the whole change gives no Important finding and no Question. Fix the Nits
-  you agree with. A Nit alone does not need another round.
-- **Stuck:** when four rounds still give Important findings, stop and tell the person what keeps coming back. That is
-  most often a design problem, which `REVIEW.md` asks to fix in the design rather than one symptom at a time.
+What counts is what holds when you have checked it, not what the reviewers report.
 
-Each round reviews the whole change again, since fresh reviewers know nothing of the rounds before.
+- **Done:** a round in which no Important finding and no Question holds: you have declined each with a reason you
+  checked, or the person has answered it. Fix the Nits you agree with. A Nit alone does not need another round.
+- **Stuck:** after four rounds in which an Important finding or a Question still held, stop and tell the person what
+  keeps coming back. That is most often a design problem, which `REVIEW.md` asks to fix in the design rather than one
+  symptom at a time.
+
+Each round reviews the whole change again, since fresh reviewers know nothing of the rounds before. Give them what you
+have declined, so that a finding you checked does not keep a round from being done.
 
 ## In the pull request
 

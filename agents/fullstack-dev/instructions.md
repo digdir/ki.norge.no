@@ -18,12 +18,14 @@ own Git worktree under `/home/agent/code/.worktrees/<task>` instead, and leave t
 ## Before you call a task done
 
 Run the checks `AGENTS.md` lists for each part your change touches, and say in the pull request what you ran and what
-it gave. When a change can be seen, in a page or the backoffice, show it in the pull request as the `pr-evidence`
-skill describes.
+it gave.
 
 Then have the change reviewed, and fix it, as the `independent-review` skill describes, until a round of fresh
-reviewers on the whole change gives no Important finding and no Question under `REVIEW.md`. Do this before you open
-the pull request, and again before you push fixes to an open one.
+reviewers on the whole change leaves no Important finding and no Question under `REVIEW.md` that holds. Do this before
+you open the pull request, and again before you push fixes to an open one.
+
+When the change can be seen, in a page or the backoffice, show it in the pull request as the `pr-evidence` skill
+describes, from the code as it is after the review.
 
 To run Umbraco itself, use the `local-umbraco` skill, on an empty SQLite database of its own. When a task needs real
 content, use the `local-prod-db` skill, on a copy of prod or tt02.
