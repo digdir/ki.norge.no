@@ -1,6 +1,6 @@
 import { describe, expect, test, vi, beforeEach, afterEach } from 'vitest';
 import contentRoutesConfig from '../../../../shared/content-routes.json';
-import { resolveContentUrl, fetchAllPublishedContent } from './umbraco';
+import { resolveContentUrl, fetchAllPublishedContent, hentKortKandidat } from './umbraco';
 
 // resolveContentUrl and fetchAllPublishedContent call the Delivery API via global
 // fetch. We mock fetch for ancestor lookups and for pagination. Flat
@@ -166,5 +166,26 @@ describe('fetchAllPublishedContent', () => {
   test('a failing page stops the crawl without throwing', async () => {
     global.fetch = vi.fn(async () => ({ ok: false, status: 500 } as unknown as Response)) as unknown as typeof fetch;
     await expect(fetchAllPublishedContent()).resolves.toEqual([]);
+  });
+});
+
+describe('hentKortKandidat', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    global.fetch = realFetch;
+  });
+
+  test('a card for a digdir event links to digdir.no, with the node name when tittel is empty', async () => {
+    global.fetch = vi.fn(async () => jsonResponse({
+      id: '7',
+      name: 'SAMT-BU markedsdialog',
+      contentType: 'kalenderhendelse',
+      properties: { slug: 'samt-bu', tittel: '', digdirLenke: 'https://www.digdir.no/datadeling/samt-bu-markedsdialog/8557' },
+    })) as unknown as typeof fetch;
+
+    const card = await hentKortKandidat('7');
+
+    expect(card?.href).toBe('https://www.digdir.no/datadeling/samt-bu-markedsdialog/8557');
+    expect(card?.tittel).toBe('SAMT-BU markedsdialog');
   });
 });

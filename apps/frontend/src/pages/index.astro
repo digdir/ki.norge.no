@@ -15,39 +15,50 @@ let upcomingEvents: Kalenderhendelse[] = [];
 let harTidligereArrangementer = false;
 let veiledninger: VeiledningGuide[] = [];
 let enkleVeiledninger: any[] = [];
-try {
-  // Preview only applies to the front page's own draft (structure/headings/pins). The cards always
-  // fetch PUBLISHED content, so preview matches what the public sees (no unpublished items leak in).
-  // The fetches are independent, and the events can wait on digdir.no, so they run together.
-  // A large pool of articles, so editor-picked cards can be looked up by id (not just the 4 newest).
-  const [forsideRes, artiklerRes, hendelserRes, eksemplerRes, veiledningerRes, enkleVeiledningerRes] = await Promise.all([
-    getForside({ preview: isPreview }),
-    getArtikler(60, { preview: isPreview }),
-    getKalenderhendelser({ preview: isPreview }),
-    getEksempler({ preview: isPreview }),
-    getVeiledningGuider({ preview: isPreview }),
-    getEnkleVeiledninger({ preview: isPreview }),
-  ]);
-  forside = forsideRes;
-  Astro.locals.lang = pageLang(forside?.erNynorsk);
-  latestArticles = artiklerRes.data;
-  // Events from digdir.no are missing, so keep this render only briefly (see middleware).
-  if (hendelserRes.digdirDegraded) Astro.response.headers.set('Cache-Control', DEGRADED_CACHE_CONTROL);
-  const now = new Date();
-  upcomingEvents = hendelserRes.data
-    .filter(h => new Date(h.sluttDato || h.startDato) >= now)
-    .sort((a, b) => new Date(a.startDato).getTime() - new Date(b.startDato).getTime());
-  // The events module needs to know whether there is anything in the archive, so it can
-  // point there when nothing is upcoming.
-  harTidligereArrangementer = hendelserRes.data.some(h => new Date(h.sluttDato || h.startDato) < now);
-  eksempler = eksemplerRes.data;
-  veiledninger = veiledningerRes.data;
-  enkleVeiledninger = enkleVeiledningerRes.data;
-} catch (e) {
-  console.error('Failed to fetch frontpage CMS data:', e);
-  // CMS fetch failed: do not cache the degraded render (empty front page without
-  // hero) at the edge. See middleware, it respects this no-store.
+// Preview only applies to the front page's own draft (structure/headings/pins). The cards always
+// fetch PUBLISHED content, so preview matches what the public sees (no unpublished items leak in).
+// The fetches are independent, and the events can wait on digdir.no, so they run together.
+// One that fails leaves only its own part of the page empty.
+// A large pool of articles, so editor-picked cards can be looked up by id (not just the 4 newest).
+const settled = await Promise.allSettled([
+  getForside({ preview: isPreview }),
+  getArtikler(60, { preview: isPreview }),
+  getKalenderhendelser({ preview: isPreview }),
+  getEksempler({ preview: isPreview }),
+  getVeiledningGuider({ preview: isPreview }),
+  getEnkleVeiledninger({ preview: isPreview }),
+] as const);
+const [forsideRes, artiklerRes, hendelserRes, eksemplerRes, veiledningerRes, enkleVeiledningerRes] = settled;
+
+forside = valueOf(forsideRes) ?? null;
+Astro.locals.lang = pageLang(forside?.erNynorsk);
+latestArticles = valueOf(artiklerRes)?.data ?? [];
+eksempler = valueOf(eksemplerRes)?.data ?? [];
+veiledninger = valueOf(veiledningerRes)?.data ?? [];
+enkleVeiledninger = valueOf(enkleVeiledningerRes)?.data ?? [];
+
+const hendelser = valueOf(hendelserRes)?.data ?? [];
+const now = new Date();
+upcomingEvents = hendelser
+  .filter(h => new Date(h.sluttDato || h.startDato) >= now)
+  .sort((a, b) => new Date(a.startDato).getTime() - new Date(b.startDato).getTime());
+// The events module needs to know whether there is anything in the archive, so it can
+// point there when nothing is upcoming.
+harTidligereArrangementer = hendelser.some(h => new Date(h.sluttDato || h.startDato) < now);
+
+const failures = settled.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+if (failures.length > 0) {
+  console.error('Failed to fetch frontpage CMS data:', failures.map(f => f.reason));
+  // CMS fetch failed: do not cache the degraded render at the edge.
+  // See middleware, it respects this no-store.
   Astro.response.headers.set('Cache-Control', 'private, no-store');
+} else if (valueOf(hendelserRes)?.digdirDegraded) {
+  // Events from digdir.no are missing, so keep this render only briefly (see middleware).
+  Astro.response.headers.set('Cache-Control', DEGRADED_CACHE_CONTROL);
+}
+
+function valueOf<T>(result: PromiseSettledResult<T>): T | undefined {
+  return result.status === 'fulfilled' ? result.value : undefined;
 }
 
 // Aktuelt lets the editor point to anything in the content tree, including steps and

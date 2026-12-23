@@ -69,7 +69,14 @@ Code: `apps/frontend` in [digdir/ki.norge.no](https://github.com/digdir/ki.norge
 
 Running workers: `ki-norge-frontend-prod` and `ki-norge-frontend-tt02`.
 
-A `kalenderhendelse` with the field `digdirLenke` gets its title, dates, time and place from digdir.no when the front page and `/kalender` render, through `src/lib/digdir-events.ts`. The node ids at the end of the links are looked up with one request per event type on digdir.no, `course` and `coursefront`, for up to 50 events at a time. The card links to digdir.no, and the event has no page, search hit, sitemap entry or llms.txt entry on ki.norge.no. If digdir.no does not answer, the card shows what the editor filled in, and is left out if that has no start date. An event digdir.no answers that it does not have is left out, with a warning in the Worker log. That render is cached at the edge for 60 seconds instead of 10 minutes (a page can ask the middleware for a shorter `s-maxage`). `no-store` would send all traffic to the origin for as long as digdir.no is down. Each isolate waits on digdir.no at most once a minute. `/kalender/<slug>` does not ask digdir.no. Otherwise the pages are cached for 10 minutes, so a change on digdir.no shows up within that time, or at the next publish in Umbraco.
+A `kalenderhendelse` whose `digdirLenke` is the address of an event on digdir.no gets its title, dates, time and place from digdir.no when the front page and `/kalender` render, through `src/lib/digdir-events.ts`.
+
+- **Lookup.** The node ids at the end of the links are looked up with one request per event type on digdir.no, `course` and `coursefront`, for up to 50 events at a time. `/kalender/<slug>` does not ask digdir.no.
+- **No page here.** The card links to digdir.no, and the event has no page, search hit, sitemap entry or llms.txt entry on ki.norge.no. An Aktuelt card that points to it links to digdir.no.
+- **Publish.** The CMS asks digdir.no whether a new or changed link is an event, and stops the publish only when digdir.no answers that it is not. The CMS reaches digdir.no from dis-core, and lets the publish through when it cannot.
+- **digdir.no fails.** The card shows what the editor filled in, and is left out if that has no start date. The page is cached at the edge for 60 seconds instead of 10 minutes (a page can ask the middleware for a shorter `s-maxage`), since `no-store` would send all traffic to the origin for as long as digdir.no is down. While it fails, each isolate asks digdir.no at most once a minute.
+- **Event gone from digdir.no.** The event is left out, with a warning in the Worker log.
+- **A change on digdir.no** can take about 20 minutes to show: each isolate keeps an answer for 10 minutes, and the page is then cached at the edge for 10 minutes. A publish in Umbraco purges only the edge cache, not what the isolates keep.
 
 All data fetching lives in `src/lib/umbraco.ts`. That is also where `mapItem()` lives, which maps content types from the API to TypeScript types. If you want to understand where a value on a page comes from, start there.
 

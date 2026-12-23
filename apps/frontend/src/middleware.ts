@@ -7,6 +7,7 @@ import {
 } from './lib/html-to-markdown';
 import { isProdHost, CANONICAL_SITE_URL } from './lib/prod-hosts';
 import { CONTENT_SIGNAL } from './lib/robots';
+import { edgeCacheControl } from './lib/edge-cache';
 import { DEV_CSP, FALLBACK_CSP } from './lib/csp';
 import { isMediaPath } from './lib/media-proxy';
 import { PREVIEW_COOKIE, bypassesCache, previewCookieOptions, resolvePreview, withoutSecret } from './lib/preview';
@@ -34,8 +35,6 @@ import { PREVIEW_COOKIE, bypassesCache, previewCookieOptions, resolvePreview, wi
  * and an unstyled page. The browser must therefore always revalidate HTML against the edge,
  * which has the current asset hashes.
  */
-
-const CACHE_MAX_AGE = 60 * 10; // 10 minutes edge cache (s-maxage)
 
 // /health is a machine endpoint like /api/*, even though the address matches
 // info.altinn.no/health. It must never be cached or treated as a page.
@@ -203,21 +202,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return response;
   }
 
-  // Cache everything else at the edge (s-maxage), but force the browser to
-  // revalidate every navigation (max-age=0, must-revalidate). That prevents
-  // the browser from serving stale HTML that points to _astro asset hashes a later
-  // deploy has deleted -> 404 on CSS/JS -> unstyled page.
-  // A page may ask for a shorter s-maxage, as when digdir.no failed for the calendar.
-  const edgeMaxAge = Math.min(requestedEdgeMaxAge(response.headers.get('Cache-Control')) ?? CACHE_MAX_AGE, CACHE_MAX_AGE);
-  response.headers.set(
-    'Cache-Control',
-    `public, s-maxage=${edgeMaxAge}, max-age=0, must-revalidate`,
-  );
+  // Cache everything else at the edge. See edgeCacheControl.
+  response.headers.set('Cache-Control', edgeCacheControl(response.headers.get('Cache-Control')));
 
   return response;
 });
-
-function requestedEdgeMaxAge(cacheControl: string | null): number | undefined {
-  const match = cacheControl?.match(/\bs-maxage=(\d+)/);
-  return match ? Number(match[1]) : undefined;
-}

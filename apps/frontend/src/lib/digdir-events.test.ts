@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   clearDigdirEventCache,
+  digdirEventLink,
   digdirEventUrl,
   digdirNodeId,
   lookupDigdirEvents,
@@ -92,6 +93,15 @@ describe('digdirEventUrl', () => {
     expect(digdirEventUrl(`${LINK}?utm_source=nyhetsbrev`)).toBe(`${LINK}?utm_source=nyhetsbrev`);
     expect(digdirEventUrl('https://example.com/8557')).toBeNull();
     expect(digdirEventUrl('https://www.digdir.no/datadeling')).toBeNull();
+  });
+});
+
+describe('digdirEventLink', () => {
+  test('is the digdir.no address of a kalenderhendelse with an event link, and null otherwise', () => {
+    expect(digdirEventLink({ contentType: 'kalenderhendelse', properties: { digdirLenke: LINK } })).toBe(LINK);
+    expect(digdirEventLink({ contentType: 'kalenderhendelse', properties: { digdirLenke: 'https://www.digdir.no/om-oss' } })).toBeNull();
+    expect(digdirEventLink({ contentType: 'kalenderhendelse', properties: {} })).toBeNull();
+    expect(digdirEventLink({ contentType: 'artikkel', properties: { digdirLenke: LINK } })).toBeNull();
   });
 });
 

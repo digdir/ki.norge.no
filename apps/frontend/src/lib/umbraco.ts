@@ -1,6 +1,6 @@
 import contentRoutesConfig from '../../../../shared/content-routes.json';
 import { tekstliste } from './eksempel-merkelapper';
-import { withDigdirDetails } from './digdir-events';
+import { digdirEventLink, withDigdirDetails } from './digdir-events';
 
 const UMBRACO_URL = process.env.UMBRACO_URL || import.meta.env.UMBRACO_URL || 'http://localhost:5000';
 const API_KEY = process.env.UMBRACO_API_KEY || import.meta.env.UMBRACO_API_KEY;
@@ -812,6 +812,7 @@ async function fetchBySlug<T>(
 
 interface ResolvedContentItem {
   id: string;
+  name?: string;
   contentType: string;
   properties: Record<string, unknown>;
 }
@@ -853,12 +854,15 @@ export async function hentKortKandidat(
 ): Promise<{ id: string; tittel: string; href: string; ingress?: string; lenkekortBilde?: UmbracoMedia; artikkelBilde?: UmbracoMedia; publishedAt?: string; erNynorsk: boolean } | null> {
   const item = await fetchContentItemById(id, options);
   if (!item) return null;
-  const href = await resolveContentUrl(item, CONTENT_ROUTES, options);
+  // A digdir event has no page here, but the editor's card can still link to it on digdir.no.
+  // Its tittel is optional, so the node name stands in.
+  const digdirLink = digdirEventLink(item);
+  const href = digdirLink ?? await resolveContentUrl(item, CONTENT_ROUTES, options);
   if (!href) return null;
   const p = item.properties ?? {};
   return {
     id: item.id,
-    tittel: (p.tittel as string) || '',
+    tittel: (p.tittel as string) || (digdirLink ? item.name ?? '' : ''),
     href,
     ingress: (p.ingress as string) || undefined,
     lenkekortBilde: mapMedia(p.lenkekortBilde),
@@ -951,9 +955,8 @@ export async function resolveContentUrl(
 ): Promise<string | null> {
   const pattern = routeMap[item.contentType];
   if (!pattern) return null;
-  // Shown only as a card that links to digdir.no, so it has no page here to list or link to.
-  // Same rule as DigdirEvent.Is in the CMS.
-  if (item.contentType === 'kalenderhendelse' && String(item.properties?.digdirLenke ?? '').trim()) return null;
+  // Shown only as a card that links to digdir.no, so it has no page here to list.
+  if (digdirEventLink(item)) return null;
   const ancestors = ANCESTOR_TOKEN_TEST.test(pattern)
     ? await fetchContentAncestorsById(item.id, options)
     : [];

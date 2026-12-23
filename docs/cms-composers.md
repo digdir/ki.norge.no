@@ -158,15 +158,22 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 
 ### CalendarComposer
 
-`Calendar/CalendarEventPublishValidator.cs` and `Calendar/DigdirEvent.cs`
+`Calendar/CalendarEventPublishValidator.cs`, `Calendar/DigdirEvent.cs` and `Calendar/DigdirEventLookup.cs`
 
-**Does.** Stops the publish of a `kalenderhendelse` with an error message to the editor, when `digdirLenke` is empty and `startDato` is too, or when `digdirLenke` is not the address of an event on digdir.no, ending in its node id. `tittel`, `startDato` and `slug` are optional in the schema, because an event linked to digdir.no gets them from there.
+**Does.** Stops the publish of a `kalenderhendelse` with an error message that names each event, when:
+
+- `digdirLenke` is empty and `startDato` is too;
+- `digdirLenke` is not an https address on digdir.no ending in a node id;
+- digdir.no answers that it has no event (`course` or `coursefront`) with that node id. Asked only when the link is new or changed since the last publish.
+
+`tittel`, `startDato` and `slug` are optional in the schema, because an event linked to digdir.no gets them from there.
 
 **In production.** Yes.
 
 **Traps.**
 
 - `DigdirEvent.Is` is also used by `ContentRouteResolver`, which gives such an event the path `/kalender`, so preview and cache purge go to the calendar, and by the search, which leaves it out of the index.
+- The publish waits up to 3 seconds for digdir.no. If digdir.no does not answer, or dis-core cannot reach it, the publish goes through, and the frontend leaves the event out if it is not one.
 - The cache purge also purges the event's own page (`ContentRouteResolver.ResolveOwnPage`), which may still be cached from before the link was added, so visitors get the redirect to digdir.no.
 
 ## Backoffice and users
