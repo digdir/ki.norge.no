@@ -73,9 +73,9 @@ A `kalenderhendelse` whose `digdirLenke` is the address of an event on digdir.no
 
 - **Lookup.** The node ids at the end of the links are looked up with one request per event type on digdir.no, `course` and `coursefront`, for up to 50 events at a time. `/kalender/<slug>` does not ask digdir.no.
 - **No page here.** The card links to digdir.no, and the event has no page, search hit, sitemap entry or llms.txt entry on ki.norge.no. An Aktuelt card that points to it links to digdir.no.
-- **Publish.** The CMS asks digdir.no whether a new or changed link is an event, and stops the publish only when digdir.no answers that it is not. The CMS reaches digdir.no from dis-core, and lets the publish through when it cannot.
+- **Publish.** The CMS checks only that the link is an https address on digdir.no ending in a node id. It does not ask digdir.no, so a link to a news item publishes, and the event does not show.
 - **digdir.no fails.** The card shows what the editor filled in, and is left out if that has no start date. The page is cached at the edge for 60 seconds instead of 10 minutes (a page can ask the middleware for a shorter `s-maxage`), since `no-store` would send all traffic to the origin for as long as digdir.no is down. While it fails, each isolate asks digdir.no at most once a minute.
-- **Event gone from digdir.no.** The event is left out, with a warning in the Worker log.
+- **Not an event on digdir.no**, or gone from it: the event is left out, with a warning in the Worker log.
 - **A change on digdir.no** can take about 20 minutes to show: each isolate keeps an answer for 10 minutes, and the page is then cached at the edge for 10 minutes. A publish in Umbraco purges only the edge cache, not what the isolates keep.
 
 All data fetching lives in `src/lib/umbraco.ts`. That is also where `mapItem()` lives, which maps content types from the API to TypeScript types. If you want to understand where a value on a page comes from, start there.

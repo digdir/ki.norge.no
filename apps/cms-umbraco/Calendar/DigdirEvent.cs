@@ -17,10 +17,8 @@ public static class DigdirEvent
         content.ContentType.Alias == "kalenderhendelse" && NodeId(Link(content)) != null;
 
     /// <summary>The trimmed digdirLenke, or "" when the content has none.</summary>
-    public static string Link(IContent content, bool published = false) =>
-        content.HasProperty(LinkAlias)
-            ? content.GetValue<string>(LinkAlias, published: published)?.Trim() ?? ""
-            : "";
+    public static string Link(IContent content) =>
+        content.HasProperty(LinkAlias) ? content.GetValue<string>(LinkAlias)?.Trim() ?? "" : "";
 
     /// <summary>
     /// The node id at the end of an https address on digdir.no, or null if the link is not one.
