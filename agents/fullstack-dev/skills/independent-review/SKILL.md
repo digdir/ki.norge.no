@@ -13,8 +13,9 @@ the team's reviewers would otherwise find after it.
 
 - When the checks `AGENTS.md` lists pass, before `gh pr create`.
 - Before you push fixes to an open pull request, such as answers to review comments.
-- For every change to code, config, the schema or the agent definitions. A change to text only, such as docs, gets
-  one reviewer on the whole change, and no review command or reviewer who tries to break it.
+- For every change to code, config, the schema or the agent definitions. A change to text only gets one reviewer on
+  the whole change, and no review command or reviewer who tries to break it. Docs, `AGENTS.md`, `REVIEW.md`, and an
+  agent's instructions and skills count as text. A manifest, a script or a `Dockerfile` does not.
 
 ## A round
 
@@ -43,10 +44,11 @@ the team's reviewers would otherwise find after it.
      Deleting such a copy breaks the worktree;
    - what you have declined, with the reason, so that it is not raised again, as `REVIEW.md` asks;
    - its scope, as below.
-3. **Choose the scope.** A change to one part gets one reviewer on the whole change. A change to several parts, such
-   as the CMS and the frontend, gets in every round one reviewer per part and one on the whole change, run in
-   parallel. Tell the one on the whole change to look at what crosses the parts: that both sides agree on the same
-   rule, cache purge, what is cached at the edge and for how long, and the order of deploys.
+3. **Choose the scope.** A change to one part, one of the folders in the table in `AGENTS.md`, gets one reviewer on
+   the whole change. A change to several parts, such as the CMS and the frontend, gets in every round one reviewer per
+   part and one on the whole change, run in parallel. Tell the one on the whole change to look at what crosses the
+   parts: that both sides agree on the same rule, cache purge, what is cached at the edge and for how long, and the
+   order of deploys.
 
    **Add a reviewer who tries to break the change** in every round, when the change adds or changes code that takes
    input or depends on something that can fail. Examples are an endpoint, a form, a secret, a variable, a binding or an
