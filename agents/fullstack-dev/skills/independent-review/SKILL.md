@@ -20,11 +20,12 @@ the team's reviewers would otherwise find after it.
 
 1. **Start fresh reviewers.** A subagent, such as Claude Code's `general-purpose` agent, or on a harness without
    subagents a new session, such as `claude -p` or `codex exec`. Never review in the session that wrote the code. Give
-   a reviewer none of your reasoning, your summary of the change or the findings of earlier rounds: a reviewer handed
-   a conclusion tends to confirm it.
+   a reviewer none of your reasoning, your summary of the change or the findings you fixed: a reviewer handed a
+   conclusion tends to confirm it. The person's own words for the task are not your summary.
 2. **Brief each reviewer with only this:**
    - the worktree, the branch and the diff, as `git diff origin/main...HEAD`;
-   - the issue, and the pull request when there is one, for what the change is for;
+   - what the change is for: the issue, or when there is none, the task as the person gave it, in their words, and
+     the pull request when there is one;
    - to read `AGENTS.md` and `REVIEW.md` in full, and follow `REVIEW.md`: its bar for a finding, its severities, at
      most three Nits, and its format;
    - to read only: no edits, commits, pushes or comments, no servers on the ports you use, and to remove the build
