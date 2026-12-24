@@ -256,7 +256,7 @@ importers:
         version: 2.1.1
       hyparquet-writer:
         specifier: ^0.18.9
-        version: 0.18.9
+        version: 0.18.12
       linkedom:
         specifier: ^0.18.12
         version: 0.18.15
@@ -2328,11 +2328,14 @@ packages:
   humanize-ms@1.2.1:
     resolution: {integrity: sha512-Fl70vYtsAFb/C06PTS9dZBo7ihau+Tu/DNCk/OyHhea07S+aeMWpFFkUaXRa8fI+ScZbEI8dfSxwY7gxZ9SAVQ==}
 
-  hyparquet-writer@0.18.9:
-    resolution: {integrity: sha512-h7iqkKjilAWEyTROtfJgIW6iyy7iGzNQZgyf4hisNsEua6ZFfPTlIi2EP2/l0++v128V2UzzMC5aHm66InFb5g==}
+  hyparquet-writer@0.18.12:
+    resolution: {integrity: sha512-KHEqhDnaxRSuUKFTIBnR8CbR8DsUnw4+1ri+AHqB6adAeyxd6xVAVnlfdrXuZSY1banvN67u0oX8OCZjKVlJtA==}
 
   hyparquet@1.35.1:
     resolution: {integrity: sha512-dFXyV240qENWh0KIcfBoZLvVJlV5cHIn7s+YugA4s/qceJdS/MzOQenNrM74gaM+8MCCJZm2ZasbJpHDGT8/0A==}
+
+  hyparquet@1.35.3:
+    resolution: {integrity: sha512-iBBq9l7g5oVRDO7y9x0/Sst8/hcH3NSNuJ2lsIiDDasi3eRFsKK89pjv6gDjZSShWsHjdH7MW0HjtqvXZyRWRQ==}
 
   hyperdyperid@1.2.0:
     resolution: {integrity: sha512-Y93lCzHYgGWdrJ66yIktxiaGULYc6oGiABxhcO5AufBeOyoIdZF7bIfLaOrbM0iGIOXQQgxxRrFEnb+Y6w1n4A==}
@@ -5333,11 +5336,13 @@ snapshots:
     dependencies:
       ms: 2.1.3
 
-  hyparquet-writer@0.18.9:
+  hyparquet-writer@0.18.12:
     dependencies:
-      hyparquet: 1.35.1
+      hyparquet: 1.35.3
 
   hyparquet@1.35.1: {}
+
+  hyparquet@1.35.3: {}
 
   hyperdyperid@1.2.0: {}
 
