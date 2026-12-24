@@ -21,34 +21,35 @@ export function isFlerDager(startIso: string, endIso?: string): boolean {
   return e.getTime() > s.getTime() && e.toDateString() !== s.toDateString();
 }
 
-// Separators for the date label. Each date is held together with no-break spaces, and the
-// space before the dash too, so a long range can only wrap after the dash.
+// A no-break space before the dash keeps it from starting a line.
 const NBSP = '\u00a0';
 const EN_DASH = '\u2013';
 
 // The date or period of an event, written as Språkrådet recommends:
 // "7. oktober 2026", "16.–17. juni 2026", "31. mai – 1. juni 2027" and
 // "31. desember 2026 – 10. januar 2027".
-export function formatHendelseDato(startIso: string, endIso?: string): string {
-  if (!startIso) return '';
+// A period over a month or year boundary comes back as two parts, the first ending in the
+// dash. EventDate keeps each part together, so a long period wraps after the dash first.
+export function formatHendelseDato(startIso: string, endIso?: string): string[] {
+  if (!startIso) return [];
   const start = new Date(startIso);
-  if (!isFlerDager(startIso, endIso)) return fullDate(start);
+  if (!isFlerDager(startIso, endIso)) return [fullDate(start)];
   const end = new Date(endIso!);
   if (start.getFullYear() !== end.getFullYear()) {
-    return `${fullDate(start)}${NBSP}${EN_DASH} ${fullDate(end)}`;
+    return [`${fullDate(start)}${NBSP}${EN_DASH}`, fullDate(end)];
   }
   if (start.getMonth() !== end.getMonth()) {
-    return `${dayAndMonth(start)}${NBSP}${EN_DASH} ${fullDate(end)}`;
+    return [`${dayAndMonth(start)}${NBSP}${EN_DASH}`, fullDate(end)];
   }
-  return `${start.getDate()}.${EN_DASH}${fullDate(end)}`;
+  return [`${start.getDate()}.${EN_DASH}${fullDate(end)}`];
 }
 
 function dayAndMonth(date: Date): string {
-  return `${date.getDate()}.${NBSP}${MANEDER[date.getMonth()] ?? ''}`;
+  return `${date.getDate()}. ${MANEDER[date.getMonth()] ?? ''}`;
 }
 
 function fullDate(date: Date): string {
-  return `${dayAndMonth(date)}${NBSP}${date.getFullYear()}`;
+  return `${dayAndMonth(date)} ${date.getFullYear()}`;
 }
 
 // A featured event is pulled out of the past list so it isn't duplicated. If the
@@ -72,7 +73,7 @@ export interface EventCardData {
   title: string;
   description: string;
   tags: string[];
-  date: string;
+  date: string[];
   time: string;
   location: string;
   erNynorsk?: boolean;

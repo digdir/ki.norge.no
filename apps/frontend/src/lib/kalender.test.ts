@@ -14,7 +14,7 @@ describe('parseMerkelapp', () => {
 
 describe('formatHendelseDato', () => {
   // Shown with ordinary spaces, so the expectations read like the text on the page.
-  const visible = (label: string) => label.replaceAll('\u00a0', ' ');
+  const visible = (parts: string[]) => parts.join(' ').replaceAll('\u00a0', ' ');
 
   test('single day', () => {
     expect(visible(formatHendelseDato('2026-10-07T00:00:00'))).toBe('7. oktober 2026');
@@ -29,16 +29,16 @@ describe('formatHendelseDato', () => {
     expect(visible(formatHendelseDato('2026-12-31T00:00:00', '2027-01-10T00:00:00')))
       .toBe('31. desember 2026 – 10. januar 2027');
   });
-  test('a long range can only wrap after the dash, so each date stays whole', () => {
-    expect(formatHendelseDato('2026-12-31T00:00:00', '2027-01-10T00:00:00').split(' '))
-      .toEqual(['31.\u00a0desember\u00a02026\u00a0–', '10.\u00a0januar\u00a02027']);
-    expect(formatHendelseDato('2026-06-16T00:00:00', '2026-06-17T00:00:00')).not.toContain(' ');
+  test('a period over a boundary is split after the dash, which never starts a line', () => {
+    expect(formatHendelseDato('2026-12-31T00:00:00', '2027-01-10T00:00:00'))
+      .toEqual(['31. desember 2026\u00a0–', '10. januar 2027']);
+    expect(formatHendelseDato('2026-06-16T00:00:00', '2026-06-17T00:00:00')).toHaveLength(1);
   });
   test('equal start and end counts as single day', () => {
     expect(visible(formatHendelseDato('2026-06-16T00:00:00', '2026-06-16T00:00:00'))).toBe('16. juni 2026');
   });
-  test('empty start date gives an empty label', () => {
-    expect(formatHendelseDato('')).toBe('');
+  test('empty start date gives no parts', () => {
+    expect(formatHendelseDato('')).toEqual([]);
   });
 });
 
@@ -66,7 +66,7 @@ describe('hendelseTilEventCard', () => {
       title: 'Bærekraftseminar',
       description: 'Om grøn teknologi.',
       tags: ['Frokostseminar', 'Offentlig'],
-      date: '16.–17.\u00a0juni\u00a02026',
+      date: ['16.–17. juni 2026'],
       time: '09:00-16:00',
       location: 'Digitalt',
     });

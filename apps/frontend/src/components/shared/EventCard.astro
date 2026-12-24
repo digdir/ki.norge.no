@@ -1,6 +1,7 @@
 ---
 import { partLang } from '../../lib/lang';
 import AkselIcon from './AkselIcon.astro';
+import EventDate from './EventDate.astro';
 
 interface Props {
   href?: string;
@@ -8,7 +9,7 @@ interface Props {
   description?: string;
   tags?: string[];
   /** The date or period, from formatHendelseDato. */
-  date: string;
+  date: string[];
   time?: string;
   location?: string;
   /** Language of the linked page. Marks title and intro when it differs from the page's. */
@@ -32,7 +33,7 @@ const isLink = !!href;
 ---
 
 <div class:list={["event-card", { "event-card--clickable": isLink }]} data-clickdelegatefor={id}>
-  <p class="event-card-date">{date}</p>
+  <p class="event-card-date"><EventDate parts={date} /></p>
   <div class="event-card-body">
     <div class="event-card-info">
       {tags && tags.length > 0 && (
