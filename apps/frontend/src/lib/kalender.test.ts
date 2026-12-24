@@ -32,6 +32,8 @@ describe('formatHendelseDato', () => {
   test('a period over a boundary is split after the dash, which never starts a line', () => {
     expect(formatHendelseDato('2026-12-31T00:00:00', '2027-01-10T00:00:00'))
       .toEqual(['31. desember 2026\u00a0–', '10. januar 2027']);
+    expect(formatHendelseDato('2027-05-31T00:00:00', '2027-06-01T00:00:00'))
+      .toEqual(['31. mai\u00a0–', '1. juni 2027']);
     expect(formatHendelseDato('2026-06-16T00:00:00', '2026-06-17T00:00:00')).toHaveLength(1);
   });
   test('equal start and end counts as single day', () => {
