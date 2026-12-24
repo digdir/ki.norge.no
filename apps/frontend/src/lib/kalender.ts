@@ -21,30 +21,35 @@ export function isFlerDager(startIso: string, endIso?: string): boolean {
   return e.getTime() > s.getTime() && e.toDateString() !== s.toDateString();
 }
 
-// Range-aware date label. Single day gives { day: "16" }, multi-day gives { day: "16. — 17" }.
-// EventCard renders "{day}. {month}" + year, so day has no trailing period.
-// month and year always belong to the end date. When the range crosses a month (or year),
-// the start month (and year) goes into day, e.g. "31. mai — 1" + "juni" + "2027".
-export function formatHendelseDato(startIso: string, endIso?: string): { day: string; month: string; year: string } {
-  if (!startIso) return { day: '', month: '', year: '' };
+// A no-break space before the dash keeps it from starting a line.
+const NBSP = '\u00a0';
+const EN_DASH = '\u2013';
+
+// The date or period of an event, written as Språkrådet recommends:
+// "7. oktober 2026", "16.–17. juni 2026", "31. mai – 1. juni 2027" and
+// "31. desember 2026 – 10. januar 2027".
+// A period over a month or year boundary comes back as two parts, the first ending in the
+// dash. EventDate keeps each part together, so a long period wraps after the dash first.
+export function formatHendelseDato(startIso: string, endIso?: string): string[] {
+  if (!startIso) return [];
   const start = new Date(startIso);
-  const day = String(start.getDate());
-  const month = MANEDER[start.getMonth()] ?? '';
-  const year = String(start.getFullYear());
-  if (isFlerDager(startIso, endIso)) {
-    const end = new Date(endIso!);
-    const endDay = end.getDate();
-    const endMonth = MANEDER[end.getMonth()] ?? '';
-    const endYear = String(end.getFullYear());
-    if (endYear !== year) {
-      return { day: `${day}. ${month} ${year} — ${endDay}`, month: endMonth, year: endYear };
-    }
-    if (endMonth !== month) {
-      return { day: `${day}. ${month} — ${endDay}`, month: endMonth, year };
-    }
-    return { day: `${day}. — ${endDay}`, month, year };
+  if (!isFlerDager(startIso, endIso)) return [fullDate(start)];
+  const end = new Date(endIso!);
+  if (start.getFullYear() !== end.getFullYear()) {
+    return [`${fullDate(start)}${NBSP}${EN_DASH}`, fullDate(end)];
   }
-  return { day, month, year };
+  if (start.getMonth() !== end.getMonth()) {
+    return [`${dayAndMonth(start)}${NBSP}${EN_DASH}`, fullDate(end)];
+  }
+  return [`${start.getDate()}.${EN_DASH}${fullDate(end)}`];
+}
+
+function dayAndMonth(date: Date): string {
+  return `${date.getDate()}. ${MANEDER[date.getMonth()] ?? ''}`;
+}
+
+function fullDate(date: Date): string {
+  return `${dayAndMonth(date)} ${date.getFullYear()}`;
 }
 
 // A featured event is pulled out of the past list so it isn't duplicated. If the
@@ -68,11 +73,8 @@ export interface EventCardData {
   title: string;
   description: string;
   tags: string[];
-  day: string;
-  month: string;
-  year: string;
+  date: string[];
   time: string;
-  timeNote?: string;
   location: string;
   erNynorsk?: boolean;
 }
@@ -86,7 +88,6 @@ export function hendelseTilEventCard(
   opts: { variant?: 'featured' | 'kort'; clickable?: boolean } = {},
 ): EventCardData {
   const { variant = 'kort', clickable = true } = opts;
-  const dato = formatHendelseDato(h.startDato, h.sluttDato);
   return {
     href: clickable
       ? buildUrlForContent({ contentType: 'kalenderhendelse', properties: { slug: h.slug } }, [])
@@ -94,11 +95,8 @@ export function hendelseTilEventCard(
     title: variant === 'featured' ? '' : h.tittel,
     description: variant === 'featured' ? '' : (h.ingress || ''),
     tags: parseMerkelapp(h.type),
-    day: dato.day,
-    month: dato.month,
-    year: dato.year,
+    date: formatHendelseDato(h.startDato, h.sluttDato),
     time: h.tid || '',
-    timeNote: isFlerDager(h.startDato, h.sluttDato) ? 'Arrangement over flere dager' : undefined,
     location: h.sted || '',
     erNynorsk: h.erNynorsk,
   };

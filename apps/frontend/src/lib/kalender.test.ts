@@ -13,26 +13,34 @@ describe('parseMerkelapp', () => {
 });
 
 describe('formatHendelseDato', () => {
-  test('single day gives a day without a trailing period', () => {
-    expect(formatHendelseDato('2026-06-16T00:00:00')).toEqual({ day: '16', month: 'juni', year: '2026' });
+  // Shown with ordinary spaces, so the expectations read like the text on the page.
+  const visible = (parts: string[]) => parts.join(' ').replaceAll('\u00a0', ' ');
+
+  test('single day', () => {
+    expect(visible(formatHendelseDato('2026-10-07T00:00:00'))).toBe('7. oktober 2026');
   });
-  test('multi-day gives a range in day', () => {
-    expect(formatHendelseDato('2026-06-16T00:00:00', '2026-06-17T00:00:00'))
-      .toEqual({ day: '16. — 17', month: 'juni', year: '2026' });
+  test('days in the same month share month and year, with an unspaced en dash', () => {
+    expect(visible(formatHendelseDato('2026-06-16T00:00:00', '2026-06-17T00:00:00'))).toBe('16.–17. juni 2026');
   });
-  test('multi-day across months shows both months', () => {
+  test('across a month shows both months, with a spaced en dash', () => {
+    expect(visible(formatHendelseDato('2027-05-31T00:00:00', '2027-06-01T00:00:00'))).toBe('31. mai – 1. juni 2027');
+  });
+  test('across a year shows both full dates', () => {
+    expect(visible(formatHendelseDato('2026-12-31T00:00:00', '2027-01-10T00:00:00')))
+      .toBe('31. desember 2026 – 10. januar 2027');
+  });
+  test('a period over a boundary is split after the dash, which never starts a line', () => {
+    expect(formatHendelseDato('2026-12-31T00:00:00', '2027-01-10T00:00:00'))
+      .toEqual(['31. desember 2026\u00a0–', '10. januar 2027']);
     expect(formatHendelseDato('2027-05-31T00:00:00', '2027-06-01T00:00:00'))
-      .toEqual({ day: '31. mai — 1', month: 'juni', year: '2027' });
-  });
-  test('multi-day across years shows both years', () => {
-    expect(formatHendelseDato('2026-12-31T00:00:00', '2027-01-01T00:00:00'))
-      .toEqual({ day: '31. desember 2026 — 1', month: 'januar', year: '2027' });
+      .toEqual(['31. mai\u00a0–', '1. juni 2027']);
+    expect(formatHendelseDato('2026-06-16T00:00:00', '2026-06-17T00:00:00')).toHaveLength(1);
   });
   test('equal start and end counts as single day', () => {
-    expect(formatHendelseDato('2026-06-16T00:00:00', '2026-06-16T00:00:00').day).toBe('16');
+    expect(visible(formatHendelseDato('2026-06-16T00:00:00', '2026-06-16T00:00:00'))).toBe('16. juni 2026');
   });
-  test('empty start date gives empty fields', () => {
-    expect(formatHendelseDato('')).toEqual({ day: '', month: '', year: '' });
+  test('empty start date gives no parts', () => {
+    expect(formatHendelseDato('')).toEqual([]);
   });
 });
 
@@ -60,9 +68,8 @@ describe('hendelseTilEventCard', () => {
       title: 'Bærekraftseminar',
       description: 'Om grøn teknologi.',
       tags: ['Frokostseminar', 'Offentlig'],
-      day: '16. — 17', month: 'juni', year: '2026',
+      date: ['16.–17. juni 2026'],
       time: '09:00-16:00',
-      timeNote: 'Arrangement over flere dager',
       location: 'Digitalt',
     });
   });

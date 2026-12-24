@@ -1,17 +1,16 @@
 ---
 import { partLang } from '../../lib/lang';
 import AkselIcon from './AkselIcon.astro';
+import EventDate from './EventDate.astro';
 
 interface Props {
   href?: string;
   title: string;
   description?: string;
   tags?: string[];
-  day: string;
-  month: string;
-  year: string;
+  /** The date or period, from formatHendelseDato. */
+  date: string[];
   time?: string;
-  timeNote?: string;
   location?: string;
   /** Language of the linked page. Marks title and intro when it differs from the page's. */
   erNynorsk?: boolean;
@@ -22,11 +21,8 @@ const {
   title,
   description,
   tags,
-  day,
-  month,
-  year,
+  date,
   time,
-  timeNote,
   location,
   erNynorsk,
 } = Astro.props;
@@ -37,10 +33,7 @@ const isLink = !!href;
 ---
 
 <div class:list={["event-card", { "event-card--clickable": isLink }]} data-clickdelegatefor={id}>
-  <p class="event-card-date">
-    <span class="event-card-day">{day}. {month}</span>
-    <span class="event-card-year">{year}</span>
-  </p>
+  <p class="event-card-date"><EventDate parts={date} /></p>
   <div class="event-card-body">
     <div class="event-card-info">
       {tags && tags.length > 0 && (
@@ -60,7 +53,7 @@ const isLink = !!href;
         {time && (
           <li>
             <AkselIcon name="Clock" size={20} />
-            <span>{time}{timeNote && <><br/>{timeNote}</>}</span>
+            <span>{time}</span>
           </li>
         )}
         {location && (
@@ -75,10 +68,11 @@ const isLink = !!href;
 </div>
 
 <style>
+  /* The date sits in a stripe above the body at every width, so a long period
+     gets the whole width of the card instead of a narrow column. */
   .event-card {
-    display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 0;
+    display: flex;
+    flex-direction: column;
     background-color: #FFF; /* TODO: this does not have a proper DS color */
     color: var(--ds-color-text-default);
     overflow: hidden;
@@ -133,28 +127,14 @@ const isLink = !!href;
   }
 
 
+  /* Same inline padding as the body, so the date starts where the title does. */
   .event-card-date {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
     background-color: var(--ds-color-surface-active);
-    /* Flex centres. The wide padding here only made the text box narrower than
-       the word "september", which then overflowed the coloured box. */
-    padding: var(--ds-size-4) var(--ds-size-2);
-    gap: var(--ds-size-3);
+    padding: var(--ds-size-3) var(--ds-size-6);
     margin: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .event-card-day {
     font-family: var(--ki-heading-font);
-    font-size: var(--ds-heading-sm-font-size);
-    line-height: 1;
-  }
-  .event-card-year {
-    font-size: var(--ds-body-sm-font-size);
+    font-size: var(--ds-heading-xs-font-size);
+    line-height: var(--ds-heading-xs-line-height);
   }
 
   /* Time and place used to sit in their own 350px column on the right. It took space from
@@ -217,25 +197,6 @@ const isLink = !!href;
   .event-card-details svg {
     flex-shrink: 0;
     margin: auto;
-  }
-
-  @media (max-width: 767px) {
-    .event-card {
-      grid-template-columns: 1fr;
-    }
-
-    .event-card-date {
-      flex-direction: row;
-      gap: var(--ds-size-2);
-      padding: var(--ds-size-4) var(--ds-size-6);
-      min-width: unset;
-
-    }
-
-    .event-card-day, .event-card-year {
-      font-size: var(--ds-heading-sm-font-size);
-    }
-
   }
 
 </style>

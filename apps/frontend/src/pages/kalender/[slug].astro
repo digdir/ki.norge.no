@@ -11,6 +11,8 @@ import { ordlengde } from '../../lib/text';
 import { eventHasEnded } from '../../lib/event-time';
 import { videoEmbedUrl, vimeoEmbedUrl, interaksjonEmbedUrl } from '../../lib/video-embed';
 import { pageLang } from '../../lib/lang';
+import { formatHendelseDato, isFlerDager } from '../../lib/kalender';
+import EventDate from '../../components/shared/EventDate.astro';
 
 const { slug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
@@ -39,13 +41,9 @@ const breadcrumbJsonLd = breadcrumbSchema([
   { name: hendelse.tittel, url: `/kalender/${slug}` },
 ]);
 
-// Format date
-const formatFullDate = (iso: string) => {
-  const d = new Date(iso);
-  return d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
-};
-
-const dateDisplay = formatFullDate(hendelse.startDato);
+const dateDisplay = formatHendelseDato(hendelse.startDato, hendelse.sluttDato);
+// A <time> element holds one date, so a period gets none rather than announcing only its first day.
+const isSingleDay = !isFlerDager(hendelse.startDato, hendelse.sluttDato);
 const timeDisplay = hendelse.tid || '';
 
 const arrangør = hendelse.arrangor || '';
@@ -66,7 +64,9 @@ const vimeoAllow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
   <section class="article-hero" data-layout-block="edge">
     <h1 class="ds-heading article-title" data-size="xl" style={ordlengde(hendelse.tittel)}>{hendelse.tittel}</h1>
     <p class="event-datetime">
-      <time datetime={hendelse.startDato}><strong>{dateDisplay}</strong></time>
+      {isSingleDay
+        ? <time datetime={hendelse.startDato}><strong><EventDate parts={dateDisplay} /></strong></time>
+        : <strong><EventDate parts={dateDisplay} /></strong>}
       {timeDisplay && <span class="event-time">{timeDisplay}</span>}
     </p>
   </section>
@@ -163,7 +163,8 @@ const vimeoAllow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
     font-size: var(--ds-font-size-5);
     margin: 0;
     display: flex;
-    gap: var(--ds-size-4);
+    flex-wrap: wrap;
+    gap: var(--ds-size-2) var(--ds-size-4);
     color: var(--ds-color-text-default);
     margin-block-start: var(--ds-size-6);
   }
