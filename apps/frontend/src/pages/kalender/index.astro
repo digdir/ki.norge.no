@@ -185,12 +185,6 @@ const featuredLang = partLang(featured?.erNynorsk, Astro.locals.lang);
       }
     }
 
-    @media (min-width: 768px) {
-      & :global(.event-card) {
-        grid-template-columns: 180px 1fr;
-      }
-    }
-
     & :global(.event-card-body) {
       grid-template-columns: 1fr;
       align-items: start;
