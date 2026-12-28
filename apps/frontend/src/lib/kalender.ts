@@ -115,3 +115,11 @@ export function fullDateLabel(iso: string | undefined): string {
   if (!iso || Number.isNaN(Date.parse(iso))) return '';
   return new Date(iso).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
 }
+
+// The CMS does not stop a publish without Startdato, since editors check events in preview.
+// Such an event has its own page, but is left out of the calendar and the front page, which
+// the page alone does not show, so preview says so.
+export function missingDatePreviewNotice(h: Pick<Kalenderhendelse, 'startDato'>, isPreview: boolean): string | null {
+  if (!isPreview || fullDateLabel(h.startDato)) return null;
+  return 'Arrangementet har ingen startdato, så det vises ikke i kalenderen eller på forsiden. Fyll ut Startdato før du publiserer.';
+}

@@ -12,7 +12,7 @@ import { eventHasEnded } from '../../lib/event-time';
 import { videoEmbedUrl, vimeoEmbedUrl, interaksjonEmbedUrl } from '../../lib/video-embed';
 import { pageLang } from '../../lib/lang';
 import { digdirEventUrl } from '../../lib/digdir-events';
-import { fullDateLabel } from '../../lib/kalender';
+import { fullDateLabel, missingDatePreviewNotice } from '../../lib/kalender';
 
 const { slug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
@@ -50,6 +50,7 @@ const breadcrumbJsonLd = breadcrumbSchema([
 ]);
 
 const dateDisplay = fullDateLabel(hendelse.startDato);
+const previewNotice = missingDatePreviewNotice(hendelse, isPreview);
 const timeDisplay = hendelse.tid || '';
 
 const arrangør = hendelse.arrangor || '';
@@ -75,6 +76,7 @@ const vimeoAllow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
         {timeDisplay && <span class="event-time">{timeDisplay}</span>}
       </p>
     )}
+    {previewNotice && <div class="ds-alert event-preview-notice" data-color="warning">{previewNotice}</div>}
   </section>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c')} />
@@ -174,11 +176,17 @@ const vimeoAllow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
     margin-block-start: var(--ds-size-6);
   }
 
+  .event-preview-notice {
+    grid-column: 2 / -1;
+    margin-block-start: var(--ds-size-6);
+  }
+
   @media (max-width: 1024px) {
     .article-hero :global(.article-title) {
       grid-column: 1;
     }
-    .event-datetime {
+    .event-datetime,
+    .event-preview-notice {
       grid-column: 1;
     }
   }

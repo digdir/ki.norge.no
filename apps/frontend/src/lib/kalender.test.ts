@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parseMerkelapp, isFlerDager, formatHendelseDato, hendelseTilEventCard, tidligereTomTekst, fullDateLabel } from './kalender';
+import { parseMerkelapp, isFlerDager, formatHendelseDato, hendelseTilEventCard, tidligereTomTekst, fullDateLabel, missingDatePreviewNotice } from './kalender';
 
 describe('parseMerkelapp', () => {
   test('splits comma-separated values and trims', () => {
@@ -118,5 +118,16 @@ describe('fullDateLabel', () => {
 
   test('formats a Startdato as day, month and year', () => {
     expect(fullDateLabel('2026-12-10T10:00:00')).toMatch(/10.*2026/);
+  });
+});
+
+describe('missingDatePreviewNotice', () => {
+  test('warns in preview that an event without Startdato is left out of the calendar', () => {
+    expect(missingDatePreviewNotice({ startDato: '' }, true)).toMatch(/vises ikke i kalenderen/);
+  });
+
+  test('says nothing outside preview, or when the event has a date', () => {
+    expect(missingDatePreviewNotice({ startDato: '' }, false)).toBeNull();
+    expect(missingDatePreviewNotice({ startDato: '2026-12-10T10:00:00' }, true)).toBeNull();
   });
 });
