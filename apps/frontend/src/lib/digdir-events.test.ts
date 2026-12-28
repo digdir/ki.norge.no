@@ -154,6 +154,12 @@ describe('lookupDigdirEvents', () => {
     expect((await lookupDigdirEvents(['8557'], throwing)).get('8557')).toEqual({ kind: 'failed' });
   });
 
+  test('an answer without data means digdir.no failed', async () => {
+    silenceErrors();
+    const empty = vi.fn(async () => new Response('null', { status: 200 }));
+    expect((await lookupDigdirEvents(['8557'], empty)).get('8557')).toEqual({ kind: 'failed' });
+  });
+
   test('asks only for the events not in the cache', async () => {
     const fetchFn = digdirApi({ course: [SAMT_BU], coursefront: [KONFERANSE] });
     await lookupDigdirEvents(['8557'], fetchFn, 0);
@@ -227,6 +233,27 @@ describe('withDigdirDetails', () => {
     expect(result.startDato).toBe('2026-12-10T18:00:00');
     expect(result.sluttDato).toBe('2026-12-10T23:59:00');
     expect(result.tid).toBe('18:00-00:00');
+  });
+
+  test('uses only the dates from digdir.no, and ignores an end date that cannot be read', async () => {
+    const moved = node(8557, { title: 'Flyttet', field_start_date: '2027-01-20T09:00:00+00:00', field_end_date: 'ukjent' });
+    const { events: [result] } = await withDigdirDetails(
+      [event({ digdirLenke: LINK, startDato: '2026-12-10T00:00:00', sluttDato: '2026-12-10T00:00:00' })],
+      digdirApi({ course: [moved] }),
+    );
+    expect(result.startDato).toBe('2027-01-20T10:00:00');
+    expect(result.sluttDato).toBeUndefined();
+  });
+
+  test('leaves out events without a start date, also with an end date or when digdir.no fails', async () => {
+    silenceErrors();
+    const failing = vi.fn(async () => new Response('', { status: 503 }));
+    const { events, degraded } = await withDigdirDetails(
+      [event({ digdirLenke: LINK }), event({ sluttDato: '2027-02-01T00:00:00' })],
+      failing,
+    );
+    expect(events).toEqual([]);
+    expect(degraded).toBe(true);
   });
 
   test('falls back to what the editor wrote when digdir.no fails, and says the result is degraded', async () => {

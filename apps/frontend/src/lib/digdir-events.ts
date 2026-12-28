@@ -63,7 +63,7 @@ export function digdirEventUrl(link: string | undefined): string | null {
  * Fills in the events that link to digdir.no with the details from there. digdir.no wins for
  * title, dates and place. What the editor wrote is kept as a fallback for when digdir.no does
  * not answer. Events digdir.no does not have are left out, since the card would link to a missing
- * page. When `degraded`, digdir.no failed for at least one event, and the page should be sent with
+ * page, and so are all events without a start date, since the calendar cannot place them. When `degraded`, digdir.no failed for at least one event, and the page should be sent with
  * DEGRADED_CACHE_CONTROL.
  */
 export async function withDigdirDetails(
@@ -82,7 +82,7 @@ export async function withDigdirDetails(
     return [event];
   });
   return {
-    events: enriched,
+    events: enriched.filter((event) => event.startDato),
     degraded: [...lookups.values()].some((lookup) => lookup.kind === 'failed'),
   };
 }
@@ -120,7 +120,7 @@ function mergeDetails(event: Kalenderhendelse, details: DigdirEventDetails): Kal
     ...event,
     tittel: details.title,
     startDato: toOsloLocalDateTime(details.start),
-    sluttDato: lastMoment(details) ?? event.sluttDato,
+    sluttDato: lastMoment(details),
     tid: event.tid || timeRange(details.start, details.end),
     sted: details.location || details.city || event.sted,
   };
@@ -181,7 +181,8 @@ function batchUrl(type: string, nodeIds: string[]): string {
 }
 
 function detailsByNodeId(body: unknown): Map<string, DigdirEventDetails> {
-  const items = (body as { data?: Array<{ attributes?: Record<string, unknown> }> })?.data ?? [];
+  const items = (body as { data?: Array<{ attributes?: Record<string, unknown> }> } | null)?.data;
+  if (!Array.isArray(items)) throw new Error('the answer has no data');
   const result = new Map<string, DigdirEventDetails>();
   for (const { attributes } of items) {
     const details = toDetails(attributes);
@@ -193,11 +194,12 @@ function detailsByNodeId(body: unknown): Map<string, DigdirEventDetails> {
 function toDetails(attributes: Record<string, unknown> | undefined): DigdirEventDetails | null {
   const title = text(attributes?.title);
   const start = text(attributes?.field_start_date);
+  const end = text(attributes?.field_end_date);
   if (!title || !start || Number.isNaN(Date.parse(start))) return null;
   return {
     title,
     start,
-    end: text(attributes?.field_end_date),
+    end: end && !Number.isNaN(Date.parse(end)) ? end : undefined,
     location: text(attributes?.field_location),
     city: text(attributes?.field_city),
   };
