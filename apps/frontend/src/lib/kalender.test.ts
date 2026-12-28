@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parseMerkelapp, isFlerDager, formatHendelseDato, hendelseTilEventCard, tidligereTomTekst } from './kalender';
+import { parseMerkelapp, isFlerDager, formatHendelseDato, hendelseTilEventCard, tidligereTomTekst, fullDateLabel } from './kalender';
 
 describe('parseMerkelapp', () => {
   test('splits comma-separated values and trims', () => {
@@ -106,5 +106,17 @@ describe('tidligereTomTekst', () => {
     const paagaar = { startDato: '2026-09-02T09:00:00Z', sluttDato: '2026-09-04T16:00:00Z' };
     expect(tidligereTomTekst(overGaar, naa)).toBe(OPPOVER);
     expect(tidligereTomTekst(paagaar, naa)).toBe(INGEN);
+  });
+});
+
+describe('fullDateLabel', () => {
+  test('shows no date for an event without a valid Startdato', () => {
+    expect(fullDateLabel(undefined)).toBe('');
+    expect(fullDateLabel('')).toBe('');
+    expect(fullDateLabel('ikke en dato')).toBe('');
+  });
+
+  test('formats a Startdato as day, month and year', () => {
+    expect(fullDateLabel('2026-12-10T10:00:00')).toMatch(/10.*2026/);
   });
 });

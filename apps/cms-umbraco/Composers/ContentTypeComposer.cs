@@ -2582,7 +2582,6 @@ public class ContentTypeComponent : IAsyncComponent
     }
 
     // An event can be fetched from digdir.no, and then tittel and startDato come from there.
-    // CalendarEventPublishValidator requires startDato when the link is empty.
     private bool AddDigdirLink(IContentType ct)
     {
         bool changed = false;

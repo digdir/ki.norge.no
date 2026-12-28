@@ -108,3 +108,10 @@ export function eventHref(h: Kalenderhendelse): string {
   return digdirEventUrl(h.digdirLenke)
     ?? buildUrlForContent({ contentType: 'kalenderhendelse', properties: { slug: h.slug } }, []);
 }
+
+// The date on the event's own page. Startdato is optional in the CMS, since events fetched from
+// digdir.no get theirs from there, so an event without one shows no date rather than "Invalid Date".
+export function fullDateLabel(iso: string | undefined): string {
+  if (!iso || Number.isNaN(Date.parse(iso))) return '';
+  return new Date(iso).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
+}

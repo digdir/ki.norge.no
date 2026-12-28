@@ -12,6 +12,7 @@ import { eventHasEnded } from '../../lib/event-time';
 import { videoEmbedUrl, vimeoEmbedUrl, interaksjonEmbedUrl } from '../../lib/video-embed';
 import { pageLang } from '../../lib/lang';
 import { digdirEventUrl } from '../../lib/digdir-events';
+import { fullDateLabel } from '../../lib/kalender';
 
 const { slug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
@@ -48,13 +49,7 @@ const breadcrumbJsonLd = breadcrumbSchema([
   { name: hendelse.tittel, url: `/kalender/${slug}` },
 ]);
 
-// Format date
-const formatFullDate = (iso: string) => {
-  const d = new Date(iso);
-  return d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
-};
-
-const dateDisplay = formatFullDate(hendelse.startDato);
+const dateDisplay = fullDateLabel(hendelse.startDato);
 const timeDisplay = hendelse.tid || '';
 
 const arrangør = hendelse.arrangor || '';
@@ -74,10 +69,12 @@ const vimeoAllow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
   
   <section class="article-hero" data-layout-block="edge">
     <h1 class="ds-heading article-title" data-size="xl" style={ordlengde(hendelse.tittel)}>{hendelse.tittel}</h1>
-    <p class="event-datetime">
-      <time datetime={hendelse.startDato}><strong>{dateDisplay}</strong></time>
-      {timeDisplay && <span class="event-time">{timeDisplay}</span>}
-    </p>
+    {(dateDisplay || timeDisplay) && (
+      <p class="event-datetime">
+        {dateDisplay && <time datetime={hendelse.startDato}><strong>{dateDisplay}</strong></time>}
+        {timeDisplay && <span class="event-time">{timeDisplay}</span>}
+      </p>
+    )}
   </section>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c')} />
