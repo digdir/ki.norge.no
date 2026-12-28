@@ -1,0 +1,20 @@
+---
+interface Props {
+  /** The parts from formatHendelseDato. */
+  parts: string[];
+}
+
+const { parts } = Astro.props;
+---
+
+{parts.map((part, i) => <>{i > 0 && ' '}<span class="event-date-part">{part}</span></>)}
+
+<style>
+  /* Each part is atomic for the line, so a period breaks between its dates first. Only a
+     part wider than the line, such as with enlarged text, wraps at its own spaces, and
+     overflow-wrap catches a single word that is still too wide. */
+  .event-date-part {
+    display: inline-block;
+    overflow-wrap: anywhere;
+  }
+</style>

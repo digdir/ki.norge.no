@@ -12,7 +12,8 @@ import { eventHasEnded } from '../../lib/event-time';
 import { videoEmbedUrl, vimeoEmbedUrl, interaksjonEmbedUrl } from '../../lib/video-embed';
 import { pageLang } from '../../lib/lang';
 import { digdirEventUrl } from '../../lib/digdir-events';
-import { fullDateLabel, missingDatePreviewNotice } from '../../lib/kalender';
+import { eventDateParts, isFlerDager, missingDatePreviewNotice } from '../../lib/kalender';
+import EventDate from '../../components/shared/EventDate.astro';
 
 const { slug } = Astro.params;
 const isPreview = Astro.locals.isPreview;
@@ -49,7 +50,9 @@ const breadcrumbJsonLd = breadcrumbSchema([
   { name: hendelse.tittel, url: `/kalender/${slug}` },
 ]);
 
-const dateDisplay = fullDateLabel(hendelse.startDato);
+const dateDisplay = eventDateParts(hendelse);
+// A <time> element holds one date, so a period gets none rather than announcing only its first day.
+const isSingleDay = !isFlerDager(hendelse.startDato, hendelse.sluttDato);
 const previewNotice = missingDatePreviewNotice(hendelse, isPreview);
 const timeDisplay = hendelse.tid || '';
 
@@ -70,9 +73,11 @@ const vimeoAllow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
   
   <section class="article-hero" data-layout-block="edge">
     <h1 class="ds-heading article-title" data-size="xl" style={ordlengde(hendelse.tittel)}>{hendelse.tittel}</h1>
-    {(dateDisplay || timeDisplay) && (
+    {(dateDisplay.length > 0 || timeDisplay) && (
       <p class="event-datetime">
-        {dateDisplay && <time datetime={hendelse.startDato}><strong>{dateDisplay}</strong></time>}
+        {dateDisplay.length > 0 && (isSingleDay
+          ? <time datetime={hendelse.startDato}><strong><EventDate parts={dateDisplay} /></strong></time>
+          : <strong><EventDate parts={dateDisplay} /></strong>)}
         {timeDisplay && <span class="event-time">{timeDisplay}</span>}
       </p>
     )}
@@ -171,7 +176,8 @@ const vimeoAllow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
     font-size: var(--ds-font-size-5);
     margin: 0;
     display: flex;
-    gap: var(--ds-size-4);
+    flex-wrap: wrap;
+    gap: var(--ds-size-2) var(--ds-size-4);
     color: var(--ds-color-text-default);
     margin-block-start: var(--ds-size-6);
   }
