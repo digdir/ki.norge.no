@@ -1,4 +1,5 @@
 import { buildUrlForContent, type Kalenderhendelse } from './umbraco';
+import { digdirEventUrl } from './digdir-events';
 
 // Norwegian month names. We use a fixed table (not toLocaleString('nb-NO'))
 // because ICU locale data is not guaranteed to be available on Cloudflare Workers,
@@ -115,9 +116,7 @@ export function hendelseTilEventCard(
 ): EventCardData {
   const { variant = 'kort', clickable = true } = opts;
   return {
-    href: clickable
-      ? buildUrlForContent({ contentType: 'kalenderhendelse', properties: { slug: h.slug } }, [])
-      : undefined,
+    href: clickable ? eventHref(h) : undefined,
     title: variant === 'featured' ? '' : h.tittel,
     description: variant === 'featured' ? '' : (h.ingress || ''),
     tags: parseMerkelapp(h.type),
@@ -127,4 +126,10 @@ export function hendelseTilEventCard(
     location: h.sted || '',
     erNynorsk: h.erNynorsk,
   };
+}
+
+// An event fetched from digdir.no has its page there.
+export function eventHref(h: Kalenderhendelse): string {
+  return digdirEventUrl(h.digdirLenke)
+    ?? buildUrlForContent({ contentType: 'kalenderhendelse', properties: { slug: h.slug } }, []);
 }

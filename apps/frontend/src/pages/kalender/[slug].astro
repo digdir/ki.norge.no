@@ -11,6 +11,7 @@ import { ordlengde } from '../../lib/text';
 import { eventHasEnded } from '../../lib/event-time';
 import { videoEmbedUrl, vimeoEmbedUrl, interaksjonEmbedUrl } from '../../lib/video-embed';
 import { pageLang } from '../../lib/lang';
+import { digdirEventUrl } from '../../lib/digdir-events';
 import { formatHendelseDato, isFlerDager } from '../../lib/kalender';
 import EventDate from '../../components/shared/EventDate.astro';
 
@@ -22,7 +23,8 @@ let relatedArticles: any[] = [];
 
 try {
   const res = await getKalenderhendelser({ preview: isPreview });
-  hendelse = res.data.find(h => h.slug === slug) || null;
+  // An event from digdir.no has no page here, so preview of one ends up on /kalender, where its card is.
+  hendelse = res.data.find(h => h.slug === slug && !digdirEventUrl(h.digdirLenke)) || null;
   const artiklerRes = await getArtikler(3);
   relatedArticles = artiklerRes.data;
 } catch (e) {
@@ -69,6 +71,11 @@ const vimeoAllow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
         : <strong><EventDate parts={dateDisplay} /></strong>}
       {timeDisplay && <span class="event-time">{timeDisplay}</span>}
     </p>
+    {isPreview && !hendelse.startDato && (
+      <div class="ds-alert event-preview-notice" data-color="warning">
+        Arrangementet har ingen startdato, så det vises ikke i kalenderen eller på forsiden. Fyll ut Startdato før du publiserer.
+      </div>
+    )}
   </section>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c')} />
@@ -169,11 +176,17 @@ const vimeoAllow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
     margin-block-start: var(--ds-size-6);
   }
 
+  .event-preview-notice {
+    grid-column: 2 / -1;
+    margin-block-start: var(--ds-size-6);
+  }
+
   @media (max-width: 1024px) {
     .article-hero :global(.article-title) {
       grid-column: 1;
     }
-    .event-datetime {
+    .event-datetime,
+    .event-preview-notice {
       grid-column: 1;
     }
   }
