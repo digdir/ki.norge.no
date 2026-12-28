@@ -44,6 +44,30 @@ export function formatHendelseDato(startIso: string, endIso?: string): string[] 
   return [`${start.getDate()}.${EN_DASH}${fullDate(end)}`];
 }
 
+export interface EventDateBox {
+  days: string[];
+  year: string;
+}
+
+// The same date or period for the narrow date box, which has the year on a line of its own:
+// "31. desember –", "10. januar" and "2026–2027". The days are split into parts as above.
+export function formatEventDateBox(startIso: string, endIso?: string): EventDateBox {
+  if (!startIso) return { days: [], year: '' };
+  const start = new Date(startIso);
+  const startYear = String(start.getFullYear());
+  if (!isFlerDager(startIso, endIso)) return { days: [dayAndMonth(start)], year: startYear };
+  const end = new Date(endIso!);
+  if (start.getFullYear() !== end.getFullYear()) {
+    return { days: daysAcrossMonths(start, end), year: `${startYear}${EN_DASH}${end.getFullYear()}` };
+  }
+  if (start.getMonth() !== end.getMonth()) return { days: daysAcrossMonths(start, end), year: startYear };
+  return { days: [`${start.getDate()}.${EN_DASH}${dayAndMonth(end)}`], year: startYear };
+}
+
+function daysAcrossMonths(start: Date, end: Date): string[] {
+  return [`${dayAndMonth(start)}${NBSP}${EN_DASH}`, dayAndMonth(end)];
+}
+
 function dayAndMonth(date: Date): string {
   return `${date.getDate()}. ${MANEDER[date.getMonth()] ?? ''}`;
 }
@@ -74,6 +98,7 @@ export interface EventCardData {
   description: string;
   tags: string[];
   date: string[];
+  dateBox: EventDateBox;
   time: string;
   location: string;
   erNynorsk?: boolean;
@@ -96,6 +121,7 @@ export function hendelseTilEventCard(
     description: variant === 'featured' ? '' : (h.ingress || ''),
     tags: parseMerkelapp(h.type),
     date: formatHendelseDato(h.startDato, h.sluttDato),
+    dateBox: formatEventDateBox(h.startDato, h.sluttDato),
     time: h.tid || '',
     location: h.sted || '',
     erNynorsk: h.erNynorsk,
