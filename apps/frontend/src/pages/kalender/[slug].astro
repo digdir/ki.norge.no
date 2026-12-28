@@ -12,7 +12,7 @@ import { eventHasEnded } from '../../lib/event-time';
 import { videoEmbedUrl, vimeoEmbedUrl, interaksjonEmbedUrl } from '../../lib/video-embed';
 import { pageLang } from '../../lib/lang';
 import { digdirEventUrl } from '../../lib/digdir-events';
-import { eventDateParts, isFlerDager, missingDatePreviewNotice } from '../../lib/kalender';
+import { formatHendelseDato, isFlerDager } from '../../lib/kalender';
 import EventDate from '../../components/shared/EventDate.astro';
 
 const { slug } = Astro.params;
@@ -22,23 +22,16 @@ let hendelse: Kalenderhendelse | null = null;
 let relatedArticles: any[] = [];
 
 try {
-  // The page only needs the slug and the link, so it does not wait on digdir.no.
-  const res = await getKalenderhendelser({ preview: isPreview, digdirDetails: false });
-  hendelse = res.data.find(h => h.slug === slug) || null;
+  const res = await getKalenderhendelser({ preview: isPreview });
+  // An event from digdir.no has no page here, so preview of one ends up on /kalender, where its card is.
+  hendelse = res.data.find(h => h.slug === slug && !digdirEventUrl(h.digdirLenke)) || null;
+  const artiklerRes = await getArtikler(3);
+  relatedArticles = artiklerRes.data;
 } catch (e) {
   console.error('Failed to fetch kalenderhendelse:', e);
 }
 
 if (!hendelse) return Astro.redirect('/kalender');
-const digdirUrl = digdirEventUrl(hendelse.digdirLenke);
-if (digdirUrl) return Astro.redirect(digdirUrl);
-
-try {
-  const artiklerRes = await getArtikler(3);
-  relatedArticles = artiklerRes.data;
-} catch (e) {
-  console.error('Failed to fetch related articles:', e);
-}
 Astro.locals.lang = pageLang(hendelse.erNynorsk);
 
 const seoTitle = hendelse.tittel;
@@ -50,10 +43,9 @@ const breadcrumbJsonLd = breadcrumbSchema([
   { name: hendelse.tittel, url: `/kalender/${slug}` },
 ]);
 
-const dateDisplay = eventDateParts(hendelse);
+const dateDisplay = formatHendelseDato(hendelse.startDato, hendelse.sluttDato);
 // A <time> element holds one date, so a period gets none rather than announcing only its first day.
 const isSingleDay = !isFlerDager(hendelse.startDato, hendelse.sluttDato);
-const previewNotice = missingDatePreviewNotice(hendelse, isPreview);
 const timeDisplay = hendelse.tid || '';
 
 const arrangør = hendelse.arrangor || '';
@@ -73,15 +65,17 @@ const vimeoAllow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
   
   <section class="article-hero" data-layout-block="edge">
     <h1 class="ds-heading article-title" data-size="xl" style={ordlengde(hendelse.tittel)}>{hendelse.tittel}</h1>
-    {(dateDisplay.length > 0 || timeDisplay) && (
-      <p class="event-datetime">
-        {dateDisplay.length > 0 && (isSingleDay
-          ? <time datetime={hendelse.startDato}><strong><EventDate parts={dateDisplay} /></strong></time>
-          : <strong><EventDate parts={dateDisplay} /></strong>)}
-        {timeDisplay && <span class="event-time">{timeDisplay}</span>}
-      </p>
+    <p class="event-datetime">
+      {isSingleDay
+        ? <time datetime={hendelse.startDato}><strong><EventDate parts={dateDisplay} /></strong></time>
+        : <strong><EventDate parts={dateDisplay} /></strong>}
+      {timeDisplay && <span class="event-time">{timeDisplay}</span>}
+    </p>
+    {isPreview && !hendelse.startDato && (
+      <div class="ds-alert event-preview-notice" data-color="warning">
+        Arrangementet har ingen startdato, så det vises ikke i kalenderen eller på forsiden. Fyll ut Startdato før du publiserer.
+      </div>
     )}
-    {previewNotice && <div class="ds-alert event-preview-notice" data-color="warning">{previewNotice}</div>}
   </section>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c')} />

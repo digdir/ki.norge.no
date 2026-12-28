@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   clearDigdirEventCache,
-  digdirEventLink,
   digdirEventUrl,
   digdirNodeId,
   lookupDigdirEvents,
@@ -93,15 +92,6 @@ describe('digdirEventUrl', () => {
     expect(digdirEventUrl(`${LINK}?utm_source=nyhetsbrev`)).toBe(`${LINK}?utm_source=nyhetsbrev`);
     expect(digdirEventUrl('https://example.com/8557')).toBeNull();
     expect(digdirEventUrl('https://www.digdir.no/datadeling')).toBeNull();
-  });
-});
-
-describe('digdirEventLink', () => {
-  test('is the digdir.no address of a kalenderhendelse with an event link, and null otherwise', () => {
-    expect(digdirEventLink({ contentType: 'kalenderhendelse', properties: { digdirLenke: LINK } })).toBe(LINK);
-    expect(digdirEventLink({ contentType: 'kalenderhendelse', properties: { digdirLenke: 'https://www.digdir.no/om-oss' } })).toBeNull();
-    expect(digdirEventLink({ contentType: 'kalenderhendelse', properties: {} })).toBeNull();
-    expect(digdirEventLink({ contentType: 'artikkel', properties: { digdirLenke: LINK } })).toBeNull();
   });
 });
 
@@ -242,11 +232,12 @@ describe('withDigdirDetails', () => {
   test('falls back to what the editor wrote when digdir.no fails, and says the result is degraded', async () => {
     silenceErrors();
     const failing = vi.fn(async () => new Response('', { status: 500 }));
-    const withDate = event({ id: 'a', digdirLenke: LINK, startDato: '2026-12-10T00:00:00' });
-    const withoutDate = event({ id: 'b', digdirLenke: 'https://www.digdir.no/x/9999' });
-    const { events, degraded } = await withDigdirDetails([withDate, withoutDate], failing);
+    const { events, degraded } = await withDigdirDetails(
+      [event({ digdirLenke: LINK, startDato: '2026-12-10T00:00:00' })],
+      failing,
+    );
     expect(degraded).toBe(true);
-    expect(events.map((e) => e.id)).toEqual(['a']);
+    expect(events[0].startDato).toBe('2026-12-10T00:00:00');
     expect(events[0].tittel).toBe('Fra Umbraco');
   });
 

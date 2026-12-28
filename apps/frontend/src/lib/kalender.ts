@@ -106,17 +106,3 @@ export function eventHref(h: Kalenderhendelse): string {
   return digdirEventUrl(h.digdirLenke)
     ?? buildUrlForContent({ contentType: 'kalenderhendelse', properties: { slug: h.slug } }, []);
 }
-
-// The date on the event's own page. Startdato is optional in the CMS, since events fetched from
-// digdir.no get theirs from there, so an event without a valid one shows no date.
-export function eventDateParts(h: Pick<Kalenderhendelse, 'startDato' | 'sluttDato'>): string[] {
-  return Number.isNaN(Date.parse(h.startDato)) ? [] : formatHendelseDato(h.startDato, h.sluttDato);
-}
-
-// The CMS does not stop a publish without Startdato, since editors check events in preview.
-// Such an event has its own page, but is left out of the calendar and the front page, which
-// the page alone does not show, so preview says so.
-export function missingDatePreviewNotice(h: Pick<Kalenderhendelse, 'startDato'>, isPreview: boolean): string | null {
-  if (!isPreview || eventDateParts(h).length > 0) return null;
-  return 'Arrangementet har ingen startdato, så det vises ikke i kalenderen eller på forsiden. Fyll ut Startdato før du publiserer.';
-}

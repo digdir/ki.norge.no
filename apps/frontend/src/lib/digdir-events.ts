@@ -53,30 +53,18 @@ export function digdirNodeId(link: string | undefined): string | null {
 
 /**
  * The link, if it is the address of an event on digdir.no, or null, so that nothing else is
- * linked or redirected to. Same rule as DigdirEvent.NodeId in the CMS.
+ * linked to.
  */
 export function digdirEventUrl(link: string | undefined): string | null {
   return digdirNodeId(link) ? parseDigdirUrl(link)!.toString() : null;
 }
 
 /**
- * The digdir.no address of a content node that is a digdir event, or null. A digdir event is a
- * kalenderhendelse whose digdirLenke is the address of an event on digdir.no. It is shown as a card
- * that links there, and has no page here. This is the one rule in the frontend, the same as
- * DigdirEvent.Is in the CMS.
- */
-export function digdirEventLink(item: { contentType: string; properties?: Record<string, unknown> }): string | null {
-  if (item.contentType !== 'kalenderhendelse') return null;
-  const link = item.properties?.digdirLenke;
-  return typeof link === 'string' ? digdirEventUrl(link) : null;
-}
-
-/**
  * Fills in the events that link to digdir.no with the details from there. digdir.no wins for
  * title, dates and place. What the editor wrote is kept as a fallback for when digdir.no does
- * not answer. Events that still have no start date are left out, since they cannot be placed,
- * and so are events digdir.no no longer has, since the card would link to a missing page.
- * `degraded` says that digdir.no failed for at least one event, so the page should be cached briefly.
+ * not answer. Events digdir.no does not have are left out, since the card would link to a missing
+ * page. When `degraded`, digdir.no failed for at least one event, and the page should be sent with
+ * DEGRADED_CACHE_CONTROL.
  */
 export async function withDigdirDetails(
   events: Kalenderhendelse[],
@@ -94,7 +82,7 @@ export async function withDigdirDetails(
     return [event];
   });
   return {
-    events: enriched.filter(hasValidStartDate),
+    events: enriched,
     degraded: [...lookups.values()].some((lookup) => lookup.kind === 'failed'),
   };
 }
@@ -233,10 +221,6 @@ function parseDigdirUrl(link: string | undefined): URL | null {
   } catch {
     return null;
   }
-}
-
-function hasValidStartDate(event: Kalenderhendelse): boolean {
-  return !!event.startDato && !Number.isNaN(Date.parse(event.startDato));
 }
 
 // Umbraco delivers dates as local Norwegian time without an offset, and the calendar reads them

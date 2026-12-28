@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parseMerkelapp, isFlerDager, formatHendelseDato, hendelseTilEventCard, tidligereTomTekst, eventDateParts, missingDatePreviewNotice } from './kalender';
+import { parseMerkelapp, isFlerDager, formatHendelseDato, hendelseTilEventCard, tidligereTomTekst } from './kalender';
 
 describe('parseMerkelapp', () => {
   test('splits comma-separated values and trims', () => {
@@ -113,27 +113,5 @@ describe('tidligereTomTekst', () => {
     const paagaar = { startDato: '2026-09-02T09:00:00Z', sluttDato: '2026-09-04T16:00:00Z' };
     expect(tidligereTomTekst(overGaar, naa)).toBe(OPPOVER);
     expect(tidligereTomTekst(paagaar, naa)).toBe(INGEN);
-  });
-});
-
-describe('eventDateParts', () => {
-  test('gives no date for an event without a valid Startdato', () => {
-    expect(eventDateParts({ startDato: '' })).toEqual([]);
-    expect(eventDateParts({ startDato: 'ikke en dato' })).toEqual([]);
-  });
-
-  test('gives the date or period as formatHendelseDato writes it', () => {
-    expect(eventDateParts({ startDato: '2026-06-16T00:00:00', sluttDato: '2026-06-17T00:00:00' })).toEqual(['16.–17. juni 2026']);
-  });
-});
-
-describe('missingDatePreviewNotice', () => {
-  test('warns in preview that an event without Startdato is left out of the calendar', () => {
-    expect(missingDatePreviewNotice({ startDato: '' }, true)).toMatch(/vises ikke i kalenderen/);
-  });
-
-  test('says nothing outside preview, or when the event has a date', () => {
-    expect(missingDatePreviewNotice({ startDato: '' }, false)).toBeNull();
-    expect(missingDatePreviewNotice({ startDato: '2026-12-10T10:00:00' }, true)).toBeNull();
   });
 });

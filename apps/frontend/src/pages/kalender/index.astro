@@ -3,7 +3,7 @@ import Layout from '../../components/layout/Layout.astro';
 import EventCard from '../../components/shared/EventCard.astro';
 import { getKalender, getKalenderhendelser, type Kalenderhendelse } from '../../lib/umbraco';
 import { eventHref, hendelseTilEventCard, tidligereTomTekst } from '../../lib/kalender';
-import { DEGRADED_CACHE_CONTROL } from '../../lib/digdir-events';
+import { DEGRADED_CACHE_CONTROL, withDigdirDetails } from '../../lib/digdir-events';
 import { collectionPageSchema, breadcrumbSchema } from '../../lib/seo';
 import { ordlengde } from '../../lib/text';
 import { partLang } from '../../lib/lang';
@@ -14,9 +14,9 @@ try {
   const preview = Astro.locals.isPreview;
   const [k, h] = await Promise.all([getKalender({ preview }), getKalenderhendelser({ preview })]);
   kalender = k;
-  hendelser = h.data;
-  // Events from digdir.no are missing, so keep this render only briefly (see middleware).
-  if (h.digdirDegraded) Astro.response.headers.set('Cache-Control', DEGRADED_CACHE_CONTROL);
+  const { events, degraded } = await withDigdirDetails(h.data);
+  hendelser = events;
+  if (degraded) Astro.response.headers.set('Cache-Control', DEGRADED_CACHE_CONTROL);
 } catch (e) {
   console.error('Failed to fetch kalender:', e);
   // CMS fetch failed: do not cache the degraded render (see middleware).
