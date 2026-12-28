@@ -1,5 +1,6 @@
 ---
 import { partLang } from '../../lib/lang';
+import type { EventDateBox } from '../../lib/kalender';
 import AkselIcon from './AkselIcon.astro';
 import EventDate from './EventDate.astro';
 
@@ -10,6 +11,8 @@ interface Props {
   tags?: string[];
   /** The date or period, from formatHendelseDato. */
   date: string[];
+  /** The same date for the box on wide screens, from formatEventDateBox. */
+  dateBox: EventDateBox;
   time?: string;
   location?: string;
   /** Language of the linked page. Marks title and intro when it differs from the page's. */
@@ -22,6 +25,7 @@ const {
   description,
   tags,
   date,
+  dateBox,
   time,
   location,
   erNynorsk,
@@ -33,7 +37,11 @@ const isLink = !!href;
 ---
 
 <div class:list={["event-card", { "event-card--clickable": isLink }]} data-clickdelegatefor={id}>
-  <p class="event-card-date"><EventDate parts={date} /></p>
+  <p class="event-card-date event-card-date--stripe"><EventDate parts={date} /></p>
+  <p class="event-card-date event-card-date--box" data-markdown="skip">
+    <span class="event-card-days"><EventDate parts={dateBox.days} /></span>
+    <span class="event-card-year">{dateBox.year}</span>
+  </p>
   <div class="event-card-body">
     <div class="event-card-info">
       {tags && tags.length > 0 && (
@@ -68,11 +76,12 @@ const isLink = !!href;
 </div>
 
 <style>
-  /* The date sits in a stripe above the body at every width, so a long period
-     gets the whole width of the card instead of a narrow column. */
+  /* The date is in a stripe above the body on narrow screens and in a box beside it on
+     wide ones. The year sits differently in the two, so both are in the markup and one
+     is hidden. The markdown version of the page does not see CSS, so it skips the box. */
   .event-card {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     background-color: #FFF; /* TODO: this does not have a proper DS color */
     color: var(--ds-color-text-default);
     overflow: hidden;
@@ -127,14 +136,53 @@ const isLink = !!href;
   }
 
 
-  /* Same inline padding as the body, so the date starts where the title does. */
   .event-card-date {
     background-color: var(--ds-color-surface-active);
-    padding: var(--ds-size-3) var(--ds-size-6);
     margin: 0;
     font-family: var(--ki-heading-font);
     font-size: var(--ds-heading-xs-font-size);
     line-height: var(--ds-heading-xs-line-height);
+  }
+
+  /* Same inline padding as the body, so the date starts where the title does. */
+  .event-card-date--stripe {
+    padding: var(--ds-size-3) var(--ds-size-6);
+  }
+
+  .event-card-date--box {
+    display: none;
+  }
+
+  /* 768px at the default text size. In em, so a visitor with enlarged text keeps the stripe
+     until there is room for the box, which also grows with the text. The box fits
+     "24.–25. september" on one line. */
+  @media (min-width: 48em) {
+    .event-card {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+
+    .event-card-date--stripe {
+      display: none;
+    }
+
+    .event-card-date--box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ds-size-2);
+      padding: var(--ds-size-4) var(--ds-size-2);
+      text-align: center;
+    }
+
+    .event-card-days :global(.event-date-part) {
+      display: block;
+    }
+  }
+
+  .event-card-year {
+    font-family: var(--ds-font-family);
+    font-size: var(--ds-body-sm-font-size);
   }
 
   /* Time and place used to sit in their own 350px column on the right. It took space from

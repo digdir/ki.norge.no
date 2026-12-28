@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { parseMerkelapp, isFlerDager, formatHendelseDato, hendelseTilEventCard, tidligereTomTekst } from './kalender';
+import { parseMerkelapp, isFlerDager, formatHendelseDato, formatEventDateBox, hendelseTilEventCard, tidligereTomTekst } from './kalender';
 
 describe('parseMerkelapp', () => {
   test('splits comma-separated values and trims', () => {
@@ -53,6 +53,31 @@ describe('isFlerDager', () => {
   });
 });
 
+describe('formatEventDateBox', () => {
+  test('single day has the year on its own', () => {
+    expect(formatEventDateBox('2026-10-07T00:00:00')).toEqual({ days: ['7. oktober'], year: '2026' });
+  });
+  test('days in the same month are one part', () => {
+    expect(formatEventDateBox('2026-06-16T00:00:00', '2026-06-17T00:00:00'))
+      .toEqual({ days: ['16.–17. juni'], year: '2026' });
+  });
+  test('across a month is split after the dash', () => {
+    expect(formatEventDateBox('2027-05-31T00:00:00', '2027-06-01T00:00:00'))
+      .toEqual({ days: ['31. mai\u00a0–', '1. juni'], year: '2027' });
+  });
+  test('across a year shows both years together', () => {
+    expect(formatEventDateBox('2026-12-31T00:00:00', '2027-01-10T00:00:00'))
+      .toEqual({ days: ['31. desember\u00a0–', '10. januar'], year: '2026–2027' });
+  });
+  test('the same month in two years still shows both dates', () => {
+    expect(formatEventDateBox('2026-06-16T00:00:00', '2027-06-16T00:00:00'))
+      .toEqual({ days: ['16. juni\u00a0–', '16. juni'], year: '2026–2027' });
+  });
+  test('empty start date gives an empty box', () => {
+    expect(formatEventDateBox('')).toEqual({ days: [], year: '' });
+  });
+});
+
 describe('hendelseTilEventCard', () => {
   const base = {
     id: '1', documentId: '1', tittel: 'Bærekraftseminar', slug: 'baerekraftseminar',
@@ -69,6 +94,7 @@ describe('hendelseTilEventCard', () => {
       description: 'Om grøn teknologi.',
       tags: ['Frokostseminar', 'Offentlig'],
       date: ['16.–17. juni 2026'],
+      dateBox: { days: ['16.–17. juni'], year: '2026' },
       time: '09:00-16:00',
       location: 'Digitalt',
     });
