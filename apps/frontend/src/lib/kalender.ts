@@ -32,16 +32,41 @@ const EN_DASH = '\u2013';
 // dash. EventDate keeps each part together, so a long period wraps after the dash first.
 export function formatHendelseDato(startIso: string, endIso?: string): string[] {
   if (!startIso) return [];
-  const start = new Date(startIso);
-  if (!isFlerDager(startIso, endIso)) return [fullDate(start)];
-  const end = new Date(endIso!);
+  const { start, end } = eventPeriod(startIso, endIso);
   if (start.getFullYear() !== end.getFullYear()) {
     return [`${fullDate(start)}${NBSP}${EN_DASH}`, fullDate(end)];
   }
-  if (start.getMonth() !== end.getMonth()) {
-    return [`${dayAndMonth(start)}${NBSP}${EN_DASH}`, fullDate(end)];
+  const days = eventDays(start, end);
+  return [...days.slice(0, -1), `${days.at(-1)} ${end.getFullYear()}`];
+}
+
+export interface EventDateBox {
+  days: string[];
+  year: string;
+}
+
+// The same date or period for the narrow date box, which has the year on a line of its own:
+// "31. desember –", "10. januar" and "2026–2027". The days are split into parts as above.
+export function formatEventDateBox(startIso: string, endIso?: string): EventDateBox {
+  if (!startIso) return { days: [], year: '' };
+  const { start, end } = eventPeriod(startIso, endIso);
+  const years = [...new Set([start.getFullYear(), end.getFullYear()])];
+  return { days: eventDays(start, end), year: years.join(EN_DASH) };
+}
+
+// A single day is a period that starts and ends on the same day.
+function eventPeriod(startIso: string, endIso?: string): { start: Date; end: Date } {
+  const start = new Date(startIso);
+  return { start, end: isFlerDager(startIso, endIso) ? new Date(endIso!) : start };
+}
+
+// The days and months of a period, without the year.
+function eventDays(start: Date, end: Date): string[] {
+  if (start === end) return [dayAndMonth(start)];
+  if (start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth()) {
+    return [`${start.getDate()}.${EN_DASH}${dayAndMonth(end)}`];
   }
-  return [`${start.getDate()}.${EN_DASH}${fullDate(end)}`];
+  return [`${dayAndMonth(start)}${NBSP}${EN_DASH}`, dayAndMonth(end)];
 }
 
 function dayAndMonth(date: Date): string {
@@ -74,6 +99,7 @@ export interface EventCardData {
   description: string;
   tags: string[];
   date: string[];
+  dateBox: EventDateBox;
   time: string;
   location: string;
   erNynorsk?: boolean;
@@ -96,6 +122,7 @@ export function hendelseTilEventCard(
     description: variant === 'featured' ? '' : (h.ingress || ''),
     tags: parseMerkelapp(h.type),
     date: formatHendelseDato(h.startDato, h.sluttDato),
+    dateBox: formatEventDateBox(h.startDato, h.sluttDato),
     time: h.tid || '',
     location: h.sted || '',
     erNynorsk: h.erNynorsk,
