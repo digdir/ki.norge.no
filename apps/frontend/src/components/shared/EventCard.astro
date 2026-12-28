@@ -38,7 +38,7 @@ const isLink = !!href;
 
 <div class:list={["event-card", { "event-card--clickable": isLink }]} data-clickdelegatefor={id}>
   <p class="event-card-date event-card-date--stripe"><EventDate parts={date} /></p>
-  <p class="event-card-date event-card-date--box">
+  <p class="event-card-date event-card-date--box" data-markdown="skip">
     <span class="event-card-days"><EventDate parts={dateBox.days} /></span>
     <span class="event-card-year">{dateBox.year}</span>
   </p>
@@ -78,7 +78,7 @@ const isLink = !!href;
 <style>
   /* The date is in a stripe above the body on narrow screens and in a box beside it on
      wide ones. The year sits differently in the two, so both are in the markup and one
-     is hidden. */
+     is hidden. The markdown version of the page does not see CSS, so it skips the box. */
   .event-card {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -155,10 +155,10 @@ const isLink = !!href;
 
   /* 768px at the default text size. In em, so a visitor with enlarged text keeps the stripe
      until there is room for the box, which also grows with the text. The box fits
-     "30. september –" on one line. */
+     "24.–25. september" on one line. */
   @media (min-width: 48em) {
     .event-card {
-      grid-template-columns: 10.5rem minmax(0, 1fr);
+      grid-template-columns: 12rem minmax(0, 1fr);
     }
 
     .event-card-date--stripe {

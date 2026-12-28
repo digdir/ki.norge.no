@@ -32,16 +32,12 @@ const EN_DASH = '\u2013';
 // dash. EventDate keeps each part together, so a long period wraps after the dash first.
 export function formatHendelseDato(startIso: string, endIso?: string): string[] {
   if (!startIso) return [];
-  const start = new Date(startIso);
-  if (!isFlerDager(startIso, endIso)) return [fullDate(start)];
-  const end = new Date(endIso!);
+  const { start, end } = eventPeriod(startIso, endIso);
   if (start.getFullYear() !== end.getFullYear()) {
     return [`${fullDate(start)}${NBSP}${EN_DASH}`, fullDate(end)];
   }
-  if (start.getMonth() !== end.getMonth()) {
-    return [`${dayAndMonth(start)}${NBSP}${EN_DASH}`, fullDate(end)];
-  }
-  return [`${start.getDate()}.${EN_DASH}${fullDate(end)}`];
+  const days = eventDays(start, end);
+  return [...days.slice(0, -1), `${days.at(-1)} ${end.getFullYear()}`];
 }
 
 export interface EventDateBox {
@@ -53,18 +49,23 @@ export interface EventDateBox {
 // "31. desember –", "10. januar" and "2026–2027". The days are split into parts as above.
 export function formatEventDateBox(startIso: string, endIso?: string): EventDateBox {
   if (!startIso) return { days: [], year: '' };
-  const start = new Date(startIso);
-  const startYear = String(start.getFullYear());
-  if (!isFlerDager(startIso, endIso)) return { days: [dayAndMonth(start)], year: startYear };
-  const end = new Date(endIso!);
-  if (start.getFullYear() !== end.getFullYear()) {
-    return { days: daysAcrossMonths(start, end), year: `${startYear}${EN_DASH}${end.getFullYear()}` };
-  }
-  if (start.getMonth() !== end.getMonth()) return { days: daysAcrossMonths(start, end), year: startYear };
-  return { days: [`${start.getDate()}.${EN_DASH}${dayAndMonth(end)}`], year: startYear };
+  const { start, end } = eventPeriod(startIso, endIso);
+  const years = [...new Set([start.getFullYear(), end.getFullYear()])];
+  return { days: eventDays(start, end), year: years.join(EN_DASH) };
 }
 
-function daysAcrossMonths(start: Date, end: Date): string[] {
+// A single day is a period that starts and ends on the same day.
+function eventPeriod(startIso: string, endIso?: string): { start: Date; end: Date } {
+  const start = new Date(startIso);
+  return { start, end: isFlerDager(startIso, endIso) ? new Date(endIso!) : start };
+}
+
+// The days and months of a period, without the year.
+function eventDays(start: Date, end: Date): string[] {
+  if (start === end) return [dayAndMonth(start)];
+  if (start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth()) {
+    return [`${start.getDate()}.${EN_DASH}${dayAndMonth(end)}`];
+  }
   return [`${dayAndMonth(start)}${NBSP}${EN_DASH}`, dayAndMonth(end)];
 }
 
