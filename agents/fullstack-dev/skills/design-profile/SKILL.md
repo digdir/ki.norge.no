@@ -1,6 +1,6 @@
---- name: design-profile description: Design a new component or page module for ki.norge.no, or propose a change to its
-visual profile, so it fits what is live and follows Designsystemet. Use when a task adds or changes how something looks,
-such as a card, a box, a page layout, a color, a font size or an icon.
+---
+name: design-profile
+description: Design a new component or page module for ki.norge.no, or propose a change to its visual profile, so it fits what is live and follows Designsystemet. Use when a task adds or changes how something looks, such as a card, a box, a page layout, a color, a font size or an icon.
 ---
 
 # Design for ki.norge.no
@@ -72,8 +72,8 @@ another task.
    Change the preloads in `Layout.astro` and the names in `apps/stats-kinorgeportal/public/app.css` with them.
 6. Color and radius are changed in `designsystemet.config.json`, and then need `pnpm run tokens:build`. That command
    stops on a question about migrating the config, and brings changes to the tokens that nobody asked for, as
-   `docs/dependencies.md` says. Do not answer the question or pass `--yes`. Stop and
-   tell the person: the migration has to go in first, as its own pull request.
+   `docs/dependencies.md` says. Do not answer the question or pass `--yes`. Stop and tell the person: the
+   migration has to go in first, as its own pull request.
 
 ## Not decided
 
