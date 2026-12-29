@@ -1,6 +1,6 @@
----
-name: design-profile
-description: Design a new component or page module for ki.norge.no, or propose a change to its visual profile, so it fits what is live and follows Designsystemet. Use when a task adds or changes how something looks, such as a card, a box, a page layout, a color, a font size or an icon.
+--- name: design-profile description: Design a new component or page module for ki.norge.no, or propose a change to its
+visual profile, so it fits what is live and follows Designsystemet. Use when a task adds or changes how something looks,
+such as a card, a box, a page layout, a color, a font size or an icon.
 ---
 
 # Design for ki.norge.no
@@ -24,14 +24,14 @@ the site, and how to propose a change to the profile itself.
 - **Fonts:** PT Serif, `--ki-heading-font`, for headings, and Instrument Sans, `--ds-font-family`, for the rest. Some
   components differ: titles in the event card and the guidance boxes are in Instrument Sans, and quotes and dates can
   be in PT Serif. Follow the components yours will stand beside.
-- **Color:** `accent` leads. `brand1` and `brand2` set sections and modules apart. `brand3` and `brand4` are in the theme
-  but not used on the site, so using one is a change to the profile. Pick a role such as `--ds-color-surface-tinted`,
-  and set `data-color` on the element. White is `--ds-color-surface-default` with `data-color="neutral"`. Never write a
-  hex value, also where an older component does.
+- **Color:** `accent` leads. `brand1` and `brand2` set sections and modules apart. `brand3` and `brand4` are in the
+  theme but not used on the site, so using one is a change to the profile. Pick a role such as
+  `--ds-color-surface-tinted`, and set `data-color` on the element. White is `--ds-color-surface-default` with
+  `data-color="neutral"`. Never write a hex value, also where an older component does.
 - **Shape:** flat, filled surfaces and calm space. Look at the nearest existing component for radius and padding.
-- **Icons:** Aksel, through `AkselIcon.astro` in Astro components and `@navikt/aksel-icons` in React islands. Use an icon
-  when it helps someone understand, not as decoration. Hide it from screen readers, and let the text beside it carry
-  the meaning.
+- **Icons:** Aksel, through `AkselIcon.astro` in Astro components and `@navikt/aksel-icons` in React islands. Use an
+  icon when it helps someone understand, not as decoration. Hide it from screen readers, and let the text beside it
+  carry the meaning.
 - **Illustrations:** hand-drawn and deliberately imperfect. Use the ones that exist. Do not generate new ones.
 - **Text:** plain Norwegian, without jargon.
 
@@ -42,8 +42,8 @@ the site, and how to propose a change to the profile itself.
    component or pattern in Designsystemet. Stop at the first that meets the need, and say what you checked.
    When none does, a designer may have drawn one that is not built yet. Look in the Figma files linked in
    `docs/development.md`, or ask the person if you cannot open them.
-3. **Ask before you invent.** When there is no drawing either, describe two options to the person who asked, with what each costs, and
-   let them choose.
+3. **Ask before you invent.** When there is no drawing either, describe two options to the person who asked, with what
+   each costs, and let them choose.
 4. **Does an editor fill it in?** Then it needs a schema change. Stop and ask the person who gave you the task before
    you plan one. `AGENTS.md` has the schema rules: a field added only in the composer works locally and never reaches
    production.
@@ -68,7 +68,8 @@ another task.
 3. Say what each alternative changes: the components, the contrast, and the Figma variables.
 4. A designer decides. Do not change `designsystemet.config.json` or `global.css` for good before that.
 5. After the decision, change the source, and record it in `docs/reports/decision-log.md`. Fonts are changed in
-   `global.css`, with the font files in `fonts.css` beside it, and need no token build.
+   `global.css`, with `fonts.css` beside it and the files in `apps/frontend/public/fonts/`, and need no token build.
+   Change the preloads in `Layout.astro` and the names in `apps/stats-kinorgeportal/public/app.css` with them.
 6. Color and radius are changed in `designsystemet.config.json`, and then need `pnpm run tokens:build`. That command
    stops on a question about migrating the config, and brings changes to the tokens that nobody asked for, as
    `docs/dependencies.md` says. Do not answer the question or pass `--yes`. Stop and
