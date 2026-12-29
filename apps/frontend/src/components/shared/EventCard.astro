@@ -1,17 +1,19 @@
 ---
 import { partLang } from '../../lib/lang';
+import type { EventDateBox } from '../../lib/kalender';
 import AkselIcon from './AkselIcon.astro';
+import EventDate from './EventDate.astro';
 
 interface Props {
   href?: string;
   title: string;
   description?: string;
   tags?: string[];
-  day: string;
-  month: string;
-  year: string;
+  /** The date or period, from formatHendelseDato. */
+  date: string[];
+  /** The same date for the box on wide screens, from formatEventDateBox. */
+  dateBox: EventDateBox;
   time?: string;
-  timeNote?: string;
   location?: string;
   /** Language of the linked page. Marks title and intro when it differs from the page's. */
   erNynorsk?: boolean;
@@ -22,11 +24,9 @@ const {
   title,
   description,
   tags,
-  day,
-  month,
-  year,
+  date,
+  dateBox,
   time,
-  timeNote,
   location,
   erNynorsk,
 } = Astro.props;
@@ -37,9 +37,10 @@ const isLink = !!href;
 ---
 
 <div class:list={["event-card", { "event-card--clickable": isLink }]} data-clickdelegatefor={id}>
-  <p class="event-card-date">
-    <span class="event-card-day">{day}. {month}</span>
-    <span class="event-card-year">{year}</span>
+  <p class="event-card-date event-card-date--stripe"><EventDate parts={date} /></p>
+  <p class="event-card-date event-card-date--box" data-markdown="skip">
+    <span class="event-card-days"><EventDate parts={dateBox.days} /></span>
+    <span class="event-card-year">{dateBox.year}</span>
   </p>
   <div class="event-card-body">
     <div class="event-card-info">
@@ -60,7 +61,7 @@ const isLink = !!href;
         {time && (
           <li>
             <AkselIcon name="Clock" size={20} />
-            <span>{time}{timeNote && <><br/>{timeNote}</>}</span>
+            <span>{time}</span>
           </li>
         )}
         {location && (
@@ -75,10 +76,12 @@ const isLink = !!href;
 </div>
 
 <style>
+  /* The date is in a stripe above the body on narrow screens and in a box beside it on
+     wide ones. The year sits differently in the two, so both are in the markup and one
+     is hidden. The markdown version of the page does not see CSS, so it skips the box. */
   .event-card {
     display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
     background-color: #FFF; /* TODO: this does not have a proper DS color */
     color: var(--ds-color-text-default);
     overflow: hidden;
@@ -134,26 +137,51 @@ const isLink = !!href;
 
 
   .event-card-date {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
     background-color: var(--ds-color-surface-active);
-    /* Flex centres. The wide padding here only made the text box narrower than
-       the word "september", which then overflowed the coloured box. */
-    padding: var(--ds-size-4) var(--ds-size-2);
-    gap: var(--ds-size-3);
     margin: 0;
-    overflow-wrap: anywhere;
+    font-family: var(--ki-heading-font);
+    font-size: var(--ds-heading-xs-font-size);
+    line-height: var(--ds-heading-xs-line-height);
   }
 
-  .event-card-day {
-    font-family: var(--ki-heading-font);
-    font-size: var(--ds-heading-sm-font-size);
-    line-height: 1;
+  /* Same inline padding as the body, so the date starts where the title does. */
+  .event-card-date--stripe {
+    padding: var(--ds-size-3) var(--ds-size-6);
   }
+
+  .event-card-date--box {
+    display: none;
+  }
+
+  /* 768px at the default text size. In em, so a visitor with enlarged text keeps the stripe
+     until there is room for the box, which also grows with the text. The box fits
+     "24.–25. september" on one line. */
+  @media (min-width: 48em) {
+    .event-card {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+
+    .event-card-date--stripe {
+      display: none;
+    }
+
+    .event-card-date--box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--ds-size-2);
+      padding: var(--ds-size-4) var(--ds-size-2);
+      text-align: center;
+    }
+
+    .event-card-days :global(.event-date-part) {
+      display: block;
+    }
+  }
+
   .event-card-year {
+    font-family: var(--ds-font-family);
     font-size: var(--ds-body-sm-font-size);
   }
 
@@ -217,25 +245,6 @@ const isLink = !!href;
   .event-card-details svg {
     flex-shrink: 0;
     margin: auto;
-  }
-
-  @media (max-width: 767px) {
-    .event-card {
-      grid-template-columns: 1fr;
-    }
-
-    .event-card-date {
-      flex-direction: row;
-      gap: var(--ds-size-2);
-      padding: var(--ds-size-4) var(--ds-size-6);
-      min-width: unset;
-
-    }
-
-    .event-card-day, .event-card-year {
-      font-size: var(--ds-heading-sm-font-size);
-    }
-
   }
 
 </style>

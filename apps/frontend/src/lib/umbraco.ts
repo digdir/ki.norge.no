@@ -231,6 +231,8 @@ export interface Kalenderhendelse {
   interaksjon?: string;
   /** Recording URL. Replaces the live stream once the event is over. */
   opptak?: string;
+  /** Event on digdir.no that title, dates and place are fetched from. The card links there. */
+  digdirLenke?: string;
   createdAt: string;
   updatedAt: string;
   publishedAt: string;
@@ -812,6 +814,7 @@ async function fetchBySlug<T>(
 
 interface ResolvedContentItem {
   id: string;
+  name?: string;
   contentType: string;
   properties: Record<string, unknown>;
 }
@@ -858,7 +861,7 @@ export async function hentKortKandidat(
   const p = item.properties ?? {};
   return {
     id: item.id,
-    tittel: (p.tittel as string) || '',
+    tittel: (p.tittel as string) || item.name || '',
     href,
     ingress: (p.ingress as string) || undefined,
     lenkekortBilde: mapMedia(p.lenkekortBilde),
@@ -1328,6 +1331,7 @@ function mapItem<T>(item: UmbracoItem, contentType: string): T {
         direktesending: (props.direktesending as string)?.trim() || undefined,
         interaksjon: (props.interaksjon as string)?.trim() || undefined,
         opptak: (props.opptak as string)?.trim() || undefined,
+        digdirLenke: (props.digdirLenke as string)?.trim() || undefined,
       } as T;
 
     case 'kalender':

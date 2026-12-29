@@ -1,4 +1,5 @@
 import { buildUrlForContent, type Kalenderhendelse } from './umbraco';
+import { digdirEventUrl } from './digdir-events';
 
 // Norwegian month names. We use a fixed table (not toLocaleString('nb-NO'))
 // because ICU locale data is not guaranteed to be available on Cloudflare Workers,
@@ -21,30 +22,60 @@ export function isFlerDager(startIso: string, endIso?: string): boolean {
   return e.getTime() > s.getTime() && e.toDateString() !== s.toDateString();
 }
 
-// Range-aware date label. Single day gives { day: "16" }, multi-day gives { day: "16. — 17" }.
-// EventCard renders "{day}. {month}" + year, so day has no trailing period.
-// month and year always belong to the end date. When the range crosses a month (or year),
-// the start month (and year) goes into day, e.g. "31. mai — 1" + "juni" + "2027".
-export function formatHendelseDato(startIso: string, endIso?: string): { day: string; month: string; year: string } {
-  if (!startIso) return { day: '', month: '', year: '' };
-  const start = new Date(startIso);
-  const day = String(start.getDate());
-  const month = MANEDER[start.getMonth()] ?? '';
-  const year = String(start.getFullYear());
-  if (isFlerDager(startIso, endIso)) {
-    const end = new Date(endIso!);
-    const endDay = end.getDate();
-    const endMonth = MANEDER[end.getMonth()] ?? '';
-    const endYear = String(end.getFullYear());
-    if (endYear !== year) {
-      return { day: `${day}. ${month} ${year} — ${endDay}`, month: endMonth, year: endYear };
-    }
-    if (endMonth !== month) {
-      return { day: `${day}. ${month} — ${endDay}`, month: endMonth, year };
-    }
-    return { day: `${day}. — ${endDay}`, month, year };
+// A no-break space before the dash keeps it from starting a line.
+const NBSP = '\u00a0';
+const EN_DASH = '\u2013';
+
+// The date or period of an event, written as Språkrådet recommends:
+// "7. oktober 2026", "16.–17. juni 2026", "31. mai – 1. juni 2027" and
+// "31. desember 2026 – 10. januar 2027".
+// A period over a month or year boundary comes back as two parts, the first ending in the
+// dash. EventDate keeps each part together, so a long period wraps after the dash first.
+export function formatHendelseDato(startIso: string, endIso?: string): string[] {
+  if (!startIso) return [];
+  const { start, end } = eventPeriod(startIso, endIso);
+  if (start.getFullYear() !== end.getFullYear()) {
+    return [`${fullDate(start)}${NBSP}${EN_DASH}`, fullDate(end)];
   }
-  return { day, month, year };
+  const days = eventDays(start, end);
+  return [...days.slice(0, -1), `${days.at(-1)} ${end.getFullYear()}`];
+}
+
+export interface EventDateBox {
+  days: string[];
+  year: string;
+}
+
+// The same date or period for the narrow date box, which has the year on a line of its own:
+// "31. desember –", "10. januar" and "2026–2027". The days are split into parts as above.
+export function formatEventDateBox(startIso: string, endIso?: string): EventDateBox {
+  if (!startIso) return { days: [], year: '' };
+  const { start, end } = eventPeriod(startIso, endIso);
+  const years = [...new Set([start.getFullYear(), end.getFullYear()])];
+  return { days: eventDays(start, end), year: years.join(EN_DASH) };
+}
+
+// A single day is a period that starts and ends on the same day.
+function eventPeriod(startIso: string, endIso?: string): { start: Date; end: Date } {
+  const start = new Date(startIso);
+  return { start, end: isFlerDager(startIso, endIso) ? new Date(endIso!) : start };
+}
+
+// The days and months of a period, without the year.
+function eventDays(start: Date, end: Date): string[] {
+  if (start === end) return [dayAndMonth(start)];
+  if (start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth()) {
+    return [`${start.getDate()}.${EN_DASH}${dayAndMonth(end)}`];
+  }
+  return [`${dayAndMonth(start)}${NBSP}${EN_DASH}`, dayAndMonth(end)];
+}
+
+function dayAndMonth(date: Date): string {
+  return `${date.getDate()}. ${MANEDER[date.getMonth()] ?? ''}`;
+}
+
+function fullDate(date: Date): string {
+  return `${dayAndMonth(date)} ${date.getFullYear()}`;
 }
 
 // A featured event is pulled out of the past list so it isn't duplicated. If the
@@ -68,11 +99,9 @@ export interface EventCardData {
   title: string;
   description: string;
   tags: string[];
-  day: string;
-  month: string;
-  year: string;
+  date: string[];
+  dateBox: EventDateBox;
   time: string;
-  timeNote?: string;
   location: string;
   erNynorsk?: boolean;
 }
@@ -86,20 +115,21 @@ export function hendelseTilEventCard(
   opts: { variant?: 'featured' | 'kort'; clickable?: boolean } = {},
 ): EventCardData {
   const { variant = 'kort', clickable = true } = opts;
-  const dato = formatHendelseDato(h.startDato, h.sluttDato);
   return {
-    href: clickable
-      ? buildUrlForContent({ contentType: 'kalenderhendelse', properties: { slug: h.slug } }, [])
-      : undefined,
+    href: clickable ? eventHref(h) : undefined,
     title: variant === 'featured' ? '' : h.tittel,
     description: variant === 'featured' ? '' : (h.ingress || ''),
     tags: parseMerkelapp(h.type),
-    day: dato.day,
-    month: dato.month,
-    year: dato.year,
+    date: formatHendelseDato(h.startDato, h.sluttDato),
+    dateBox: formatEventDateBox(h.startDato, h.sluttDato),
     time: h.tid || '',
-    timeNote: isFlerDager(h.startDato, h.sluttDato) ? 'Arrangement over flere dager' : undefined,
     location: h.sted || '',
     erNynorsk: h.erNynorsk,
   };
+}
+
+// An event fetched from digdir.no has its page there.
+export function eventHref(h: Kalenderhendelse): string {
+  return digdirEventUrl(h.digdirLenke)
+    ?? buildUrlForContent({ contentType: 'kalenderhendelse', properties: { slug: h.slug } }, []);
 }

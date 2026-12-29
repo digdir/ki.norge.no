@@ -4,6 +4,7 @@ import ForsideSeksjonerRenderer from '../components/landing/ForsideSeksjonerRend
 import { websiteSchema } from '../lib/seo';
 import { getForside, getArtikler, getKalenderhendelser, getEksempler, getVeiledningGuider, getEnkleVeiledninger, hentKortKandidat, type Kalenderhendelse, type VeiledningGuide } from '../lib/umbraco';
 import { pageLang } from '../lib/lang';
+import { DEGRADED_CACHE_CONTROL, withDigdirDetails } from '../lib/digdir-events';
 
 const isPreview = Astro.locals.isPreview;
 
@@ -23,13 +24,15 @@ try {
   const artiklerRes = await getArtikler(60, { preview: isPreview });
   latestArticles = artiklerRes.data;
   const hendelserRes = await getKalenderhendelser({ preview: isPreview });
+  const { events, degraded } = await withDigdirDetails(hendelserRes.data);
+  if (degraded) Astro.response.headers.set('Cache-Control', DEGRADED_CACHE_CONTROL);
   const now = new Date();
-  upcomingEvents = hendelserRes.data
+  upcomingEvents = events
     .filter(h => new Date(h.sluttDato || h.startDato) >= now)
     .sort((a, b) => new Date(a.startDato).getTime() - new Date(b.startDato).getTime());
   // The events module needs to know whether there is anything in the archive, so it can
   // point there when nothing is upcoming.
-  harTidligereArrangementer = hendelserRes.data.some(h => new Date(h.sluttDato || h.startDato) < now);
+  harTidligereArrangementer = events.some(h => new Date(h.sluttDato || h.startDato) < now);
   const eksemplerRes = await getEksempler({ preview: isPreview });
   eksempler = eksemplerRes.data;
   const veiledningerRes = await getVeiledningGuider({ preview: isPreview });
