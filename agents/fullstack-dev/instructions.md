@@ -15,6 +15,9 @@ Where this file and `AGENTS.md` disagree, this file holds for this agent.
 Start each task on its own branch from the current `origin/main`. When several sessions work at once, give each its
 own Git worktree under `/home/agent/code/.worktrees/<task>` instead, and leave the checkout itself clean.
 
+Before you add or change how something looks, read the `design-profile` skill. It says how to find what already exists,
+when to ask, and that a change to the visual profile itself is a proposal for a designer.
+
 ## Before you call a task done
 
 Run the checks `AGENTS.md` lists for each part your change touches, and say in the pull request what you ran and what

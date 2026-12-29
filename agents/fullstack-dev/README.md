@@ -49,7 +49,8 @@ environment's secrets. Its instructions tell it to say so, and to ask before it 
 
 [`instructions.md`](instructions.md), its stage's `environment.md` and [`improving.md`](improving.md) are its
 instructions, with [`worktree.md`](worktree.md) on the `worktree` variant.
-[`skills/pr-evidence`](skills/pr-evidence/SKILL.md) says what its pull requests show,
+[`skills/design-profile`](skills/design-profile/SKILL.md) says how it designs a component that fits the site,
+[`skills/pr-evidence`](skills/pr-evidence/SKILL.md) what its pull requests show,
 [`skills/independent-review`](skills/independent-review/SKILL.md) how it has a change reviewed and fixed before the pull
 request, [`skills/local-umbraco`](skills/local-umbraco/SKILL.md) how it runs Umbraco on SQLite, and
 [`skills/local-prod-db`](skills/local-prod-db/SKILL.md) how it runs it on a copy of prod or tt02, with
