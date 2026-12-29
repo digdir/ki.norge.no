@@ -1,0 +1,19 @@
+{
+  "name": "snapshot-kinorgeportal",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev --test-scheduled",
+    "test": "vitest",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "cf-typegen": "wrangler types --strict-vars=false"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@types/node": "^24.19.1",
+    "typescript": "^7.0.0",
+    "vitest": "~4.1.12",
+    "wrangler": "^4.172.1"
+  }
+}

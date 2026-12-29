@@ -301,6 +301,24 @@ importers:
         specifier: ^5.0.3
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1))
 
+  apps/snapshot-kinorgeportal:
+    devDependencies:
+      '@cloudflare/vitest-pool-workers':
+        specifier: ^0.23.0
+        version: 0.23.0(@cloudflare/workers-types@5.20261216.1)(@types/node@24.19.5)(@vitest/runner@4.1.12)(@vitest/snapshot@4.1.12)(vitest@4.1.12(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1)))
+      '@types/node':
+        specifier: ^24.19.1
+        version: 24.19.5
+      typescript:
+        specifier: ^7.0.0
+        version: 7.1.2
+      vitest:
+        specifier: ~4.1.12
+        version: 4.1.12(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1))
+      wrangler:
+        specifier: ^4.172.1
+        version: 4.176.0(@types/node@24.19.5)(vitest@4.1.12(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(esbuild@0.28.1)(yaml@2.9.1)))
+
   apps/stats-kinorgeportal:
     dependencies:
       '@digdir/designsystemet-css':
@@ -2457,9 +2475,6 @@ packages:
 
   hyparquet-writer@0.18.12:
     resolution: {integrity: sha512-KHEqhDnaxRSuUKFTIBnR8CbR8DsUnw4+1ri+AHqB6adAeyxd6xVAVnlfdrXuZSY1banvN67u0oX8OCZjKVlJtA==}
-
-  hyparquet@1.35.1:
-    resolution: {integrity: sha512-dFXyV240qENWh0KIcfBoZLvVJlV5cHIn7s+YugA4s/qceJdS/MzOQenNrM74gaM+8MCCJZm2ZasbJpHDGT8/0A==}
 
   hyparquet@1.35.3:
     resolution: {integrity: sha512-iBBq9l7g5oVRDO7y9x0/Sst8/hcH3NSNuJ2lsIiDDasi3eRFsKK89pjv6gDjZSShWsHjdH7MW0HjtqvXZyRWRQ==}
@@ -4757,7 +4772,7 @@ snapshots:
 
   '@types/node-fetch@2.6.13':
     dependencies:
-      '@types/node': 18.19.130
+      '@types/node': 24.19.5
       form-data: 4.0.6
 
   '@types/node@18.19.130':
@@ -5538,8 +5553,6 @@ snapshots:
   hyparquet-writer@0.18.12:
     dependencies:
       hyparquet: 1.35.3
-
-  hyparquet@1.35.1: {}
 
   hyparquet@1.35.3: {}
 

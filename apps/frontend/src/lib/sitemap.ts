@@ -3,6 +3,7 @@ import {
   resolveContentUrl,
   type RawContentNode,
 } from './umbraco';
+import { isCmsUnavailable } from './cms-unavailable';
 
 // Content types that have a route in content-routes.json, but must never
 // be indexed. Mirrors robots.txt at alias level. Empty today; the mechanism is
@@ -98,6 +99,8 @@ async function collectSitemapUrls(publicBaseUrl: string): Promise<SitemapUrl[]> 
   try {
     nodes = await fetchAllPublishedContent();
   } catch (error) {
+    // A sitemap with only the static routes would tell crawlers, and the snapshot of the site, that the content is gone.
+    if (isCmsUnavailable(error)) throw error;
     console.error('[sitemap] content crawl failed', error);
   }
 

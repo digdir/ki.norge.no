@@ -11,6 +11,7 @@ import { ordlengde } from '../../lib/text';
 import { eventHasEnded } from '../../lib/event-time';
 import { videoEmbedUrl, vimeoEmbedUrl, interaksjonEmbedUrl } from '../../lib/video-embed';
 import { pageLang } from '../../lib/lang';
+import { isCmsUnavailable } from '../../lib/cms-unavailable';
 import { digdirEventUrl } from '../../lib/digdir-events';
 import { formatHendelseDato, isFlerDager } from '../../lib/kalender';
 import EventDate from '../../components/shared/EventDate.astro';
@@ -28,6 +29,7 @@ try {
   const artiklerRes = await getArtikler(3);
   relatedArticles = artiklerRes.data;
 } catch (e) {
+  if (isCmsUnavailable(e)) throw e;
   console.error('Failed to fetch kalenderhendelse:', e);
 }
 

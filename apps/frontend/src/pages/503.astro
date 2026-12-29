@@ -4,6 +4,8 @@ import { getGlobaleInnstillinger } from '../lib/umbraco';
 
 Astro.response.status = 503;
 Astro.response.headers.set('Retry-After', '300');
+// Temporary by definition, so never kept by the edge cache (see middleware).
+Astro.response.headers.set('Cache-Control', 'private, no-store');
 
 const gi = await getGlobaleInnstillinger().catch(() => null);
 const tittel = gi?.tittel503 || 'Vi er straks tilbake';

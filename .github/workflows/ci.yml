@@ -47,6 +47,11 @@ jobs:
       - name: Cache worker tests
         run: pnpm --filter cache-kinorgeportal exec vitest run
 
+      - name: Snapshot worker tests
+        run: |
+          pnpm --filter snapshot-kinorgeportal exec vitest run
+          pnpm --filter snapshot-kinorgeportal run typecheck
+
       # The CMS proxy in front of cms.ki.norge.no has no dependencies of its own, so the tests
       # run on Node's built-in test runner.
       - name: CMS proxy tests

@@ -145,9 +145,9 @@ describe('fetchAllPublishedContent', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(2); // 100 + 50
   });
 
-  test('a failing page stops the crawl without throwing', async () => {
+  test('a failing first page means the CMS is down, and throws rather than returning an empty site', async () => {
     global.fetch = vi.fn(async () => ({ ok: false, status: 500 } as unknown as Response)) as unknown as typeof fetch;
-    await expect(fetchAllPublishedContent()).resolves.toEqual([]);
+    await expect(fetchAllPublishedContent()).rejects.toThrow('content crawl failed on the first page');
   });
 });
 
