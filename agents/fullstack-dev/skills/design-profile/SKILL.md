@@ -15,8 +15,8 @@ the site, and how to propose a change to the profile itself.
    and `apps/frontend/src/components/` for the components. `design-tokens/` and `design-tokens-build/` are generated
    from the config, so never edit them by hand.
 3. **The Figma library,** [Visuell profil og komponenter](https://www.figma.com/design/F7Y8JRu9eht2oEr4VheBV4). It shows
-   what is live, with a page per component. The code is enough to see what is live. Do not guess what Figma shows
-   when you cannot open it.
+   what is live, with a page per component. You can work without it, since the page and the code show what
+   is live. Do not guess what Figma shows when you cannot open it.
 
 ## The profile in short
 
