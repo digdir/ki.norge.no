@@ -69,6 +69,7 @@ Workers and environments are listed in "Environments at a glance" in [system-doc
 ## Links
 
 - Figma, main file: https://www.figma.com/design/XExt0cORNSEpZFI4rQY8AN/KI-Norge-portal-skisse
+- Figma, component library, Visuell profil og komponenter: https://www.figma.com/design/F7Y8JRu9eht2oEr4VheBV4
 - Figma, action modules: https://www.figma.com/design/yOf46bRFjXayIgpQLKJi5h/Handlingsmoduler
 - Confluence, technical tasks: https://digdir.atlassian.net/wiki/spaces/BTP/pages/4195352733
 - The GitHub project (kanban): https://github.com/orgs/digdir/projects/58

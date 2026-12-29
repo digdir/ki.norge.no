@@ -29,6 +29,7 @@ spec:
     - source: ../skills/local-umbraco
     - source: ../skills/local-prod-db
     - source: ../skills/independent-review
+    - source: ../skills/design-profile
     # The image adds the recording and computer-use skills.
   harnesses:
     - type: claudeCode
