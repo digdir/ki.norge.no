@@ -26,6 +26,6 @@ Each overlay sets the image name, and adds:
 - `UmbracoApplicationUrl` and `BackOfficeHost`
 - the storage account for media (`Umbraco__Storage__AzureBlob__Media__*`)
 - `HeadlessPreview__FrontendUrl` and `Cloudflare__SiteBaseUrl`
-- `USYNC_OWNS_SCHEMA=true` and `uSync__Settings__ImportAtStartup`. Prod imports `Settings`, tt02 `Settings,Content`. tt02 also uses the uSync set `Speiling`, see [content-mirroring-tt02.md](content-mirroring-tt02.md).
+- `USYNC_OWNS_SCHEMA=true`. No environment sets `uSync__Settings__ImportAtStartup`, so uSync imports nothing at startup. The schema is imported by hand after a deploy, see [deploy.md](deploy.md#3-import-the-schema). tt02 also uses the uSync set `Speiling`, see [content-mirroring-tt02.md](content-mirroring-tt02.md).
 
 The image tag is set to `will-be-replaced`. "Publish Syncroot artifacts" sets the tag and the digest it points to.

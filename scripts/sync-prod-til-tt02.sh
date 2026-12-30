@@ -3,7 +3,7 @@
 #
 # Moves the uSync content export pod to pod through your machine: v17/Content, and
 # v17/Media with the media metadata when it exists. The schema files are not included.
-# The schema lives in the image and is imported at startup, and an older schema export
+# The schema lives in the image and is imported from there, and an older schema export
 # from prod could have rolled back a newer schema on tt02 and deleted fields.
 #
 # The image files are not included either. They live in Azure Blob, and there is no
@@ -69,7 +69,7 @@ done
 # on restart. The time of the newest file shows whether Export has been run recently.
 if ! kprod exec "$POD" -c "$CONTAINER" -- test -d "$USYNC_DIR/Content" 2>/dev/null; then
   echo "Found no content export on prod ($USYNC_DIR/Content is missing)." >&2
-  echo "Run Export in the prod backoffice (Settings -> uSync -> Export) first, then this script." >&2
+  echo "Run Export in the prod backoffice (Settings -> uSync -> Export on the Content card) first, then this script." >&2
   exit 1
 fi
 
@@ -107,4 +107,4 @@ kprod exec "$POD" -c "$CONTAINER" -- tar czf - -C "$USYNC_DIR" $MAPPER \
   | ktt02 exec -i "$POD" -c "$CONTAINER" -- tar xzf - --no-overwrite-dir -C "$USYNC_DIR"
 
 echo "Done."
-echo "Next step: run Import in the tt02 backoffice (Settings -> uSync -> Import, never clean)."
+echo "Next step: run Import in the tt02 backoffice (Settings -> uSync -> Import on the Content card, never clean)."

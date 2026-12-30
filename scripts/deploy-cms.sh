@@ -8,8 +8,8 @@
 #   image-tag optional; default = highest "Deploy N" seen + 1. Pass an integer to override.
 #
 # Requires: gh (authenticated, prod-dispatch rights), on main synced with origin/main.
-# Verifies the CMS is healthy after rollout; the specific schema/content change is
-# confirmed per-deploy (e.g. the Delivery API property you expect).
+# Verifies the CMS is healthy after rollout. It does not import the schema: after a
+# schema change that is done in the backoffice, see docs/deploy.md.
 
 set -uo pipefail
 
@@ -91,6 +91,8 @@ else
   echo "  The health check below only says that SOMETHING answers, not that it is the new version."
 fi
 
+note "Does the image change files in apps/cms-umbraco/uSync/v17? They are NOT imported yet. Import them in the backoffice, see \"Import the schema\" in docs/deploy.md."
+
 note "Verifying health…"
 for i in $(seq 1 40); do
   fe=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$FE/" 2>/dev/null)
@@ -98,21 +100,8 @@ for i in $(seq 1 40); do
     -H "Accept: application/json" 2>/dev/null | grep -oE '"total":[0-9]+' | grep -oE '[0-9]+' | head -1)
   echo "  [$i] frontend=$fe  delivery-api-total=${total:-?}"
   if [ "$fe" = "200" ] && [ -n "$total" ]; then
-    # uSync should reconcile the schema with ZERO changes. If it changed anything, the files
-    # are out of sync with the database, and at worst the types are re-keyed. See
-    # apps/cms-umbraco/uSync/README.md.
-    if command -v kubectl >/dev/null && kubectl --context "$KCTX" -n "$KNS" get pods --request-timeout=20s >/dev/null 2>&1; then
-      changed=$(kubectl --context "$KCTX" -n "$KNS" logs deploy/umbraco -c umbraco --tail=400 --request-timeout=25s 2>/dev/null \
-        | grep -c "uSync-import endret skjema" || true)
-      if [ "${changed:-0}" -gt 0 ]; then
-        echo "" >&2
-        kubectl --context "$KCTX" -n "$KNS" logs deploy/umbraco -c umbraco --tail=400 --request-timeout=25s 2>/dev/null \
-          | grep "uSync-import endret skjema" | tail -2 >&2
-        fail "The uSync import CHANGED the schema in $ENV. Expected 0 changes. Check whether the files in uSync/v17 come from the right database."
-      fi
-      note "uSync import: no schema changes."
-    fi
-    note "OK: $ENV healthy after rollout (image $TAG). Confirm the change itself against the Delivery API, and optionally run: bash scripts/smoke-test.sh"
+    note "OK: $ENV healthy after rollout (image $TAG)."
+    note "Confirm the change itself against the Delivery API, and optionally run: bash scripts/smoke-test.sh"
     exit 0
   fi
   sleep 15

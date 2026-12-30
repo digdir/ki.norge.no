@@ -14,6 +14,8 @@
 # both Content and Settings). The content folder has been persistent since #674, and the schema lives in
 # the image, so the folders exist even without a new export. The script shows the time of the
 # newest content file, so you can see whether the export is fresh.
+# Never export Settings after a CMS rollout until the schema is imported: it overwrites the
+# new schema files in the pod. See docs/deploy.md.
 #
 # The image files are not included. They live in Azure Blob, not in the pod.
 
@@ -122,7 +124,9 @@ restore. The database is owned by Altinn (dis-core), restore is ordered via Team
 1. \`cat usync-export.tar.gz | kubectl --context $CTX -n $NS exec -i $POD -c $CONTAINER -- tar xzf - -C /app\`
 2. Prod's uSync set \`Default\` only allows Export. Import temporarily requires
    \`uSync__Settings__DefaultSet=Speiling\` as an env var.
-3. Import in the backoffice (Settings -> uSync -> Import, NEVER "clean"). Import is an upsert.
+3. Import in the backoffice (Settings -> uSync -> Import on the Content card, NEVER "clean"). Import is an upsert.
+   Do not import this backup's schema files on the Settings card without reading the Report first: older files
+   delete newer fields with their values. See "Import the schema" in docs/deploy.md.
 
 ## Verification afterwards
 

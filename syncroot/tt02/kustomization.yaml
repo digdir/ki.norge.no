@@ -65,17 +65,6 @@ patches:
         value:
           name: USYNC_OWNS_SCHEMA
           value: "true"
-      # When uSync owns the schema, something must reconcile it against the files at startup,
-      # as the composer did. Content is included as well because tt02 should mirror
-      # prod: the content folder is persistent (subPath in the base deployment), so every boot
-      # puts the last transported prod snapshot back. Side effect: whatever is
-      # edited in the tt02 backoffice is reset at the next restart. If tt02 should
-      # rather be a place to try things, set this back to Settings.
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: uSync__Settings__ImportAtStartup
-          value: Settings,Content
   - target:
       kind: HTTPRoute
       name: umbraco

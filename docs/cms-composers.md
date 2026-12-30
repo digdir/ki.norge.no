@@ -45,11 +45,11 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 
 **Does.** Creates and migrates document types, element types and data types at startup. Each step runs on its own, so an error in one step is logged and the rest continue.
 
-**In production.** No. The composer stops when `USYNC_OWNS_SCHEMA=true`, and that is set in both `syncroot/prod` and `syncroot/tt02`. The schema in production comes from the `.config` files under `apps/cms-umbraco/uSync/v17/`, which uSync imports at startup (`uSync__Settings__ImportAtStartup`). The composer runs only locally and in CI.
+**In production.** No. The composer stops when `USYNC_OWNS_SCHEMA=true`, and that is set in both `syncroot/prod` and `syncroot/tt02`. The schema in production comes from the `.config` files under `apps/cms-umbraco/uSync/v17/`, which an admin imports in the backoffice after a deploy that changes them, see [deploy.md](deploy.md#3-import-the-schema). The composer runs only locally and in CI.
 
 **Traps.**
 
-- CI starts the CMS with `dotnet run`, without `USYNC_OWNS_SCHEMA` and with `ImportAtStartup: None` from `appsettings.json`. No uSync import happens. The end-to-end tests therefore run against the composer's schema, not against prod's.
+- CI starts the CMS with `dotnet run`, without `USYNC_OWNS_SCHEMA`, and no uSync import happens. The end-to-end tests therefore run against the composer's schema, not against prod's.
 - A field added here is green locally and in CI, but never reaches prod. New fields go in the uSync files, see "Schema and uSync" in [system-documentation.md](system-documentation.md#schema-and-usync).
 - The cleanup of retired types deletes the types and all their nodes permanently, on every startup where the composer runs. Never start the CMS without `USYNC_OWNS_SCHEMA=true` against a copy of a real database.
 
@@ -60,15 +60,15 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 **Does.** Registers two handlers around the uSync import.
 
 - `SchemaRekeyGuard` compares the key in each `.config` file under `ContentTypes/` and `DataTypes/` with the key in the database before the import starts. If the import would give an existing type a new key, it is stopped. Block content references types by key, so such an import makes all block content "Unsupported".
-- `SchemaImportReporter` logs at Error level and to stderr when an import changed something. Zero changes is the normal state and is not logged.
+- `SchemaImportReporter` logs at Error level and to stderr when an import changed something. It also counts content types where only the XML differs, which uSync 18 reports for the committed files at every import, so the line alone does not mean that a field changed.
 
-**In production.** Yes, on the import at every startup and on import from the backoffice.
+**In production.** Yes, on every import from the cards on the uSync page in the backoffice, but not from the **Import** button in the details of a single change. When the guard stops an import, the backoffice shows its message. Nothing is imported at startup.
 
 **Traps.**
 
 - uSync 17.3.6 does not respect `Cancel`, so the guard throws an exception to stop the import.
 - `USYNC_ALLOW_REKEY=true` lets a re-key through with a warning. Use it only when the re-key is intended.
-- After an intended schema change, the first startup logs the change at Error level. That is expected.
+- Every schema import is logged at Error level for now, also without a real change. Read the Report in the backoffice instead, see [deploy.md](deploy.md#3-import-the-schema).
 
 ### SchemaOriginStampComposer
 

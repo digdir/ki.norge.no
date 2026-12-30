@@ -49,7 +49,7 @@ None of them do this:
 - **CMS deploy.** Every deploy needs a new image tag (`imagePullPolicy: IfNotPresent`). The deployment is `Recreate` with one pod, which gives about 45 seconds of downtime. A green workflow does not mean the pod has rolled (Flux takes a few minutes).
 - **Workers.** `fetch` called as a method (`deps.fetch()`) throws "Illegal invocation". `Date.now()` is 0 in module scope. The cache worker looks up on URL alone.
 - **Frontend deploy requires a clean main in sync with origin.** Run from the primary checkout.
-- **Never roll the CMS below image 69.** Tags, ingress and virksomhet then disappear with their values (uSync `RemoveProperties`).
+- **Never roll the CMS below image 69.** Tags, ingress and virksomhet then disappear with their values at the next schema import (uSync `RemoveProperties`).
 
 ## 4. Order and gates
 
@@ -157,7 +157,8 @@ Applies to all upgrades of `Umbraco.Cms`, `Umbraco.Cms.DevelopmentMode.Backoffic
    - `serverStatus` is `Run`
 7. **Dump the keys in B** to `b.txt`. `diff a.txt b.txt` should be empty, or show only what the PR changes on purpose.
 8. **The content from step 4:** the Delivery API on `http://localhost:5000` gives the same values, and no block has `Unsupported`.
-9. **Clean up:**
+9. **Test the import from the backoffice in B,** which is how prod and tt02 import. Change the `Key` of a content type in one file under `uSync/v17/ContentTypes/`, and click Import on the Settings card. `SchemaRekeyGuard` should stop it with a message. Restore the file.
+10. **Clean up:**
    ```sh
    git checkout -- apps/cms-umbraco/appsettings.json apps/cms-umbraco/appsettings-schema.Umbraco.Cms.json
    ```
@@ -175,6 +176,7 @@ gh workflow run publish-syncroot-main.yaml --repo digdir/ki.norge.no --ref main 
 ```
 
 - **The pod has rolled** when `Last-Modified` on `https://<cms-host>/App_Plugins/Malform/umbraco-package.json?cb=$RANDOM` changes to the build time. Always use a cache buster.
+- **If the deploy changes files under `apps/cms-umbraco/uSync/v17/`,** import the schema before you measure, see [deploy.md](deploy.md#3-import-the-schema). `git diff --stat <commit of the previous image> origin/main -- apps/cms-umbraco/uSync/v17` shows whether it does. If you are not sure that the previous schema was imported, run Report on the Settings card.
 - **After the rollout:**
   - `node scripts/cms-telling.mjs <cms-host>` gives the same numbers as the baseline
   - `node scripts/cms-telling.mjs <cms-host> --noder` gives the same node list, with `diff` against a file saved before the deploy
