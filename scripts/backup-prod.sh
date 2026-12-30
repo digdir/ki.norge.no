@@ -14,6 +14,8 @@
 # both Content and Settings). The content folder has been persistent since #674, and the schema lives in
 # the image, so the folders exist even without a new export. The script shows the time of the
 # newest content file, so you can see whether the export is fresh.
+# Never export Settings after a CMS rollout until the schema is imported: it overwrites the
+# new schema files in the pod. See docs/deploy.md.
 #
 # The image files are not included. They live in Azure Blob, not in the pod.
 

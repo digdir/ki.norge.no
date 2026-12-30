@@ -100,16 +100,23 @@ The workflow publishes an artifact. Flux picks it up on a five-minute interval, 
 
 ### 3. Import the schema
 
-Only when the deploy changes files under `apps/cms-umbraco/uSync/v17/`. The pod has the new files after the rollout, but uSync imports nothing at startup, so the database keeps the old schema until an admin imports them. Do it right after the rollout: until then the new code runs on the old schema.
+Do this when the deploy changes files under `apps/cms-umbraco/uSync/v17/`, compared with what was last imported in the environment. The pod has the new files after the rollout, but uSync imports nothing at startup, so the database keeps the old schema until an admin imports them. Do it right after the rollout: until then the new code runs on the old schema.
 
-1. Check that the new image runs, see step 4. Otherwise you import the previous image's files.
+**Don't click Export on the Settings card between the rollout and the import.** It writes the old schema from the database over the new files in the pod, and the import then has nothing to import. Take a backup with `scripts/backup-prod.sh`, which needs an export, before the rollout, and wait with a schema export for git until the import is done.
+
+1. Check that the new image runs, otherwise you import the previous image's files. With VPN, look at the image of the pod. Without VPN, the build time of the image is in `Last-Modified`:
+
+   ```bash
+   curl -sI "https://cms.ki.norge.no/App_Plugins/Malform/umbraco-package.json?cb=$RANDOM" | grep -i last-modified
+   ```
+
 2. In the backoffice, go to Settings, uSync. Leave **Current Set** as it is. `Speiling` in prod would let an import overwrite content.
-3. Click **Report** on the **Settings** card, and open the list of changes. It should have only the types the deploy changes. If it has others, stop, and find out why before you import. A field that is in the database but not in the files is deleted with its values.
+3. Click **Report** on the **Settings** card, and open the lists of changes. Many content types are listed at every report with "XML is different - but properties may not have changed", because uSync 18 writes an element the files do not have. Ignore those. Click each of the other rows: the details mark what the import adds and removes. A field marked **removed** is deleted with its values. If there is a change the deploy should not make, stop, and find out why before you import. If the change you expect is not there, the files in the pod are not the new ones, see [Common errors](#common-errors).
 4. Click **Import** on the **Settings** card, not **Import (Force)**. Leave the **Content** card alone. On tt02 it would put the last content copied from prod back.
 
 If `SchemaRekeyGuard` stops the import, the backoffice shows a red message about new keys, and nothing is changed. Don't go around it, see [uSync/README.md](../apps/cms-umbraco/uSync/README.md).
 
-A rollback to an earlier image does not roll back the schema. Fields that were added stay in the database, and do no harm. Don't import after a rollback, since that deletes the new fields with what the editors have written in them.
+**Rollback.** Rolling back to an earlier image does not roll back the schema. If the deploy only added fields, leave the schema as it is: the old code ignores them, and an import would delete them with what the editors have written. If the deploy removed or changed fields the old code needs, run Report and weigh what the import brings back against what it deletes. Values that were deleted do not come back.
 
 ### 4. Verify
 
@@ -119,7 +126,7 @@ With VPN:
 kubectl get pods -n product-kinorgeportal
 ```
 
-Without VPN the most direct measurement is to ask the Delivery API for something you know is new. Let a schema change be its own proof:
+Without VPN the most direct measurement is to ask the Delivery API for something you know is new. Let a schema change be its own proof, after the import in step 3:
 
 ```bash
 curl -s "https://cms.ki.norge.no/umbraco/delivery/api/v2/content?take=200&expand=properties%5B%24all%5D" \
@@ -140,8 +147,9 @@ A branch can be rolled out to tt02 without merging it, the same way as in info.a
 
 1. Run [Docker build and publish](https://github.com/digdir/ki.norge.no/actions/workflows/docker-publish.yaml) with **Branch** set to the branch and a tag that starts with a letter, for example `test-961`. A tag that starts with a number can confuse the numbering in `scripts/deploy-cms.sh`.
 2. Run [Publish Syncroot artifacts](https://github.com/digdir/ki.norge.no/actions/workflows/publish-syncroot-main.yaml) from `main`, with `tt02` and the same tag.
+3. If the branch changes files under `apps/cms-umbraco/uSync/v17/`, [import the schema](#3-import-the-schema) on tt02.
 
-Leave "Use workflow from" on `main` in both. The syncroot always comes from `main`, so changes under `syncroot/` in the branch are not included. The next rollout from `main` removes the branch from tt02 again.
+Leave "Use workflow from" on `main` in both. The syncroot always comes from `main`, so changes under `syncroot/` in the branch are not included. The next rollout from `main` removes the branch's code from tt02 again, but not its schema. If you imported it, import the schema again after that rollout. That deletes the fields the branch added, with their values on tt02.
 
 ### Everything in one command: `scripts/deploy-cms.sh`
 
@@ -207,7 +215,7 @@ If you change both schema and frontend in the same round, do the CMS first. A fr
 
 ## Common errors
 
-**A schema change does not show up after a CMS deploy.** The schema is probably not imported. See [Import the schema](#3-import-the-schema).
+**A schema change does not show up after a CMS deploy.** The schema is probably not imported, see [Import the schema](#3-import-the-schema). If **Report** does not show the change either, someone has run Export on the **Settings** card after the rollout, and replaced the new files in the pod with the old schema. Delete the pod, so a new one starts with the files from the image, and import again.
 
 **Login to the backoffice loops after deploy.** The server is usually healthy. Try a private window first, and clear localStorage.
 

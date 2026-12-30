@@ -175,6 +175,7 @@ gh workflow run publish-syncroot-main.yaml --repo digdir/ki.norge.no --ref main 
 ```
 
 - **The pod has rolled** when `Last-Modified` on `https://<cms-host>/App_Plugins/Malform/umbraco-package.json?cb=$RANDOM` changes to the build time. Always use a cache buster.
+- **If the deploy changes files under `apps/cms-umbraco/uSync/v17/`,** import the schema before you measure, see [deploy.md](deploy.md#3-import-the-schema). `git log <commit of the previous image>..origin/main -- apps/cms-umbraco/uSync/v17` shows whether it does.
 - **After the rollout:**
   - `node scripts/cms-telling.mjs <cms-host>` gives the same numbers as the baseline
   - `node scripts/cms-telling.mjs <cms-host> --noder` gives the same node list, with `diff` against a file saved before the deploy

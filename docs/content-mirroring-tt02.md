@@ -24,11 +24,12 @@ The configuration is under `uSync` in `apps/cms-umbraco/appsettings.json` and in
 
 - Admin in the backoffice in both environments
 - The kubectl contexts `dis-core-prod-aks` and `dis-core-tt02-aks`, with the Altinn VPN
-- tt02 runs the same or a newer image than prod, never older, and its schema is imported
+- tt02 runs the same or a newer image than prod, never older
+- The schema is imported in both environments after the last deploy, see [deploy.md](deploy.md#3-import-the-schema)
 
 ## Mirroring round
 
-1. In the prod backoffice: Settings, uSync, **Export**.
+1. In the prod backoffice: Settings, uSync, **Export** on the **Content** card.
 2. Copy the export from your machine:
 
    ```bash

@@ -60,7 +60,7 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 **Does.** Registers two handlers around the uSync import.
 
 - `SchemaRekeyGuard` compares the key in each `.config` file under `ContentTypes/` and `DataTypes/` with the key in the database before the import starts. If the import would give an existing type a new key, it is stopped. Block content references types by key, so such an import makes all block content "Unsupported".
-- `SchemaImportReporter` logs at Error level and to stderr when an import changed something. Zero changes is the normal state and is not logged.
+- `SchemaImportReporter` logs at Error level and to stderr when an import changed something. It also counts content types where only the XML differs, which uSync 18 reports for the committed files at every import, so the line alone does not mean that a field changed.
 
 **In production.** Yes, on every import from the backoffice. When the guard stops an import, the backoffice shows its message. Nothing is imported at startup.
 
@@ -68,7 +68,7 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 
 - uSync 17.3.6 does not respect `Cancel`, so the guard throws an exception to stop the import.
 - `USYNC_ALLOW_REKEY=true` lets a re-key through with a warning. Use it only when the re-key is intended.
-- The import of an intended schema change is logged at Error level. That is expected.
+- Every schema import is logged at Error level for now, also without a real change. Read the Report in the backoffice instead, see [deploy.md](deploy.md#3-import-the-schema).
 
 ### SchemaOriginStampComposer
 
