@@ -36,9 +36,8 @@ public class SchemaRekeyGuardComposer : IComposer
 /// <summary>
 /// Leaves a trace in the log of an import that an admin ran in the backoffice.
 ///
-/// Prod logs at Warning level (appsettings.Production.json), so uSync's own
-/// summary at Info level is not in the log there. It is therefore logged at Error and
-/// written to stderr.
+/// uSync's own summary only has counts. This adds the names of the items it reported
+/// as changed, at Error level and on stderr so that it stands out.
 ///
 /// uSync 18 also reports content types where only the XML differs, so the count alone
 /// does not mean that a field changed.
