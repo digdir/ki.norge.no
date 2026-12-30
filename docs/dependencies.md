@@ -49,7 +49,7 @@ None of them do this:
 - **CMS deploy.** Every deploy needs a new image tag (`imagePullPolicy: IfNotPresent`). The deployment is `Recreate` with one pod, which gives about 45 seconds of downtime. A green workflow does not mean the pod has rolled (Flux takes a few minutes).
 - **Workers.** `fetch` called as a method (`deps.fetch()`) throws "Illegal invocation". `Date.now()` is 0 in module scope. The cache worker looks up on URL alone.
 - **Frontend deploy requires a clean main in sync with origin.** Run from the primary checkout.
-- **Never roll the CMS below image 69.** Tags, ingress and virksomhet then disappear with their values (uSync `RemoveProperties`).
+- **Never roll the CMS below image 69.** Tags, ingress and virksomhet then disappear with their values at the next schema import (uSync `RemoveProperties`).
 
 ## 4. Order and gates
 

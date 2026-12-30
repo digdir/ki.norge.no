@@ -75,7 +75,7 @@ A cache buster is mandatory behind Cloudflare. Without it you may measure a cach
 
 ## Umbraco CMS
 
-Changes to Umbraco require two steps: building an image, and rolling it out. A green build does not mean anything has been rolled out.
+Changes to Umbraco require two steps: building an image, and rolling it out. A schema change requires a third, importing the schema. A green build does not mean anything has been rolled out.
 
 ### 1. Build a new image
 
@@ -98,7 +98,20 @@ The workflow looks up the digest the tag points to, and pins the pod to it. If t
 
 The workflow publishes an artifact. Flux picks it up on a five-minute interval, so it takes a few minutes before the pod is actually rolled. **A green workflow does not prove that the rollout has happened.**
 
-### 3. Verify
+### 3. Import the schema
+
+Only when the deploy changes files under `apps/cms-umbraco/uSync/v17/`. The pod has the new files after the rollout, but uSync imports nothing at startup, so the database keeps the old schema until an admin imports them. Do it right after the rollout: until then the new code runs on the old schema.
+
+1. Check that the new image runs, see step 4. Otherwise you import the previous image's files.
+2. In the backoffice, go to Settings, uSync. Leave **Current Set** as it is. `Speiling` in prod would let an import overwrite content.
+3. Click **Report** on the **Settings** card, and open the list of changes. It should have only the types the deploy changes. If it has others, stop, and find out why before you import. A field that is in the database but not in the files is deleted with its values.
+4. Click **Import** on the **Settings** card, not **Import (Force)**. Leave the **Content** card alone. On tt02 it would put the last content copied from prod back.
+
+If `SchemaRekeyGuard` stops the import, the backoffice shows a red message about new keys, and nothing is changed. Don't go around it, see [uSync/README.md](../apps/cms-umbraco/uSync/README.md).
+
+A rollback to an earlier image does not roll back the schema. Fields that were added stay in the database, and do no harm. Don't import after a rollback, since that deletes the new fields with what the editors have written in them.
+
+### 4. Verify
 
 With VPN:
 
@@ -117,7 +130,7 @@ If it goes from 0 to a number, both the rollout and the uSync import are done. I
 
 The backoffice hash is **not** good enough to see whether the pod rolled. It only reflects the Umbraco version. If you want to measure the image without VPN, use `Last-Modified` on a file under `App_Plugins`. That is the build time of the image.
 
-### 4. Check that the content is intact
+### 5. Check that the content is intact
 
 After a schema change: count blocks, content types and "Unsupported" in the Delivery API before and after. If the numbers are the same, nothing was re-keyed. If the number of "Unsupported" is above zero, stop and look at the uSync keys before doing anything more.
 
@@ -137,13 +150,13 @@ bash scripts/deploy-cms.sh tt02 [tag]
 bash scripts/deploy-cms.sh prod [tag]
 ```
 
-The script does steps 1 to 3 above. It starts "Docker build and publish" and "Publish Syncroot artifacts" with `gh workflow run`, waits until the pod runs the new image, and checks the health.
+The script does steps 1 and 2 above, and checks that the CMS answers. It starts "Docker build and publish" and "Publish Syncroot artifacts" with `gh workflow run`, waits until the pod runs the new image, and checks the health.
 
 - **The tag must be an integer** (`^[0-9]+$`). Without a tag the script takes the highest number after "Deploy" in the titles of the latest runs of "Publish Syncroot artifacts", and adds 1. Tags with keywords, like `63-adressefelt`, are not accepted. The script and the recipe above therefore produce tags in different forms.
 - Requires `gh` with permission to start the workflows, a clean working tree and `HEAD` equal to `origin/main`. The script does not switch branch itself.
 - Always chooses AzureSQL. For prod you must type `prod` to continue.
 - With the Altinn VPN it waits up to about 15 minutes for the pod to run `umbraco:<tag>@sha256:…` and be ready. Without VPN it cannot confirm that the new image is running, and the health check only says that something responds.
-- The health check waits for 200 from the frontend and a response with `total` from the Delivery API. With VPN it also reads the log, and stops if the uSync import changed the schema. After an intended schema change that is exactly what happens, so then you have to read the log yourself.
+- The health check waits for 200 from the frontend and a response with `total` from the Delivery API. It does not import the schema. After a schema change, do steps 3 to 5 yourself.
 
 ## Cache worker (cache-kinorgeportal)
 
@@ -188,11 +201,13 @@ The first setup in Cloudflare is in [web-statistics.md](web-statistics.md#settin
 
 If you change both schema and frontend in the same round, do the CMS first. A frontend that reads a field that does not exist yet shows empty. A CMS that has a field nobody reads shows nothing wrong.
 
-1. Build and roll out the CMS image to tt02, verify
+1. Build and roll out the CMS image to tt02, import the schema, verify
 2. Same to prod, verify
 3. Frontend to tt02, then prod
 
 ## Common errors
+
+**A schema change does not show up after a CMS deploy.** The schema is probably not imported. See [Import the schema](#3-import-the-schema).
 
 **Login to the backoffice loops after deploy.** The server is usually healthy. Try a private window first, and clear localStorage.
 

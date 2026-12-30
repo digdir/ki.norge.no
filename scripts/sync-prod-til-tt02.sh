@@ -3,7 +3,7 @@
 #
 # Moves the uSync content export pod to pod through your machine: v17/Content, and
 # v17/Media with the media metadata when it exists. The schema files are not included.
-# The schema lives in the image and is imported at startup, and an older schema export
+# The schema lives in the image and is imported from there, and an older schema export
 # from prod could have rolled back a newer schema on tt02 and deleted fields.
 #
 # The image files are not included either. They live in Azure Blob, and there is no

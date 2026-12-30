@@ -69,14 +69,6 @@ patches:
         value:
           name: USYNC_OWNS_SCHEMA
           value: "true"
-      # Reconciles the schema against the committed files at every startup, as
-      # the composer did. Only the Settings group: content and media are export-only
-      # in the Default set, so they are skipped anyway.
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: uSync__Settings__ImportAtStartup
-          value: Settings
   - target:
       kind: HTTPRoute
       name: umbraco

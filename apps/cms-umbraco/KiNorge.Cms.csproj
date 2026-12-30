@@ -60,7 +60,7 @@
   </ItemGroup>
 
   <!--
-    The schema files uSync imports at startup must be in the image. Content and
+    The schema files an admin imports with uSync must be in the image. Content and
     media are deliberately NOT copied, they are transported with scripts/sync-prod-til-tt02.sh.
     See uSync/README.md.
   -->

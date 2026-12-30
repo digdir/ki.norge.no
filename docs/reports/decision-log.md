@@ -2,6 +2,10 @@
 
 Decisions and milestones, newest first. Each entry says what was decided, why, and where the details are. The log starts 2026-10-05. See [README](README.md) for what the folder is for.
 
+## 2026-12-30
+
+- **uSync no longer imports at startup.** Prod imported the schema, and tt02 the schema and the content, every time the pod started, also when Kubernetes restarted it by itself. That made the start slower, and could change the schema or stop the start without anyone having asked for it. `uSync__Settings__ImportAtStartup` is removed from both overlays, and an admin imports the schema in the backoffice after a deploy that changes it, as in info.altinn.no. The price is a manual step that can be forgotten, and a short time where the new code runs on the old schema. Edits to mirrored content on tt02 now survive a restart. See [deploy.md](../deploy.md#3-import-the-schema).
+
 ## 2026-12-21
 
 - **The frontend and the Cloudflare workers can be deployed from GitHub Actions.** The Deploy Cloudflare Worker workflow, after `deploy-worker.yml` in info.altinn.no, deploys a Worker picked from a list to tt02 or prod, after its tests, and logs who deployed what. prod is only deployed from `main`. tt02 can be deployed from any branch, since ki.norge.no has no test environment of its own for branches, and so that `snapshot-kinorgeportal` can be tried before it is merged. The scripts in `package.json` are kept as a fallback. See [deploy.md](../deploy.md#frontend-and-workers-from-github-actions).

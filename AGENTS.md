@@ -158,10 +158,10 @@ composer is therefore green locally and in CI, and never shows up in prod. The s
 removes the composer. A new Block List module is described in `docs/development.md`.
 
 **uSync owns the schema in prod. Do NOT regenerate `apps/cms-umbraco/uSync/`.** The files there are prod's schema, and
-are imported on every startup. uSync re-keys on import, and the content types have random GUIDs per database. An export
-taken from a local machine or tt02 and committed gives the prod types new keys, and makes ALL block content
-"Unsupported". The export must always be taken from prod. `SchemaRekeyGuard` aborts an import that would re-key,
-but it is a safeguard, not a permission. See `apps/cms-umbraco/uSync/README.md`.
+an admin imports them in the backoffice after a deploy that changes them. uSync re-keys on import, and the content
+types have random GUIDs per database. An export taken from a local machine or tt02 and committed gives the prod types
+new keys, and makes ALL block content "Unsupported". The export must always be taken from prod. `SchemaRekeyGuard`
+aborts an import that would re-key, but it is a safeguard, not a permission. See `apps/cms-umbraco/uSync/README.md`.
 
 **Never write content from code.** The schema was set in code through `ContentTypeComposer`, but content nodes must
 NEVER be written from startup code. It has caused three prod incidents, so `ContentSeeder` has been removed, and demo

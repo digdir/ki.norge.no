@@ -150,7 +150,9 @@ A new field is therefore added by editing the `.config` file under `apps/cms-umb
 - The properties must be **sorted alphabetically by Alias**.
 - The file name is never the alias. File names are lowercase, aliases camelCase (`forsideartikkelkort.config` contains the alias `forsideArtikkelKort`, with a capital K).
 
-**Do not regenerate `apps/cms-umbraco/uSync/`.** The files there are prod's schema and are imported on every startup. uSync re-keys on import, and the content types have random GUIDs per database. An export taken from a local machine or tt02 gives the prod types new keys and makes all block content "Unsupported". `SchemaRekeyGuard` aborts such an import, but it is a safeguard, not a permission.
+**Do not regenerate `apps/cms-umbraco/uSync/`.** The files there are prod's schema. uSync re-keys on import, and the content types have random GUIDs per database. An export taken from a local machine or tt02 gives the prod types new keys and makes all block content "Unsupported". `SchemaRekeyGuard` aborts such an import, but it is a safeguard, not a permission.
+
+**The schema is imported by hand.** A deploy puts the new files in the pod, but the database only gets them when an admin runs the import in the backoffice, see [deploy.md](deploy.md#3-import-the-schema). A pod that restarts by itself never changes the schema.
 
 After a schema change you should measure that the content is intact, not assume it. Count blocks, content types and "Unsupported" before and after against the Delivery API:
 
@@ -228,4 +230,4 @@ The result is reused for 15 seconds. When it expires, one request refreshes it w
 | Database | AzureSQL | AzureSQL |
 | Kubernetes | `dis-core-prod-aks` | `dis-core-tt02-aks` |
 
-Schema is mirrored automatically to both environments through uSync. **Content is not mirrored.** Copying content from prod to tt02 is a manual one-way job.
+Both environments get the schema from the files in the image, imported by hand with uSync after a deploy. **Content is not mirrored.** Copying content from prod to tt02 is a manual one-way job.

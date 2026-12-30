@@ -2,7 +2,8 @@
 
 Dette er **prod sitt skjema**. Filene under `v17/ContentTypes` og `v17/DataTypes`
 er ikke dokumentasjon eller en cache. De er kilden Umbraco bygger skjemaet fra i
-produksjon, og de importeres ved hver oppstart.
+produksjon. En admin importerer dem i backoffice etter en deploy som endrer dem, se
+`docs/deploy.md`.
 
 ## Til deg som er en agent
 
@@ -27,7 +28,7 @@ uSync 17.3.6 **re-nøkler ved import**. Den skriver fil-nøkkelen inn i database
 også på typer som allerede finnes. Målt på tt02: én import ga 468 nøkkelendringer.
 
 Committer du derfor en eksport tatt fra en annen database enn prod, skjer dette
-ved neste oppstart i prod:
+ved neste import i prod:
 
 1. uSync gir prod-typene nøklene fra fila
 2. Alt eksisterende innhold peker på de gamle nøklene
