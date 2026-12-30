@@ -68,4 +68,4 @@ for f in "${filer[@]}"; do
 done
 
 echo
-echo "Done. Next step: Import in the tt02 backoffice (Settings -> uSync -> Import, set Speiling, never Clean)."
+echo "Done. Next step: Import in the tt02 backoffice (Settings -> uSync -> Import on the Content card, set Speiling, never Clean)."

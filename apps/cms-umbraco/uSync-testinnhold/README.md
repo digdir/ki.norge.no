@@ -20,7 +20,7 @@ scripts/last-testfixturer-tt02.sh --sjekk  # show what would be copied
 ```
 
 The script copies the `.config` files into the tt02 pod's uSync folder. Import is done in the backoffice
-(Settings, uSync, Import) with the set `Speiling`. Never Clean.
+(Settings, uSync, Import on the **Content** card) with the set `Speiling`. Never Clean.
 
 The fixtures get the parent `cadd506a-4470-4f3d-9a66-3a4369bdc238` (Artikler) and show up in
 the article list on tt02. Their keys all start with `7e57f1c0`, so they are easy to recognise and

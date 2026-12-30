@@ -34,13 +34,14 @@ public class SchemaRekeyGuardComposer : IComposer
 }
 
 /// <summary>
-/// Makes a schema import that actually CHANGED something visible.
+/// Leaves a trace in the log of an import that an admin ran in the backoffice.
 ///
 /// Prod logs at Warning level (appsettings.Production.json), so uSync's own
-/// summary at Info level is not in the log there. An import that changes schema in prod
-/// is exactly what you want to catch, so it is logged at Error and written to stdout.
+/// summary at Info level is not in the log there. It is therefore logged at Error and
+/// written to stderr.
 ///
-/// Zero changes is the normal state and is not logged.
+/// uSync 18 also reports content types where only the XML differs, so the count alone
+/// does not mean that a field changed.
 /// </summary>
 public class SchemaImportReporter : INotificationHandler<uSyncImportCompletedNotification>
 {
@@ -60,13 +61,13 @@ public class SchemaImportReporter : INotificationHandler<uSyncImportCompletedNot
         var more = changed.Count > 8 ? $" (+{changed.Count - 8})" : "";
 
         _logger.LogError(
-            "uSync import CHANGED schema: {Count} items. {Summary}{More}. " +
-            "Expected state is 0 changes. If this is unexpected, check whether the schema files " +
-            "in uSync/v17 come from a different database than this one.",
+            "uSync import finished: {Count} items reported as changed. {Summary}{More}. " +
+            "Many can be XML differences only. Run Report in the backoffice to see whether " +
+            "a field still differs, see docs/deploy.md.",
             changed.Count, summary, more);
 
         Console.Error.WriteLine(
-            $"ADVARSEL uSync-import endret skjema: {changed.Count} elementer. {summary}{more}");
+            $"uSync import finished: {changed.Count} items reported as changed. {summary}{more}");
     }
 }
 
