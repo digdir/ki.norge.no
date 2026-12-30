@@ -91,6 +91,8 @@ else
   echo "  The health check below only says that SOMETHING answers, not that it is the new version."
 fi
 
+note "Does the image change files in apps/cms-umbraco/uSync/v17? They are NOT imported yet. Import them in the backoffice, see \"Import the schema\" in docs/deploy.md."
+
 note "Verifying health…"
 for i in $(seq 1 40); do
   fe=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "$FE/" 2>/dev/null)
@@ -99,8 +101,7 @@ for i in $(seq 1 40); do
   echo "  [$i] frontend=$fe  delivery-api-total=${total:-?}"
   if [ "$fe" = "200" ] && [ -n "$total" ]; then
     note "OK: $ENV healthy after rollout (image $TAG)."
-    note "Does the image change files in apps/cms-umbraco/uSync/v17? They are NOT imported yet. Import them in the backoffice, see \"Import the schema\" in docs/deploy.md."
-    note "Then confirm the change itself against the Delivery API, and optionally run: bash scripts/smoke-test.sh"
+    note "Confirm the change itself against the Delivery API, and optionally run: bash scripts/smoke-test.sh"
     exit 0
   fi
   sleep 15

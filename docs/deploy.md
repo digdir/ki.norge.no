@@ -113,6 +113,7 @@ Do this when the deploy changes files under `apps/cms-umbraco/uSync/v17/`, compa
 2. In the backoffice, go to Settings, uSync. Leave **Current Set** as it is. `Speiling` in prod would let an import overwrite content.
 3. Click **Report** on the **Settings** card, and open the lists of changes. Many content types are listed at every report with "XML is different - but properties may not have changed", because uSync 18 writes an element the files do not have. Ignore those. Click each of the other rows: the details mark what the import adds and removes. A field marked **removed** is deleted with its values. If there is a change the deploy should not make, stop, and find out why before you import. If the change you expect is not there, the files in the pod are not the new ones, see [Common errors](#common-errors).
 4. Click **Import** on the **Settings** card, not **Import (Force)**. Leave the **Content** card alone. On tt02 it would put the last content copied from prod back.
+5. Click **Report** on the **Settings** card again. The import is done when the changes from point 3 are gone, and only rows with "XML is different" are left.
 
 If `SchemaRekeyGuard` stops the import, the backoffice shows a red message about new keys, and nothing is changed. Don't go around it, see [uSync/README.md](../apps/cms-umbraco/uSync/README.md).
 
@@ -126,7 +127,7 @@ With VPN:
 kubectl get pods -n product-kinorgeportal
 ```
 
-Without VPN the most direct measurement is to ask the Delivery API for something you know is new. Let a schema change be its own proof, after the import in step 3:
+Without VPN the most direct measurement is to ask the Delivery API for something you know is new. Let a schema change be its own proof, after the import in step 3. `cms.ki.test.norge.no` blocks the Delivery API, so on tt02 use Report as in step 3:
 
 ```bash
 curl -s "https://cms.ki.norge.no/umbraco/delivery/api/v2/content?take=200&expand=properties%5B%24all%5D" \
@@ -149,7 +150,7 @@ A branch can be rolled out to tt02 without merging it, the same way as in info.a
 2. Run [Publish Syncroot artifacts](https://github.com/digdir/ki.norge.no/actions/workflows/publish-syncroot-main.yaml) from `main`, with `tt02` and the same tag.
 3. If the branch changes files under `apps/cms-umbraco/uSync/v17/`, [import the schema](#3-import-the-schema) on tt02.
 
-Leave "Use workflow from" on `main` in both. The syncroot always comes from `main`, so changes under `syncroot/` in the branch are not included. The next rollout from `main` removes the branch's code from tt02 again, but not its schema. If you imported it, import the schema again after that rollout. That deletes the fields the branch added, with their values on tt02.
+Leave "Use workflow from" on `main` in both. The syncroot always comes from `main`, so changes under `syncroot/` in the branch are not included. The next rollout from `main` removes the branch's code from tt02 again, but not its schema. If you imported it, import the schema again after that rollout. That deletes the fields the branch added to types `main` has, with their values on tt02. A type only the branch has stays, so delete it by hand in the backoffice.
 
 ### Everything in one command: `scripts/deploy-cms.sh`
 

@@ -157,7 +157,8 @@ Applies to all upgrades of `Umbraco.Cms`, `Umbraco.Cms.DevelopmentMode.Backoffic
    - `serverStatus` is `Run`
 7. **Dump the keys in B** to `b.txt`. `diff a.txt b.txt` should be empty, or show only what the PR changes on purpose.
 8. **The content from step 4:** the Delivery API on `http://localhost:5000` gives the same values, and no block has `Unsupported`.
-9. **Clean up:**
+9. **Test the import from the backoffice in B,** which is how prod and tt02 import. Change the `Key` of a content type in one file under `uSync/v17/ContentTypes/`, and click Import on the Settings card. `SchemaRekeyGuard` should stop it with a message. Restore the file.
+10. **Clean up:**
    ```sh
    git checkout -- apps/cms-umbraco/appsettings.json apps/cms-umbraco/appsettings-schema.Umbraco.Cms.json
    ```

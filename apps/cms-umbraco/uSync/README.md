@@ -41,6 +41,9 @@ ved neste import i prod:
 **En skjemaeksport som committes skal alltid være tatt fra prod.** Aldri fra en
 lokal database, aldri fra tt02, aldri fra en fersk container.
 
+Skjemaet må være importert i prod etter siste deploy før du eksporterer. Ellers
+skriver eksporten det gamle skjemaet over de nye filene i podden.
+
 Riktig framgangsmåte: prod backoffice → Settings → uSync → Export, hent filene fra
 podden, commit dem.
 
