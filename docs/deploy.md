@@ -111,9 +111,9 @@ Do this when the deploy changes files under `apps/cms-umbraco/uSync/v17/`, compa
    ```
 
 2. In the backoffice, go to Settings, uSync. Leave **Current Set** as it is. `Speiling` in prod would let an import overwrite content.
-3. Click **Report** on the **Settings** card, and open the lists of changes. Many content types are listed at every report with "XML is different - but properties may not have changed", because uSync 18 writes an element the files do not have. Ignore those. Click each of the other rows: the details mark what the import adds and removes. A field marked **removed** is deleted with its values. If there is a change the deploy should not make, stop, and find out why before you import. If the change you expect is not there, the files in the pod are not the new ones, see [Common errors](#common-errors).
+3. Click **Report** on the **Settings** card, and open the lists of changes. Many content types are listed at every report with "XML is different - but properties may not have changed", because uSync 18 writes an element the files do not have. Ignore those. Click each of the other rows: the details mark what the import adds and removes. Don't use the **Import** button in the details, since it goes around `SchemaRekeyGuard` and the log. A field marked **removed** is deleted with its values. If there is a change the deploy should not make, stop, and find out why before you import. If the change you expect is not there, the files in the pod are not the new ones, see [Common errors](#common-errors).
 4. Click **Import** on the **Settings** card, not **Import (Force)**. Leave the **Content** card alone. On tt02 it would put the last content copied from prod back.
-5. Click **Report** on the **Settings** card again. The import is done when the changes from point 3 are gone, and only rows with "XML is different" are left.
+5. Click **Report** on the **Settings** card again. The import is done when the changes from point 3 are gone, and only rows with "XML is different" are left. If a change is still there, such as the `SortOrder` of a new field, import once more: uSync can need two imports to place a new field between existing ones. If it is there after that too, find out why.
 
 If `SchemaRekeyGuard` stops the import, the backoffice shows a red message about new keys, and nothing is changed. Don't go around it, see [uSync/README.md](../apps/cms-umbraco/uSync/README.md).
 
@@ -127,7 +127,7 @@ With VPN:
 kubectl get pods -n product-kinorgeportal
 ```
 
-Without VPN the most direct measurement is to ask the Delivery API for something you know is new. Let a schema change be its own proof, after the import in step 3. `cms.ki.test.norge.no` blocks the Delivery API, so on tt02 use Report as in step 3:
+Without VPN the most direct measurement is to ask the Delivery API for something you know is new. Let a schema change be its own proof, after the import in step 3. Where the CMS worker blocks the Delivery API (`BLOCK_API`), as on tt02, the command gives 0 whatever the schema is, so use Report as in step 3 instead:
 
 ```bash
 curl -s "https://cms.ki.norge.no/umbraco/delivery/api/v2/content?take=200&expand=properties%5B%24all%5D" \

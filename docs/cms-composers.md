@@ -62,7 +62,7 @@ Three of the composers depend on each other. `MalformComposer` uses the text ext
 - `SchemaRekeyGuard` compares the key in each `.config` file under `ContentTypes/` and `DataTypes/` with the key in the database before the import starts. If the import would give an existing type a new key, it is stopped. Block content references types by key, so such an import makes all block content "Unsupported".
 - `SchemaImportReporter` logs at Error level and to stderr when an import changed something. It also counts content types where only the XML differs, which uSync 18 reports for the committed files at every import, so the line alone does not mean that a field changed.
 
-**In production.** Yes, on every import from the backoffice. When the guard stops an import, the backoffice shows its message. Nothing is imported at startup.
+**In production.** Yes, on every import from the cards on the uSync page in the backoffice, but not from the **Import** button in the details of a single change. When the guard stops an import, the backoffice shows its message. Nothing is imported at startup.
 
 **Traps.**
 
